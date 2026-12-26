@@ -1,18 +1,18 @@
 // What x–minimal costs: the same scripted scroll on the same pages with the
-// extension off and on, and the renderer's own accounting for each (style recalc,
+// x–minimal off and on, and the renderer's own accounting for each (style recalc,
 // layout, script, total main-thread time), plus dropped frames and long tasks.
 // The number that matters is the last column: on ÷ off. Read-only.
 //
-//   X_MINIMAL_E2E=1 bun run build && bun tests/perf.ts            # home, status, profile, search
-//   bun tests/perf.ts home                                      # one page
-//   ROUNDS=3 bun tests/perf.ts
-import { chromium, type CDPSession, type Page } from 'playwright';
+//   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/perf.ts            # home, status, profile, search
+//   bun --install=fallback tests/perf.ts home                                      # one page
+//   ROUNDS=3 bun --install=fallback tests/perf.ts
+import type { CDPSession, Page } from 'playwright@1.64.1';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { launch } from './browser';
 import { PROFILE, STATUS } from './targets';
 
 const root = resolve(import.meta.dir, '..');
-const ext = resolve(root, '.output-e2e/chrome-mv3');
 const ROUNDS = Number(process.env.ROUNDS ?? 2);
 const STEPS = Number(process.env.STEPS ?? 40);
 
@@ -27,13 +27,10 @@ const only = process.argv.slice(2);
 const names = only.length ? only : ['home', 'status', 'profile', 'search'];
 
 mkdirSync(resolve(root, '.auth/profile'), { recursive: true });
-const ctx = await chromium.launchPersistentContext(resolve(root, '.auth/profile'), {
-  channel: 'chromium',
-  headless: true,
+const ctx = await launch(resolve(root, '.auth/profile'), {
   viewport: { width: 1440, height: 1000 },
   colorScheme: 'dark',
   userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
-  args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--disable-blink-features=AutomationControlled'],
 });
 const cookieFile = resolve(root, '.auth/cookies.json');
 if (existsSync(cookieFile)) {
@@ -53,9 +50,8 @@ async function metrics(): Promise<M> {
 async function setEnabled(page: Page, on: boolean) {
   await page.evaluate((exp) => (exp ? localStorage.setItem('rx:exp', exp) : localStorage.removeItem('rx:exp')), process.env.EXP ?? '');
   await page.evaluate((on) => {
-    const s = JSON.parse(localStorage.getItem('rx:settings') ?? '{}');
-    localStorage.setItem('rx:test', '1');
-    localStorage.setItem('rx:settings', JSON.stringify({ v: 10, ...s, ground: 'auto', enabled: on }));
+    const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
+    localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 10, ...s, ground: 'auto', enabled: on }));
   }, on);
 }
 

@@ -1,18 +1,16 @@
 // Which selectors cost the most: a Chrome trace with selector statistics while
 // the page scrolls, summed per selector. Run after a build:
-//   bun tests/selstats.ts [path] [top N]
-import { chromium } from 'playwright';
+//   bun --install=fallback tests/selstats.ts [path] [top N]
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { launch } from './browser';
 
 const root = resolve(import.meta.dir, '..');
-const ext = resolve(root, '.output-e2e/chrome-mv3');
 const path = process.argv[2] ?? 'home';
 const top = Number(process.argv[3] ?? 45);
-const ctx = await chromium.launchPersistentContext(resolve(root, '.auth/profile'), {
-  channel: 'chromium', headless: true, viewport: { width: 1440, height: 1000 }, colorScheme: 'dark',
+const ctx = await launch(resolve(root, '.auth/profile'), {
+  viewport: { width: 1440, height: 1000 }, colorScheme: 'dark',
   userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
-  args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--disable-blink-features=AutomationControlled'],
 });
 const cf = resolve(root, '.auth/cookies.json');
 if (existsSync(cf)) {
@@ -24,8 +22,8 @@ await p.goto(`https://x.com/${path}`, { waitUntil: 'domcontentloaded' });
 await p.evaluate(([on, exp]) => {
   if (exp) localStorage.setItem('rx:exp', exp);
   else localStorage.removeItem('rx:exp');
-  const s = JSON.parse(localStorage.getItem('rx:settings') ?? '{}');
-  localStorage.setItem('rx:settings', JSON.stringify({ v: 9, ...s, ground: 'auto', enabled: on }));
+  const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
+  localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 9, ...s, ground: 'auto', enabled: on }));
 }, [process.env.EXT !== 'off', process.env.EXP ?? ''] as const);
 await p.reload({ waitUntil: 'domcontentloaded' });
 await p.waitForSelector('main article', { timeout: 25000 }).catch(() => {});

@@ -4,22 +4,19 @@
 // moved. A page where nothing moves reports nothing. Read-only: it only navigates and clicks
 // links, tabs and close buttons.
 //
-//   X_MINIMAL_E2E=1 bun run build && bun tests/shifts.ts
-//   EXT=off bun tests/shifts.ts        # stock X, for comparison
-import { chromium, type Page } from 'playwright';
+//   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/shifts.ts
+//   EXT=off bun --install=fallback tests/shifts.ts        # stock X, for comparison
+import type { Page } from 'playwright@1.64.1';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { launch } from './browser';
 import { PROFILE } from './targets';
 
 const root = resolve(import.meta.dir, '..');
-const ext = resolve(root, '.output-e2e/chrome-mv3');
-const ctx = await chromium.launchPersistentContext(resolve(root, '.auth/profile'), {
-  channel: 'chromium',
-  headless: true,
+const ctx = await launch(resolve(root, '.auth/profile'), {
   viewport: { width: 1440, height: 1000 },
   colorScheme: 'dark',
   userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
-  args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--disable-blink-features=AutomationControlled'],
 });
 const cookieFile = resolve(root, '.auth/cookies.json');
 if (existsSync(cookieFile)) {
@@ -95,8 +92,8 @@ await p.addInitScript(() => {
 const off = process.env.EXT === 'off';
 await p.goto('https://x.com/home', { waitUntil: 'domcontentloaded', timeout: 45000 });
 await p.evaluate((off) => {
-  const s = JSON.parse(localStorage.getItem('rx:settings') ?? '{}');
-  localStorage.setItem('rx:settings', JSON.stringify({ v: 9, ...s, ground: 'auto', enabled: !off }));
+  const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
+  localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 9, ...s, ground: 'auto', enabled: !off }));
 }, off);
 
 let total = 0;
@@ -175,7 +172,7 @@ await step('load chat', () => p.goto('https://x.com/i/chat', { waitUntil: 'domco
 await step('load bookmarks', () => p.goto('https://x.com/i/bookmarks', { waitUntil: 'domcontentloaded' }), 5000);
 console.log(`\ntotal shift ${total.toFixed(4)}, stock-showing frame hits ${leakFrames} (${off ? 'stock X' : 'x–minimal on'})`);
 await p.evaluate(() => {
-  const s = JSON.parse(localStorage.getItem('rx:settings') ?? '{}');
-  localStorage.setItem('rx:settings', JSON.stringify({ v: 9, ...s, ground: 'auto', enabled: true }));
+  const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
+  localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 9, ...s, ground: 'auto', enabled: true }));
 });
 await ctx.close();

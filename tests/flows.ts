@@ -10,21 +10,20 @@
 //   · animations that start again on the column or on many posts at once.
 // It presses menus open and closes them; it never posts, likes, follows or sends.
 //
-//   X_MINIMAL_E2E=1 bun run build && bun tests/flows.ts            # every flow
-//   bun tests/flows.ts tabs menus                               # some groups
-//   SCHEME=light bun tests/flows.ts
-import { chromium, type Page } from 'playwright';
+//   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/flows.ts            # every flow
+//   bun --install=fallback tests/flows.ts tabs menus                               # some groups
+//   SCHEME=light bun --install=fallback tests/flows.ts
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { launch } from './browser';
 import { PHOTOS, PROFILE, STATUS } from './targets';
 
 const root = resolve(import.meta.dir, '..');
-const ext = resolve(root, '.output-e2e/chrome-mv3');
 const scheme = (process.env.SCHEME as 'dark' | 'light') ?? 'dark';
 const out = resolve(root, 'tests/audit', `flows-${scheme}`);
 mkdirSync(out, { recursive: true });
 const only = process.argv.slice(2);
-// OFF=1: the same interactions on stock X (no extension). What restarts there
+// OFF=1: the same interactions on stock X (no userscript). What restarts there
 // is X's own doing (its picture and video fades); it is saved and left out of
 // the findings of a normal run.
 const stock = !!process.env.OFF;
@@ -32,15 +31,12 @@ const baseFile = resolve(root, 'tests/audit/flows-stock.json');
 const baseline = new Set<string>(!stock && existsSync(baseFile) ? (JSON.parse(readFileSync(baseFile, 'utf8')) as string[]) : []);
 const seenRestarts = new Set<string>();
 
-const ctx = await chromium.launchPersistentContext(resolve(root, '.auth/profile'), {
-  channel: 'chromium',
-  headless: true,
+const ctx = await launch(resolve(root, '.auth/profile'), {
   viewport: { width: 1440, height: 1000 },
   deviceScaleFactor: 2,
   colorScheme: scheme,
   userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
-  args: stock ? ['--disable-blink-features=AutomationControlled'] : [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--disable-blink-features=AutomationControlled'],
-});
+}, stock ? null : undefined);
 const cf = resolve(root, '.auth/cookies.json');
 if (existsSync(cf)) {
   const c = JSON.parse(readFileSync(cf, 'utf8')) as Record<string, string>;
@@ -51,8 +47,7 @@ const p = ctx.pages()[0] ?? (await ctx.newPage());
 if (!stock) {
   await p.goto('https://x.com/home', { waitUntil: 'domcontentloaded', timeout: 45000 });
   await p.evaluate((ground) => {
-    localStorage.setItem('rx:test', '1');
-    localStorage.setItem('rx:settings', JSON.stringify({ v: 10, enabled: true, ground }));
+    localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 10, enabled: true, ground }));
   }, scheme === 'light' ? 'paper' : 'ink');
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(6000); // the theme switch reloads the page once

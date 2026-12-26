@@ -1,19 +1,19 @@
 # X–Minimal privacy policy
 
-Last updated November 26, 2026.
+Last updated December 26, 2026.
 
-X–Minimal is a Chrome extension that restyles x.com. It runs entirely in your browser, without an account, analytics or a server of its own. It doesn't collect, sell or share any data about you, and it sends nothing to its maker or to anyone else.
+X–Minimal is a userscript that restyles x.com. It runs entirely in your browser, without an account, analytics or a server of its own. It doesn't collect, sell or share any data about you, and it sends nothing to its maker or to anyone else.
 
 ## What stays in your browser
 
 X–Minimal keeps a few things on your device so it works the way you left it:
 
-- Your settings, in the extension's own storage (`chrome.storage.local`) and in a copy on x.com's page storage, so the first frame of the page is already styled.
-- The id of the newest post you read in your Following feed, for the line that marks where you stopped reading.
-- A list of up to 500 numbers, one score per post you have scrolled past, used to mark standout posts. The list holds no post ids, names or text.
+- Your settings, in Violentmonkey's storage for the script. If you turn on Violentmonkey's sync, it handles the script and its storage as you've set it to.
+- The id of the newest post you read in your Following feed, for the line that marks where you stopped reading, in the same place.
+- A list of up to 500 numbers, one score per post you have scrolled past, used to mark standout posts. The list holds no post ids, names or text. It is kept in x.com's page storage.
 - X's own `night_mode` cookie, which X–Minimal sets when you choose dark or light so X draws the page that way.
 
-Removing the extension deletes its own storage. The copies on x.com stay until you clear x.com's site data in Chrome.
+Removing the script from Violentmonkey deletes its storage there. What is kept on x.com stays until you clear x.com's site data in your browser.
 
 ## Requests it makes
 
@@ -30,8 +30,10 @@ These requests go from your browser to X, signed in as you, exactly as X's own p
 
 ## Permissions
 
-X–Minimal asks for one permission, `storage`, to keep your settings. Its content scripts run on x.com, pro.x.com and twitter.com so it can restyle those pages.
+X–Minimal runs on x.com, pro.x.com and twitter.com so it can restyle those pages. It asks Violentmonkey for its storage (`GM_getValue`, `GM_setValue`, `GM_addValueChangeListener`), a menu entry (`GM_registerMenuCommand`), opening the issue form in a tab (`GM_openInTab`) and access to the page (`unsafeWindow`).
+
+Violentmonkey checks this repo's GitHub releases for updates to the script.
 
 ## Changes and contact
 
-If this policy changes, the new version will be posted here with a new date. Questions go to [GitHub issues](https://github.com/os6/x-minimal/issues) or to [@codycollier](https://x.com/codycollier) on X.
+If this policy changes, the new version will be posted here with a new date. Questions go to [GitHub issues](https://github.com/gholts/x-minimal/issues).

@@ -2,13 +2,11 @@
   <img src="brand/logo.svg" alt="X–Minimal" width="300">
 </p>
 
-X–Minimal is a Chrome extension that restyles x.com (formerly Twitter) in place: one column, one gutter, words instead of icons, and hairlines instead of boxes.
+X–Minimal is a Violentmonkey userscript that restyles x.com (formerly Twitter) in place: one column, one gutter, words instead of icons, and hairlines instead of boxes.
 
-It runs only on X's own sites (x.com, pro.x.com and twitter.com), and it asks for one permission, `storage`, to remember your settings. It makes two kinds of request of its own, both to X: it fetches X's translation of a post when you press "translate", and it looks up matching people as you type in the palette (outside tune), using the same lookup X's own search box makes as you type. Dark and light work by setting X's own `night_mode` cookie in your browser. Apart from those requests to X, nothing leaves your browser. The [privacy policy](PRIVACY.md) has the details.
+It runs only on X's own sites (x.com, pro.x.com and twitter.com), and keeps your settings in Violentmonkey's storage. It makes two kinds of request of its own, both to X: it fetches X's translation of a post when you press "translate", and it looks up matching people as you type in the palette (outside tune), using the same lookup X's own search box makes as you type. Dark and light work by setting X's own `night_mode` cookie in your browser. Apart from those requests to X, nothing leaves your browser. The [privacy policy](PRIVACY.md) has the details.
 
-Made by Cody Collier ([@codycollier](https://x.com/codycollier) on X) at [a90.com](https://a90.com). Not affiliated with X Corp.
-
-X–Minimal is a personal project, built around how I use X. If it doesn't fit the way you use X, fork it and make it yours.
+Made by Cody Collier ([@codycollier](https://x.com/codycollier) on X) at [a90.com](https://a90.com) as a [Chrome extension](https://github.com/os6/x-minimal); this fork is the userscript. Not affiliated with X Corp.
 
 ![X–Minimal: X, minus the noise](docs/readme/1-hero.png)
 
@@ -19,14 +17,9 @@ X–Minimal is a personal project, built around how I use X. If it doesn't fit t
 
 ## Install
 
-X–Minimal isn't on the Chrome Web Store. Build it from source with [Bun](https://bun.sh) (1.4 or newer):
+With [Violentmonkey](https://violentmonkey.github.io) installed, open [x-minimal.user.js](https://github.com/gholts/x-minimal/releases/latest/download/x-minimal.user.js) and confirm. It updates itself from this repo's releases.
 
-```sh
-bun install
-bun run build            # writes .output/chrome-mv3
-```
-
-Open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and pick `.output/chrome-mv3`.
+If you had the Chrome extension, remove it first: the two would draw over each other. Your settings carry over, except that X–Minimal starts on and "like what you save" starts off.
 
 ## What it does
 
@@ -45,7 +38,7 @@ Open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and
 | `⌘K` / `Ctrl+K` | The palette: go anywhere, find people by name (start with `@` for people only), search, write a post, or change any setting below |
 | `/` | The palette, when you aren't typing in a field |
 | `n` | Write a post (X's own key) |
-| `⌥⇧R` / `Alt+Shift+R`, or the toolbar icon | Turn X–Minimal on or off |
+| `⌥⇧R` / `Alt+Shift+R`, or Violentmonkey's menu | Turn X–Minimal on or off |
 
 ## Settings
 
@@ -113,15 +106,15 @@ All of these are under `tune` in the rail, or type a few letters of a setting's 
 - Actions as words (`reply · repost · like · save · share`) with counts beside them.
 - X Chat, settings, lists, search, notifications, bookmarks, the composer, and the photo and video viewers in the same type and hairlines.
 - X's accent color (buttons, switches, sliders) replaced by ink, and search matches marked in highlighter yellow.
-- `x–minimal: on · off` in the palette brings back X's own look at once, as do `⌥⇧R` and the toolbar icon.
+- `x–minimal: on · off` in the palette brings back X's own look at once, as do `⌥⇧R` and Violentmonkey's menu.
 
 ## How it works
 
 x.com serves two front ends at the moment, plus X Chat as an app of its own, and X–Minimal styles all three:
 
-- The classic app (React Native Web) is shaped through X's `data-testid` hooks, in `entrypoints/x.content/classic.css`.
+- The classic app (React Native Web) is shaped through X's `data-testid` hooks, in `src/x/classic.css`.
 - The new app (Tailwind over `--x-*` tokens) gets its tokens re-pointed first, then its components are shaped through X's semantic attributes, in `next.css`.
-- X Chat is mounted in a shadow root. The content script appends `chat.css` and the token map inside it.
+- X Chat is mounted in a shadow root. The script appends `chat.css` and the token map inside it.
 
 `base.css` holds the palette, the token map and the faces all three share. X Calls is a fourth app in a shadow root, styled the same way by `calls.css`. The stylesheets switch together, so turning X–Minimal off brings back X's own look at once, without a reload.
 
@@ -129,7 +122,7 @@ x.com serves two front ends at the moment, plus X Chat as an app of its own, and
 
 X–Minimal should scroll like stock X, and it's measured against it: `tests/perf.ts` runs the same scripted scroll with X–Minimal off and on. On home, search, profiles and post pages, the main thread does the same work within a few percent, with the same number of slow frames, for three reasons.
 
-First, the browser can rule most selectors out early. X hangs everything off `data-testid`, and every element sits under one, so a rule like `[data-testid='cardPoll'] div` used to make the browser walk up the tree for every div. A small page-world script (`stamp.content.ts`) gives each test id, role and label the sheets use an attribute of its own (`data-rxt-cardpoll`), in the same call where X writes the original, and the rules are rewritten at load to use it.
+First, the browser can rule most selectors out early. X hangs everything off `data-testid`, and every element sits under one, so a rule like `[data-testid='cardPoll'] div` used to make the browser walk up the tree for every div. A small hook on `setAttribute` (`src/stamp.ts`) gives each test id, role and label the sheets use an attribute of its own (`data-rxt-cardpoll`), in the same call where X writes the original, and the rules are rewritten at load to use it.
 
 Second, only the parts on the page are styled. A rule joins its sheet when the part it styles first appears (a poll, a hover card, a dialog) and leaves after you navigate away. A typical page carries about half the sheet.
 
@@ -142,24 +135,27 @@ X changes its markup often. When something looks off, press ⌘K and choose "rep
 ## Develop
 
 ```sh
-bun install
-bun run dev              # WXT dev mode
-bun check                # types and the selector lint
+bun run build            # writes dist/x-minimal.user.js
+bun run check            # types, lint, format and the selector lint
 ```
+
+There is nothing to install but [Bun](https://bun.sh) 1.5 or newer. Open the built file in the browser to install it.
+
+GitHub Actions checks and builds every pull request and push. To release, raise `version` in `package.json` and push to main: the workflow publishes the build as a release, and installed copies update from it.
 
 ### The audit
 
 `tests/flows.ts` covers what moves. It presses the rail, every tab, menus, hover cards, the reply dialog and the search box, scrolls down and back, and records every frame. It reports stock X showing through, anything that moves after it's drawn, flashes in the tab bar, and animations that restart as posts are drawn. With `OFF=1` it records what stock X does on its own, and those findings are left out.
 
-`tests/audit.ts` drives the built extension through every x.com page in a signed-in Chromium, screenshots each one, and measures what the eye would otherwise have to: gutter drift, leftover X blue or X's typeface, text over text or clipped at the side, and sideways overflow. It navigates, scrolls, hovers and opens menus. It never posts, likes or follows.
+`tests/audit.ts` drives the built userscript through every x.com page in a signed-in Chromium, screenshots each one, and measures what the eye would otherwise have to: gutter drift, leftover X blue or X's typeface, text over text or clipped at the side, and sideways overflow. It navigates, scrolls, hovers and opens menus. It never posts, likes or follows.
 
-The tests drive Chromium through Playwright. Install it once with `bunx playwright install chromium`.
+The tests drive Chromium through Playwright, which Bun fetches on the first run (`--install=fallback`). Install its browser once with `bunx playwright@1.64.1 install chromium`. `tests/browser.ts` puts the build in the page and stands in for Violentmonkey.
 
 ```sh
 X_MINIMAL_E2E=1 bun run build
-bun tests/audit.ts                 # every page → tests/audit/dark/index.html
-bun tests/audit.ts home chat       # some pages
-SCHEME=light bun tests/audit.ts
+bun --install=fallback tests/audit.ts                 # every page → tests/audit/dark/index.html
+bun --install=fallback tests/audit.ts home chat       # some pages
+SCHEME=light bun --install=fallback tests/audit.ts
 bun scripts/gallery.ts             # serves the contact sheets on :3470
 ```
 
@@ -167,9 +163,7 @@ The gallery and the receiver below listen on your own machine only. Set `HOST=0.
 
 The tests sign in with `.auth/cookies.json` (`{"auth_token":"…","ct0":"…"}`), copied from your own browser's cookies for x.com. `.auth/` is gitignored; never commit it. They open @NASA's profile (set `PROFILE` for another) and one post you choose, set as `STATUS` (for example `STATUS=NASA/status/123…`), which is required. `PHOTOS` (a post with a strip of photos) and `COMMUNITY` (a community's id) add the photo viewer and community pages. Each can also go in `.auth/targets.json`; see `tests/targets.ts`.
 
-`X_MINIMAL_DEV=1` adds maintainer entries to the palette that post a page outline or a style report to a receiver on your own machine (`scripts/receiver.ts`). Release builds leave out both the entries and the host permission they need.
-
-`bun run zip` packs the build into a zip.
+`X_MINIMAL_DEV=1` adds maintainer entries to the palette that post a page outline or a style report to a receiver on your own machine (`scripts/receiver.ts`). It builds `dist/x-minimal.dev.user.js`. Release builds leave out both the entries and the grant they need.
 
 ## Contributing
 
@@ -177,7 +171,7 @@ X changes its markup every few weeks, and one person can't watch every page, men
 
 If something looks wrong, press ⌘K on that page and choose "report a problem" (or "report a popup" for a menu or hover card, then open it). A GitHub issue opens with the page, version and browser filled in, and the page's outline is on your clipboard: write a line about what's wrong, add a screenshot, and paste the outline. The form also asks whether stock X does the same with X–Minimal turned off (⌥⇧R), which says straight away whose bug it is.
 
-If you can fix it, send a pull request. Keep each one to a single fix, say which page you checked it on, and run `bun check` first; GitHub runs the same check and a release build on every pull request. A change to scrolling or styling should keep X–Minimal as fast as stock X (see [Speed](#speed) and `tests/perf.ts`).
+If you can fix it, send a pull request. Keep each one to a single fix, say which page you checked it on, and run `bun run check` first; GitHub runs the same check and a release build on every pull request. A change to scrolling or styling should keep X–Minimal as fast as stock X (see [Speed](#speed) and `tests/perf.ts`).
 
 To add or change a setting, open an idea issue first so we can talk it through before you build it.
 
@@ -189,4 +183,4 @@ X–Minimal is licensed under the GNU General Public License, version 3 ([LICENS
 
 The X–Minimal name and logo aren't part of the license. If you publish your own version, give it its own name and mark.
 
-X and the X logo are trademarks of X Corp. The Inter font in `scripts/fonts`, used only to draw the store images, is under the SIL Open Font License (`scripts/fonts/OFL.txt`).
+X and the X logo are trademarks of X Corp.

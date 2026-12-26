@@ -1,5 +1,4 @@
-// Every lever x–minimal has. Stored in chrome.storage.local and mirrored into
-// x.com's localStorage so the first paint at document_start already knows them.
+// Every lever x–minimal has, kept in Violentmonkey's own storage.
 
 export type Settings = {
   /** Schema version, for one-time migrations of stored settings. */
@@ -121,8 +120,7 @@ export function sanitize(raw: unknown): Settings {
   if (!['color', 'mono', 'off'].includes(s.avatars)) s.avatars = 'color';
   // v10: post text is 14px by default (was 15).
   if (stored && s.v < 10 && s.readSize === '15') s.readSize = '14';
-  // Every choice is one the palette offers, whatever the source: a copy of the settings also lives in x.com's own
-  // page storage (for the first frame), where any script on the page could write.
+  // Every choice is one the palette offers, whatever the source.
   for (const [k, list] of Object.entries(CHOICES) as [keyof typeof CHOICES, readonly string[]][]) {
     if (!list.includes(s[k] as string)) (s as Record<string, unknown>)[k] = DEFAULTS[k];
   }

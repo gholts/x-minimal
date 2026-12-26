@@ -11,6 +11,8 @@
 // about who or what is on it. It is copied to the clipboard (or saved as a file if the clipboard is
 // refused) and goes nowhere until you paste it.
 
+import { send } from './send';
+
 type Ctx = { app: string | null; route: string; settings: unknown };
 
 // The page, as the issue form names it (index.ts routeOf gives the route).
@@ -22,15 +24,6 @@ const PAGE: Record<string, string> = {
 /** GitHub's "something looks wrong" form for this page, with the page, version and browser filled in. The outline
  * itself goes on the clipboard: it is too long for a link (GitHub's are cut at about 8 KB). */
 export function issueUrl(ctx: Ctx, kind: 'page' | 'popup'): string {
-  let home = 'https://github.com/os6/x-minimal';
-  let version = '?';
-  try {
-    const m = browser.runtime.getManifest();
-    if (m.homepage_url?.startsWith('https://github.com/')) home = m.homepage_url.replace(/\/$/, '');
-    version = m.version;
-  } catch {
-    // the extension was reloaded under this tab
-  }
   const page = kind === 'popup' ? 'a menu, hover card or popup' : (PAGE[ctx.route] ?? 'another page');
   const where = `${page} (${ctx.app === 'classic' ? "X's classic app" : ctx.app === 'next' ? "X's new app" : "X's app not detected"})`;
   const browserName = /(Edg|OPR|Chrome)\/(\d+)/.exec(navigator.userAgent);
@@ -39,10 +32,10 @@ export function issueUrl(ctx: Ctx, kind: 'page' | 'popup'): string {
     template: 'bug.yml',
     title: `[${page}] `,
     page: where,
-    version,
+    version: GM_info.script.version,
     browser: `${browserName ? `${{ Edg: 'Edge', OPR: 'Opera', Chrome: 'Chrome' }[browserName[1]!]} ${browserName[2]}` : 'unknown'} on ${os}`,
   });
-  return `${home}/issues/new?${q}`;
+  return `${GM_info.script.homepageURL}/issues/new?${q}`;
 }
 
 const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'LINK', 'META', 'TEMPLATE', 'X-MINIMAL-UI']);
@@ -61,14 +54,8 @@ export async function capture(ctx: Ctx, mode: 'copy' | 'send' | 'report' = 'copy
   const lines: string[] = [];
   const h = document.documentElement;
   if (redact) {
-    let version = '?';
-    try {
-      version = browser.runtime.getManifest().version;
-    } catch {
-      // the extension was reloaded under this tab
-    }
     const ua = /(Edg|OPR|Chrome)\/[\d.]+/.exec(navigator.userAgent)?.[0] ?? 'browser';
-    lines.push(`x-minimal report · v${version} · ${ua} · ${navigator.platform} · names, text and links removed`, `settings ${JSON.stringify(ctx.settings)}`);
+    lines.push(`x-minimal report · v${GM_info.script.version} · ${ua} · ${navigator.platform} · names, text and links removed`, `settings ${JSON.stringify(ctx.settings)}`);
   }
   lines.push(
     `x-minimal capture · ${redact ? safePath(location.pathname) : location.pathname.replace(/\d{6,}/g, '#')} · app=${ctx.app} route=${ctx.route} · ${innerWidth}x${innerHeight}`,
@@ -97,17 +84,9 @@ export async function capture(ctx: Ctx, mode: 'copy' | 'send' | 'report' = 'copy
 
   const kbs = Math.round(text.length / 1024);
   if (mode === 'send') {
-    // Through the background worker: an https page may not call an http receiver.
     const name = `${ctx.app ?? 'x'}-${ctx.route || 'page'}`;
-    let res: { ok: boolean; error?: string } | undefined;
-    try {
-      res = (await browser.runtime.sendMessage({ type: 'rx:send', name, text })) as { ok: boolean; error?: string };
-    } catch (e) {
-      // The extension was reloaded or updated under this tab.
-      if (/context invalidated/i.test(String(e))) return 'x–minimal was updated: reload this tab (⌘r), then send again';
-      throw e;
-    }
-    return res?.ok ? `sent ${kbs} KB to the receiver as ${name}` : `send failed (${res?.error ?? 'no answer'}). is the receiver running?`;
+    const res = await send(name, text);
+    return res.ok ? `sent ${kbs} KB to the receiver as ${name}` : `send failed (${res.error}). is the receiver running?`;
   }
   let copied = false;
   try {

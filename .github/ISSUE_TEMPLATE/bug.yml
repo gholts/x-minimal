@@ -18,7 +18,7 @@ body:
     id: stock
     attributes:
       label: Does it happen with X–Minimal turned off?
-      description: Press ⌥⇧R (Alt+Shift+R) or click the toolbar icon to turn it off, look again, then turn it back on. If stock X does it too, the bug is X's.
+      description: Press ⌥⇧R (Alt+Shift+R) or use Violentmonkey's menu to turn it off, look again, then turn it back on. If stock X does it too, the bug is X's.
       options:
         - "No, only with X–Minimal on"
         - "Yes, stock X does it too"

@@ -1,17 +1,17 @@
-import css from './base.css?inline';
-import classicCss from './classic.css?inline';
-import nextCss from './next.css?inline';
-import chatCss from './chat.css?inline';
-import callsCss from './calls.css?inline';
-import { DEFAULTS, KEY, sanitize, type Settings } from '../../lib/settings';
+import css from './base.css';
+import classicCss from './classic.css';
+import nextCss from './next.css';
+import chatCss from './chat.css';
+import callsCss from './calls.css';
+import { DEFAULTS, KEY, sanitize, type Settings } from '../settings';
 import { mountUi, type Person, type Ui } from './ui';
 import { capture, issueUrl } from './capture';
+import { send } from './send';
 import { measure, timed } from './perf';
 import { checkStyles } from './check';
 
 // x–minimal runs at document_start so the first frame is already restyled: the
-// stylesheet and html[data-rx-*] go in before X paints, from a localStorage
-// mirror of the settings; chrome.storage then confirms them.
+// stylesheet and html[data-rx-*] go in before X paints.
 //
 // x.com currently serves two apps. Signed out (and for some accounts) it is the
 // new Tailwind app, themed through --x-* tokens; other signed-in accounts still
@@ -21,12 +21,10 @@ import { checkStyles } from './check';
 
 type App = 'next' | 'classic';
 
-export default defineContentScript({
-  matches: ['https://x.com/*', 'https://twitter.com/*', 'https://pro.x.com/*'],
-  runAt: 'document_start',
+export default {
   main() {
     const html = document.documentElement;
-    let s: Settings = readMirror();
+    let s: Settings = readSettings();
     // Turning x–minimal on marks the page already open (see kick, below).
     let kick: () => void = () => {};
     let wasOn = s.enabled;
@@ -104,7 +102,7 @@ export default defineContentScript({
       });
       sheets.replaceChildren(...runs.map((r) => r.el));
       syncSheets();
-      // The page-side stamper (stamp.content.ts) reads the names from here.
+      // The stamper (stamp.ts) reads the names from here.
       html.setAttribute('data-rx-alias', ALIAS.size ? JSON.stringify({ exact: Object.fromEntries(ALIAS), pats: ALIAS_PAT }) : '');
       stampTree(html);
       watchAttrs?.();
@@ -194,37 +192,29 @@ export default defineContentScript({
     }
     apply();
 
-    void browser.storage.local.get(KEY).then((got) => {
-      // Test builds: a test that set the page's copy of the settings (and
-      // says so with rx:test) is testing those settings, whatever is stored.
-      if (__E2E__ && localStorage.getItem('rx:test')) return;
-      if (got[KEY] === undefined) {
-        // Nothing stored: a fresh install. The page's own copy of the settings
-        // outlives the extension, so it can say "off" from the last time it
-        // was installed; a new install starts on, whatever that copy says,
-        // and is written down so the toolbar button agrees. "like what you save"
-        // starts off too: that copy lives in x.com's page storage, which any
-        // script on the page can write, and it would make bookmarks into
-        // public likes.
-        s = { ...sanitize(s), enabled: true, keep: DEFAULTS.keep };
-        void browser.storage.local.set({ [KEY]: s });
-      } else s = sanitize(got[KEY]);
-      writeMirror(s);
-      apply();
-    });
-    browser.storage.onChanged.addListener((changes, area) => {
-      if (area !== 'local' || !changes[KEY]) return;
-      s = sanitize(changes[KEY].newValue);
-      writeMirror(s);
+    GM_addValueChangeListener<Settings>(KEY, (_key, _old, value, remote) => {
+      if (!remote) return;
+      s = sanitize(value);
       apply();
     });
 
     function save(next: Partial<Settings>) {
       s = { ...s, ...next };
-      writeMirror(s);
       apply();
-      void browser.storage.local.set({ [KEY]: s });
+      GM_setValue(KEY, s);
     }
+    const toggle = () => save({ enabled: !s.enabled });
+    GM_registerMenuCommand('turn x–minimal on or off (⌥⇧r)', toggle);
+    addEventListener(
+      'keydown',
+      (e) => {
+        if (e.code !== 'KeyR' || !e.altKey || !e.shiftKey || e.metaKey || e.ctrlKey || e.repeat) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        toggle();
+      },
+      true,
+    );
 
     // ── html[data-rx-*] ──────────────────────────────────────────────────────
     // Turning x–minimal on marks the page that's already open at once (posts
@@ -441,11 +431,7 @@ export default defineContentScript({
           const done = kind === 'popup' ? await captureNext('report') : await capture({ app, route, settings: s }, 'report');
           if (!/^(copied|saved)/.test(done)) return done;
           const url = issueUrl({ app, route, settings: s }, kind);
-          try {
-            await browser.runtime.sendMessage({ type: 'rx:issue', url });
-          } catch {
-            window.open(url, '_blank', 'noopener');      // the extension was updated under this tab
-          }
+          GM_openInTab(url, { active: true, insert: true });
           const paste = navigator.platform.includes('Mac') ? '⌘v' : 'ctrl v';
           return done.startsWith('copied')
             ? `report copied, and a github issue is open in a new tab: write a line, add a screenshot, and paste (${paste}) into "page outline"`
@@ -454,11 +440,8 @@ export default defineContentScript({
         check: async () => {
           const text = checkStyles({ app, route });
           const bad = (text.match(/✗/g) ?? []).length;
-          const res = (await browser.runtime.sendMessage({ type: 'rx:send', name: `check-${route || 'page'}`, text }).catch((e: unknown) => ({
-            ok: false,
-            error: /context invalidated/i.test(String(e)) ? 'x–minimal was updated: reload this tab (⌘r)' : String(e),
-          }))) as { ok: boolean; error?: string } | undefined;
-          return res?.ok ? `style check sent (${bad} part${bad === 1 ? '' : 's'} off)` : `send failed (${res?.error ?? 'no answer'})`;
+          const res = await send(`check-${route || 'page'}`, text);
+          return res.ok ? `style check sent (${bad} part${bad === 1 ? '' : 's'} off)` : `send failed (${res.error})`;
         },
         measure: async () => {
           // Two runs of 6s while you scroll: with x–minimal, and without it.
@@ -470,11 +453,8 @@ export default defineContentScript({
           parts.push(`── WITHOUT x-minimal ──\n${await measure(6)}`);
           syncSheets();
           const text = parts.join('\n\n');
-          const res = (await browser.runtime.sendMessage({ type: 'rx:send', name: `lag-${route || 'page'}`, text }).catch((e: unknown) => ({
-            ok: false,
-            error: /context invalidated/i.test(String(e)) ? 'x–minimal was updated: reload this tab (⌘r)' : String(e),
-          }))) as { ok: boolean; error?: string } | undefined;
-          return res?.ok ? 'lag report sent' : `send failed (${res?.error ?? 'no answer'}). is the receiver running?`;
+          const res = await send(`lag-${route || 'page'}`, text);
+          return res.ok ? 'lag report sent' : `send failed (${res.error}). is the receiver running?`;
         },
       });
       ui.update(s);
@@ -1448,7 +1428,7 @@ export default defineContentScript({
     }
 
     function isEmojiOnly(t: string) {
-      return t.replace(/[\p{Extended_Pictographic}\p{Emoji_Component}\p{Emoji_Modifier}\s‍️!?.,]/gu, '') === '';
+      return t.replace(/[\p{Extended_Pictographic}\p{Emoji_Component}\p{Emoji_Modifier}\s!?.,]/gu, '') === '';
     }
 
     function hasMedia(art: HTMLElement) {
@@ -2057,7 +2037,7 @@ export default defineContentScript({
           if (id && !isRepost(e.target as HTMLElement) && (!seenMax || BigInt(id) > BigInt(seenMax.id))) {
             seenMax = { id, at: Date.now() };
             clearTimeout(seenTimer);
-            seenTimer = window.setTimeout(() => void browser.storage.local.set({ 'rx:seen': seenMax }), 1500);
+            seenTimer = window.setTimeout(() => GM_setValue('rx:seen', seenMax), 1500);
           }
         }
       },
@@ -2149,27 +2129,11 @@ export default defineContentScript({
     }
 
     function readSeen(): { id: string; at: number } | null {
-      try {
-        const v = JSON.parse(localStorage.getItem('rx:seen') ?? 'null');
-        return v && /^\d+$/.test(v.id) ? v : null;
-      } catch {
-        return null;
-      }
+      const v = GM_getValue<{ id: string; at: number }>('rx:seen');
+      return v && /^\d+$/.test(v.id) ? v : null;
     }
-    void browser.storage.local.get('rx:seen').then((got) => {
-      const v = got['rx:seen'] as { id?: string } | undefined;
-      if (v?.id && /^\d+$/.test(v.id)) {
-        try {
-          localStorage.setItem('rx:seen', JSON.stringify(v));
-        } catch {}
-      }
-    });
     addEventListener('pagehide', () => {
-      if (seenMax) {
-        try {
-          localStorage.setItem('rx:seen', JSON.stringify(seenMax));
-        } catch {}
-      }
+      if (seenMax) GM_setValue('rx:seen', seenMax);
     });
 
     // ── ✦ High-signal posts ──────────────────────────────────────────────────
@@ -2841,9 +2805,8 @@ export default defineContentScript({
       const ct0 = document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1];
       if (!ct0) return null;
       const url = `/i/api/1.1/strato/column/None/tweetId=${id},destinationLanguage=None,translationSource=Some(Google),feature=None,timeout=None,onlyCached=None/translation/service/translateTweet`;
-      const f: typeof fetch = (globalThis as { content?: { fetch?: typeof fetch } }).content?.fetch ?? fetch;
       try {
-        const r = await f(url, {
+        const r = await fetch(url, {
           credentials: 'include',
           headers: {
             authorization: `Bearer ${BEARER}`,
@@ -2877,9 +2840,8 @@ export default defineContentScript({
       if (hit) return hit;
       const ct0 = document.cookie.match(/(?:^|;\s*)ct0=([^;]+)/)?.[1];
       if (!ct0) return [];
-      const f: typeof fetch = (globalThis as { content?: { fetch?: typeof fetch } }).content?.fetch ?? fetch;
       try {
-        const r = await f(`/i/api/1.1/search/typeahead.json?include_ext_is_blue_verified=1&include_ext_verified_type=1&q=${encodeURIComponent(q)}&src=search_box&result_type=users`, {
+        const r = await fetch(`/i/api/1.1/search/typeahead.json?include_ext_is_blue_verified=1&include_ext_verified_type=1&q=${encodeURIComponent(q)}&src=search_box&result_type=users`, {
           credentials: 'include',
           headers: { authorization: `Bearer ${BEARER}`, 'x-csrf-token': ct0, 'x-twitter-active-user': 'yes', 'x-twitter-auth-type': 'OAuth2Session' },
         });
@@ -3343,7 +3305,7 @@ export default defineContentScript({
       { capture: true, passive: true },
     );
   },
-});
+};
 
 // ── helpers ─────────────────────────────────────────────────────────────────
 
@@ -3633,12 +3595,12 @@ function groupRules(text: string, app: App | null): [string, Part[]][] {
         start = i + 1;
         continue;
       }
-      let rule = src.slice(start, i + 1).trim();
+      const rule = src.slice(start, i + 1).trim();
       start = i + 1;
       if (!rule) continue;
       const brace = rule.indexOf('{');
       const prelude = rule.slice(0, brace).trim();
-      let group = 'base';
+      const group = 'base';
       // Plain style rules only: at-rules and rules with nested rules pass through untouched.
       if (!prelude.startsWith('@') && rule.indexOf('{', brace + 1) === -1) {
         let sels = splitTop(prelude, ',').flatMap((x) => rewrite(x, app));
@@ -3680,18 +3642,19 @@ function groupRules(text: string, app: App | null): [string, Part[]][] {
   return runs;
 }
 
-function readMirror(): Settings {
+// Nothing stored is a fresh install. It takes over the copy the Chrome extension kept in x.com's page storage,
+// but starts on, and with "like what you save" off: any script on the page can write that copy, and it would
+// make bookmarks into public likes.
+function readSettings(): Settings {
+  const stored = GM_getValue(KEY);
+  if (stored !== undefined) return sanitize(stored);
+  let copy: unknown = null;
   try {
-    return sanitize(JSON.parse(localStorage.getItem(KEY) ?? 'null') ?? DEFAULTS);
-  } catch {
-    return { ...DEFAULTS };
-  }
-}
-
-function writeMirror(s: Settings) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(s));
+    copy = JSON.parse(localStorage.getItem(KEY) ?? 'null');
   } catch {}
+  const s = { ...sanitize(copy ?? DEFAULTS), enabled: true, keep: DEFAULTS.keep };
+  GM_setValue(KEY, s);
+  return s;
 }
 
 

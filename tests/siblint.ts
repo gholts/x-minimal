@@ -8,7 +8,7 @@
 //   bun tests/siblint.ts          exits 1 and lists offenders
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-const dir = resolve(import.meta.dir, '../entrypoints/x.content');
+const dir = resolve(import.meta.dir, '../src/x');
 // Allowed: sheets that are off wherever a timeline scrolls.
 const ALLOW: [RegExp, string][] = [
   [/\[data-rx-an\]/, 'Analytics sheet: on only on /i/account_analytics'],

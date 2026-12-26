@@ -1,0 +1,22 @@
+[fmt]
+singleQuote = true
+printWidth = 120
+# These still follow os6/x-minimal line for line, so its fixes merge cleanly.
+ignorePatterns = [
+  "src/x/",
+  "!src/x/send.ts",
+  "src/settings.ts",
+  "src/stamp.ts",
+  "scripts/",
+  "tests/",
+  "!tests/browser.ts",
+  "*.md",
+  ".github/ISSUE_TEMPLATE/",
+  ".github/workflows/label-reports.yml",
+]
+
+[lint.rules]
+"no-empty" = ["error", { allowEmptyCatch = true }]
+"no-control-regex" = "off"
+"no-useless-assignment" = "off"
+"prefer-const" = ["error", { ignoreReadBeforeAssign = true }]

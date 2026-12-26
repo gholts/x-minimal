@@ -1,13 +1,7 @@
-import { CHOICES, DEFAULTS, type Settings } from '../../lib/settings';
+import { CHOICES, DEFAULTS, type Settings } from '../settings';
 
 // The build's version, for the palette's last line.
-const VERSION = (() => {
-  try {
-    return `v${browser.runtime.getManifest().version}`;
-  } catch {
-    return '';
-  }
-})();
+const VERSION = `v${GM_info.script.version}`;
 
 // The rail (a text index where X's icon sidebar was) and the ⌘K palette.
 // Both live in one shadow root hung off <html>, outside React's tree, so X can
@@ -96,7 +90,7 @@ const TUNE: Tune[] = [
 
   { section: 'chat', key: 'chat', label: 'message layout', options: CHOICES.chat, note: 'stacked under each sender’s name, or bubbles on two sides' },
 
-  { section: 'general', key: 'enabled', label: 'x–minimal', options: ONOFF, note: 'off is stock x (also ⌥⇧r or the toolbar icon)' },
+  { section: 'general', key: 'enabled', label: 'x–minimal', options: ONOFF, note: 'off is stock x (also ⌥⇧r or the violentmonkey menu)' },
 ];
 
 // x–minimal's own mark (brand/mark-small.svg without its tile), for the foot of the palette.

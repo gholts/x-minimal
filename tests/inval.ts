@@ -1,19 +1,17 @@
 // Why style is recalculated while scrolling one page: a renderer trace with
 // invalidation tracking, summed by what changed (attribute, class, id, pseudo)
 // and how much style time followed it.
-//   X_MINIMAL_E2E=1 bun run build && bun tests/inval.ts <path>      OFF=1 for stock X
-import { chromium } from 'playwright';
+//   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/inval.ts <path>      OFF=1 for stock X
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { launch } from './browser';
 import { PROFILE } from './targets';
 
 const root = resolve(import.meta.dir, '..');
-const ext = resolve(root, '.output-e2e/chrome-mv3');
 const path = process.argv[2] ?? PROFILE;
-const ctx = await chromium.launchPersistentContext(resolve(root, '.auth/profile'), {
-  channel: 'chromium', headless: true, viewport: { width: 1440, height: 1000 }, colorScheme: 'dark',
+const ctx = await launch(resolve(root, '.auth/profile'), {
+  viewport: { width: 1440, height: 1000 }, colorScheme: 'dark',
   userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
-  args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--disable-blink-features=AutomationControlled'],
 });
 const cf = resolve(root, '.auth/cookies.json');
 if (existsSync(cf)) {
@@ -23,7 +21,7 @@ if (existsSync(cf)) {
 const p = ctx.pages()[0] ?? (await ctx.newPage());
 const cdp = await ctx.newCDPSession(p);
 await p.goto(`https://x.com/${path}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
-await p.evaluate((on) => (localStorage.setItem('rx:test', '1'), localStorage.setItem.bind(localStorage))('rx:settings', JSON.stringify({ v: 10, enabled: on, ground: 'auto' })), !process.env.OFF);
+await p.evaluate((on) => localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 10, enabled: on, ground: 'auto' })), !process.env.OFF);
 await p.evaluate((exp) => (exp ? localStorage.setItem('rx:exp', exp) : localStorage.removeItem('rx:exp')), process.env.EXP ?? '');
 await p.reload({ waitUntil: 'domcontentloaded' });
 await p.waitForSelector('main article', { timeout: 25000 }).catch(() => {});

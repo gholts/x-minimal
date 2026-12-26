@@ -1,23 +1,23 @@
-// The whole-site audit: drives the built extension through every x.com page in
+// The whole-site audit: drives the built userscript through every x.com page in
 // a signed-in Chromium, screenshots each one, and measures what the eye would
 // otherwise have to: gutter drift, X-blue and Chirp leaks, sideways overflow,
 // leftover sidebars. Read-only: it navigates and scrolls, never clicks an action.
 //
-//   X_MINIMAL_E2E=1 bun run build && bun tests/audit.ts            # every page
-//   bun tests/audit.ts home chat status                         # some pages
-//   SCHEME=light bun tests/audit.ts                             # X's light theme
+//   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/audit.ts            # every page
+//   bun --install=fallback tests/audit.ts home chat status                         # some pages
+//   SCHEME=light bun --install=fallback tests/audit.ts                             # X's light theme
 //
 // Sign-in: .auth/cookies.json  {"auth_token":"…","ct0":"…"}  (gitignored), or a
 // profile already signed in at .auth/profile. Without either it runs signed out
 // and only the public pages mean anything.
 // Results: tests/audit/<scheme>/*.png, report.json and index.html (a contact sheet).
-import { chromium, type Page } from 'playwright';
+import type { Page } from 'playwright@1.64.1';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { launch } from './browser';
 import { COMMUNITY, FOLLOWER, PHOTOS, PROFILE, QUIET, STATUS } from './targets';
 
 const root = resolve(import.meta.dir, '..');
-const ext = resolve(root, '.output-e2e/chrome-mv3');
 const scheme = (process.env.SCHEME as 'dark' | 'light') ?? 'dark';
 const out = resolve(root, 'tests/audit', scheme + (process.env.ANON ? '-next' : ''));
 // Signed-in screenshots, chat threads included: a folder only you can read.
@@ -137,14 +137,11 @@ const TABBED = new Set(['bookmarks', 'profile', 'notifications', 'search', 'expl
 const only = process.argv.slice(2);
 // ANON=1: signed out, which is how to audit X's newer app (results go to tests/audit/<scheme>-next).
 const anon = !!process.env.ANON;
-const ctx = await chromium.launchPersistentContext(anon ? '' : resolve(root, '.auth/profile'), {
-  channel: 'chromium',
-  headless: true,
+const ctx = await launch(anon ? '' : resolve(root, '.auth/profile'), {
   viewport: { width: Number(process.env.W ?? 1440), height: 1000 },
   deviceScaleFactor: 2,
   colorScheme: scheme,
   userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
-  args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--disable-blink-features=AutomationControlled'],
 });
 
 const cookieFile = resolve(root, '.auth/cookies.json');
@@ -163,8 +160,7 @@ const p = ctx.pages()[0] ?? (await ctx.newPage());
 if (signedIn) {
   await p.goto('https://x.com/home', { waitUntil: 'domcontentloaded', timeout: 45000 });
   await p.evaluate((ground) => {
-    localStorage.setItem('rx:test', '1');
-    localStorage.setItem('rx:settings', JSON.stringify({ v: 10, enabled: true, ground }));
+    localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 10, enabled: true, ground }));
   }, scheme === 'light' ? 'paper' : 'ink');
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(6000);
@@ -595,8 +591,7 @@ for (const pg of PAGES) {
   try {
     // Settings for this page: the defaults, plus whatever the page asks for.
     if (p.url().startsWith('https://x.com')) await p.evaluate(([set, ground]) => {
-      localStorage.setItem('rx:test', '1');
-      localStorage.setItem('rx:settings', JSON.stringify({ v: 10, enabled: true, ground, ...(set as object) }));
+      localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 10, enabled: true, ground, ...(set as object) }));
     }, [pg.set ?? {}, scheme === 'light' ? 'paper' : 'ink'] as const);
     await p.goto(`https://x.com/${pg.path}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await p.waitForSelector('main article, main [data-testid="cellInnerDiv"], main section, main h2', { timeout: 20000 }).catch(() => {});

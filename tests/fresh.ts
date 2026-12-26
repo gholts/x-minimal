@@ -1,20 +1,18 @@
-// First run: a brand-new browser profile with the extension, signed in, opening x.com once.
-import { chromium } from 'playwright';
+// First run: a brand-new browser profile with the userscript, signed in, opening x.com once.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { launch } from './browser';
 const root = resolve(import.meta.dir, '..');
-const ext = resolve(root, process.env.EXT_DIR ?? '.output-e2e/chrome-mv3'); // EXT_DIR=.output/chrome-mv3 tests the release build
-const ctx = await chromium.launchPersistentContext('', {
-  channel: 'chromium', headless: true, viewport: { width: 1440, height: 1000 }, colorScheme: 'light',
+const ctx = await launch('', {
+  viewport: { width: 1440, height: 1000 }, colorScheme: 'light',
   userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
-  args: ['--disable-blink-features=AutomationControlled', `--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
-});
+}, process.env.FILE); // FILE=dist/x-minimal.user.js tests the release build
 const c = JSON.parse(readFileSync(`${root}/.auth/cookies.json`, 'utf8')) as Record<string, string>;
 await ctx.addCookies(Object.entries(c).map(([name, value]) => ({ name, value, domain: '.x.com', path: '/', secure: true, httpOnly: name === 'auth_token', sameSite: (name === 'auth_token' ? 'None' : 'Lax') as 'None' | 'Lax' })));
 const p = ctx.pages()[0] ?? (await ctx.newPage());
 let navs = 0;
 p.on('framenavigated', (f) => { if (f === p.mainFrame()) navs++; });
-// STALE=1: the page still holds a copy of the settings from an earlier install that was switched off.
+// STALE=1: the page still holds the settings of the Chrome extension, switched off.
 if (process.env.STALE) await ctx.addInitScript(() => { if (!sessionStorage.getItem('stale')) { sessionStorage.setItem('stale', '1'); localStorage.setItem('rx:settings', JSON.stringify({ v: 10, enabled: false })); } });
 await p.goto('https://x.com/home', { waitUntil: 'domcontentloaded' });
 for (const t of [1500, 3000, 6000, 10000]) {

@@ -1,22 +1,19 @@
-// Drives the built extension on live (logged-out) x.com pages in Chromium and
-// writes screenshots to tests/screenshots. Run: X_MINIMAL_E2E=1 bun run build && bun tests/shots.ts
-import { chromium, type Page } from 'playwright';
+// Drives the built userscript on live (logged-out) x.com pages in Chromium and
+// writes screenshots to tests/screenshots. Run: X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/shots.ts
+import type { Page } from 'playwright@1.64.1';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { launch } from './browser';
 import { PROFILE, STATUS } from './targets';
 
-const ext = resolve(import.meta.dir, '../.output-e2e/chrome-mv3');
 const out = resolve(import.meta.dir, 'screenshots');
 mkdirSync(out, { recursive: true });
 
-const ctx = await chromium.launchPersistentContext('', {
-  channel: 'chromium',
-  headless: true,
+const ctx = await launch('', {
   viewport: { width: 1440, height: 1000 },
   deviceScaleFactor: 2,
   colorScheme: (process.env.SCHEME as 'dark' | 'light') ?? 'dark',
   userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
-  args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--disable-blink-features=AutomationControlled'],
 });
 
 async function settle(p: Page) {
@@ -61,8 +58,8 @@ for (const [name, path] of [
 
 // Paper, set the way the palette would.
 await p.evaluate(() => {
-  const s = JSON.parse(localStorage.getItem('rx:settings') ?? '{}');
-  localStorage.setItem('rx:settings', JSON.stringify({ ...s, ground: 'paper' }));
+  const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
+  localStorage.setItem('gm:rx:settings', JSON.stringify({ ...s, ground: 'paper' }));
 });
 await p.reload({ waitUntil: 'domcontentloaded' });
 await settle(p);
@@ -77,15 +74,15 @@ await p.waitForTimeout(600);
 await p.screenshot({ path: `${out}/profile-paper-hover.png` });
 
 await p.evaluate(() => {
-  const s = JSON.parse(localStorage.getItem('rx:settings') ?? '{}');
-  localStorage.setItem('rx:settings', JSON.stringify({ ...s, banner: 'off' }));
+  const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
+  localStorage.setItem('gm:rx:settings', JSON.stringify({ ...s, banner: 'off' }));
 });
 await p.reload({ waitUntil: 'domcontentloaded' });
 await settle(p);
 await p.screenshot({ path: `${out}/profile-paper-nobanner.png` });
 await p.evaluate(() => {
-  const s = JSON.parse(localStorage.getItem('rx:settings') ?? '{}');
-  localStorage.setItem('rx:settings', JSON.stringify({ ...s, banner: 'slim' }));
+  const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
+  localStorage.setItem('gm:rx:settings', JSON.stringify({ ...s, banner: 'slim' }));
 });
 await p.keyboard.press('Control+k');
 await p.waitForTimeout(400);
@@ -94,8 +91,8 @@ await p.keyboard.press('Escape');
 
 // x–minimal off, for the before/after.
 await p.evaluate(() => {
-  const s = JSON.parse(localStorage.getItem('rx:settings') ?? '{}');
-  localStorage.setItem('rx:settings', JSON.stringify({ ...s, enabled: false, ground: 'auto' }));
+  const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
+  localStorage.setItem('gm:rx:settings', JSON.stringify({ ...s, enabled: false, ground: 'auto' }));
 });
 await p.goto(`https://x.com/${STATUS}`, { waitUntil: 'domcontentloaded' });
 await settle(p);

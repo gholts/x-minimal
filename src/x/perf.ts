@@ -42,7 +42,7 @@ export async function measure(seconds = 10): Promise<string> {
           block: e.blockingDuration,
           style: e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0,
           scripts: (e.scripts ?? []).map((sc) => ({
-            src: /^chrome-extension|^moz-extension/.test(sc.sourceURL) ? 'margin' : sc.sourceURL.replace(/^https?:\/\/([^/]+).*/, '$1') || '?',
+            src: /^chrome-extension|^moz-extension|\.user\.js/.test(sc.sourceURL) ? 'margin' : sc.sourceURL.replace(/^https?:\/\/([^/]+).*/, '$1') || '?',
             inv: sc.invoker.slice(0, 60),
             dur: sc.duration,
             forced: sc.forcedStyleAndLayoutDuration,
