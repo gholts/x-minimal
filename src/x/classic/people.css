@@ -1,0 +1,173 @@
+:is(article, [data-testid='UserCell']) button[aria-label^='Block @']:not(:focus-visible) {
+  opacity: 0;
+  transition: opacity var(--rx-fast) var(--rx-ease);
+}
+:is(article, [data-testid='UserCell']):hover button[aria-label^='Block @'] {
+  opacity: 1;
+}
+:is([data-testid$='-follow'], [data-testid$='-unfollow']) {
+  min-height: 30px !important;
+  height: 30px !important;
+  min-width: 0 !important;
+  padding-inline: 14px !important;
+  border-radius: var(--rx-r-pill) !important;
+}
+[data-testid$='-follow'] {
+  background-color: var(--rx-ink) !important;
+  border-color: var(--rx-ink) !important;
+}
+[data-testid$='-unfollow'] {
+  background-color: var(--rx-fill) !important;
+  border: 0 !important;
+}
+:is([data-testid$='-follow'], [data-testid$='-unfollow']) [dir],
+:is([data-testid$='-follow'], [data-testid$='-unfollow']) > div {
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--rx-track);
+  background-color: transparent !important;
+}
+[data-testid$='-follow'] [dir] {
+  color: var(--rx-bg) !important;
+}
+[data-testid$='-unfollow'] [dir] {
+  color: var(--rx-ink) !important;
+}
+[data-testid='UserCell'] div[dir='auto']:not([id]) a {
+  color: var(--rx-ink) !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rx-line-2) !important;
+}
+[data-testid='UserCell'] a[role='link']:not([tabindex='-1']) span {
+  font-weight: 500 !important;
+}
+[data-testid='UserCell'] a[tabindex='-1'] span {
+  font-size: var(--rx-text-sm) !important;
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) [data-testid='UserCell'] .r-14gqq1x span {
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-3) !important;
+}
+[data-testid='UserCell'] div[dir='auto']:not([id]) {
+  font-size: var(--rx-text) !important;
+  color: var(--rx-ink-2) !important;
+}
+[data-testid='UserCell'] {
+  background-color: transparent !important;
+  border-radius: var(--rx-r-md);
+  transition: background-color var(--rx-fast) var(--rx-ease);
+}
+[data-testid='UserCell']:hover {
+  background-color: var(--rx-hover-faint) !important;
+}
+:is([data-testid$='-subscribe'], [data-testid='subscribeButton'], button[aria-label^='Subscribe']) {
+  display: none !important;
+}
+html:not(#rx) [data-rx-header] :is([data-testid$='-follow'], [data-testid$='-unfollow'], [data-testid='placementTracking']) {
+  display: none !important;
+}
+html:not(#rx) [data-rx-follows] {
+  flex: none;
+  align-self: center !important;
+  height: 20px !important;
+  margin: 0 0 0 10px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead) !important;
+}
+html:not(#rx) [data-rx-follows] * {
+  border: 0 !important;
+  background: transparent !important;
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead-sm) !important;
+}
+html:not(#rx) [data-rx-follows],
+html:not(#rx) [data-rx-follows] * {
+  color: var(--rx-ink) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+:is([data-testid$='-follow'], [data-testid$='-unfollow']) [dir],
+:is([data-testid$='-follow'], [data-testid$='-unfollow']) [dir] span {
+  text-transform: var(--rx-case, lowercase);
+}
+:is([data-testid$='-follow'], [data-testid$='-unfollow']) [dir] span {
+  font-size: inherit !important;
+}
+article [data-testid$='-follow'],
+[data-testid='UserCell'] [data-testid$='-follow'] {
+  background-color: var(--rx-fill) !important;
+  border: 0 !important;
+}
+article [data-testid$='-follow']:hover,
+[data-testid='UserCell'] [data-testid$='-follow']:hover {
+  background-color: var(--rx-fill-2) !important;
+}
+article [data-testid$='-follow'] [dir],
+[data-testid='UserCell'] [data-testid$='-follow'] [dir] {
+  color: var(--rx-ink) !important;
+}
+[data-testid='UserCell'] [data-testid$='-unfollow']:not(:hover) [dir]::before {
+  content: '✓';
+  margin-inline-end: 6px;
+  font-size: var(--rx-text-xs);
+}
+[data-testid='UserCell'] [data-testid$='-unfollow'] [dir] {
+  color: var(--rx-ink-3) !important;
+  transition: color var(--rx-fast) var(--rx-ease);
+}
+[data-testid$='-unfollow']:hover [dir] {
+  color: var(--rx-danger) !important;
+}
+[data-testid$='-unfollow']:hover {
+  background-color: color-mix(in srgb, var(--rx-danger) 12%, transparent) !important;
+}
+html:not(#rx) [data-testid='userAvatars'] > div {
+  height: auto !important;
+  overflow: visible !important;
+}
+html:not(#rx) [data-testid='UserCell'] > div > div:first-child {
+  width: 32px !important;
+  flex-basis: 32px !important;
+  margin-inline-end: 12px !important;
+}
+html:not(#rx) [data-testid='UserCell'] > div > div:first-child > div,
+html:not(#rx) [data-testid='UserCell'] [data-testid^='UserAvatar-Container'] {
+  width: 32px !important;
+  height: 32px !important;
+}
+html:not(#rx) body [data-testid='UserCell'] > div:not(:last-child):not(:has([data-testid^='UserAvatar-Container'])),
+html:not(#rx) [data-testid='primaryColumn'] div:has(> [data-testid='inlinePrompt']) > :not([data-testid='inlinePrompt']) {
+  display: none !important;
+}
+html:not(#rx) [data-testid='inlinePrompt'] {
+  padding: 20px var(--rx-gutter) !important;
+}
+html:not(#rx) [data-testid='inlinePrompt'] h1,
+html:not(#rx) [data-testid='inlinePrompt'] h1 span {
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead-lg) !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--rx-track);
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='inlinePrompt'] > div,
+html:not(#rx) [data-testid='inlinePrompt'] > div span {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead) !important;
+  color: var(--rx-ink-3) !important;
+  margin: 0 !important;
+}
+html:not(#rx) :is([data-testid$='-follow'], [data-testid$='-unfollow']),
+html:not(#rx) :is([data-testid$='-follow'], [data-testid$='-unfollow']) * {
+  transition: none !important;
+}
+html:not(#rx) :is([data-testid$='-follow'], [data-testid$='-unfollow']):active {
+  opacity: 0.7;
+}

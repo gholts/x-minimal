@@ -1,0 +1,88 @@
+[data-testid='toolBar'] :is(button, [role='button']):hover svg {
+  color: var(--rx-ink) !important;
+}
+button[aria-label='Everyone can reply'] svg {
+  display: none !important;
+}
+:is([data-testid^='tweetTextarea_'], .public-DraftEditorPlaceholder-inner) {
+  font-size: var(--rx-text-lg) !important;
+  line-height: var(--rx-lead-lg) !important;
+  letter-spacing: var(--rx-track);
+}
+.public-DraftEditorPlaceholder-inner {
+  color: var(--rx-ink-3) !important;
+}
+:is([data-testid='tweetButton'], [data-testid='tweetButtonInline']) {
+  border-radius: var(--rx-r-pill) !important;
+  min-height: 32px !important;
+  background-color: var(--rx-ink) !important;
+  border: 0 !important;
+}
+:is([data-testid='tweetButton'], [data-testid='tweetButtonInline']) [dir],
+:is([data-testid='tweetButton'], [data-testid='tweetButtonInline']) > div {
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 500 !important;
+  color: var(--rx-bg) !important;
+  background-color: transparent !important;
+}
+:is([data-testid='tweetButton'], [data-testid='tweetButtonInline'])[aria-disabled='true'] {
+  opacity: 0.32 !important;
+}
+button[aria-label='Everyone can reply'] [dir] {
+  font-size: var(--rx-meta) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-2) !important;
+}
+[data-rx-composer] :is(button, [role='button']):not([data-testid^='tweetButton']):hover :is(svg, div) {
+  color: var(--rx-ink) !important;
+}
+[data-testid='toolBar'] [role='tablist'],
+[data-rx-composer] [role='tablist'] {
+  padding-inline: 0 !important;
+  gap: 14px !important;
+}
+[data-rx-composer] :is(button, [role='button']):not([data-testid^='tweetButton']) svg {
+  width: 17px !important;
+  height: 17px !important;
+}
+[data-testid='toolBar'] svg {
+  color: var(--rx-ink-3) !important;
+}
+[data-rx-composer] :is(button, [role='button']):not([data-testid^='tweetButton']) :is(svg, div) {
+  color: var(--rx-ink-3) !important;
+  background-color: transparent !important;
+}
+:is(.public-DraftEditor-content, .DraftEditor-root, .DraftEditor-root *):focus,
+:is(.public-DraftEditor-content, .DraftEditor-root, .DraftEditor-root *):focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+[data-testid='toolBar'] svg :is(path, g, circle) {
+  fill: currentColor !important;
+}
+[data-testid='toolBar'] [role='presentation'] div {
+  filter: none !important;
+}
+html:not(#rx) [data-testid='scrubber'] {
+  padding-inline: 10px !important;
+}
+html:not(#rx) .public-DraftEditorPlaceholder-inner {
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='toolBar'] [role='progressbar'] > div {
+  width: 16px !important;
+  height: 16px !important;
+}
+html:not(#rx) [data-testid='toolBar'] [role='progressbar'] circle {
+  fill: none !important;
+  stroke-width: 1.5px !important;
+}
+html:not(#rx) [data-testid='toolBar'] [role='progressbar'] circle:first-of-type {
+  stroke: var(--rx-line-2) !important;
+}
+html:not(#rx) [data-testid='toolBar'] [role='progressbar'] circle[stroke='#1D9BF0'] {
+  stroke: var(--rx-ink) !important;
+}
+html:not(#rx) [data-testid='tweetButtonInline'] > [dir] span {
+  font-size: inherit;
+}

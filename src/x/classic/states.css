@@ -1,0 +1,91 @@
+[role='progressbar']:not([aria-valuenow]):has(svg circle) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 26px;
+}
+[role='progressbar']:not([aria-valuenow]) svg {
+  animation: rx-late 1ms 400ms both;
+}
+#placeholder {
+  background-color: var(--rx-bg) !important;
+}
+#placeholder svg {
+  display: none !important;
+}
+[role='progressbar']:not([aria-valuenow]) svg circle {
+  stroke: var(--rx-ink-3) !important;
+}
+[role='progressbar']:not([aria-valuenow]) svg circle:first-of-type {
+  stroke: var(--rx-line) !important;
+}
+[role='progressbar']:not([aria-valuenow]) svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+html:not(#rx) [data-testid='emptyState'] {
+  margin: 0 !important;
+  padding: 28px var(--rx-gutter) !important;
+  max-width: none !important;
+  width: 100% !important;
+  align-items: flex-start !important;
+}
+html:not(#rx) [data-testid='emptyState'] > div {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: 31em !important;
+  align-items: flex-start !important;
+}
+html:not(#rx) [data-testid='empty_state_header_text'],
+html:not(#rx) [data-testid='empty_state_header_text'] span {
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead-lg) !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--rx-track);
+  text-transform: var(--rx-case, lowercase);
+  text-align: start !important;
+  margin: 0 !important;
+}
+html:not(#rx) [data-testid='empty_state_body_text'],
+html:not(#rx) [data-testid='empty_state_body_text'] span {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead) !important;
+  color: var(--rx-ink-3) !important;
+  text-align: start !important;
+  margin: 0 !important;
+}
+html:not(#rx) [data-testid='emptyState'] :is(a, button)[role] {
+  margin-top: 14px !important;
+  min-height: 30px !important;
+  border-radius: var(--rx-r-pill) !important;
+}
+html:not(#rx) [data-testid='error-detail'] > div > div {
+  padding: 28px var(--rx-gutter) !important;
+  align-items: flex-start !important;
+}
+html:not(#rx) [data-testid='error-detail'] > div > div > div {
+  align-items: flex-start !important;
+}
+html:not(#rx) [data-testid='error-detail'] span {
+  font-size: var(--rx-text-sm) !important;
+  text-align: start !important;
+  text-transform: var(--rx-case, lowercase);
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) [data-testid='error-detail'] a[role='link'] {
+  min-height: 30px !important;
+  padding-inline: 12px !important;
+  border-radius: var(--rx-r-pill) !important;
+  margin-top: 14px !important;
+  align-self: flex-start !important;
+}
+html:not(#rx) [data-testid='error-detail'] a[role='link'] span {
+  color: var(--rx-bg) !important;
+}
+html:not(#rx) [data-rx-loadbox] {
+  min-height: 66px;
+  flex-shrink: 0;
+}
+@keyframes rx-late {
+  from { visibility: hidden; }
+}

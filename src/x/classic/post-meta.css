@@ -1,0 +1,232 @@
+html:not(#rx) [data-rx-meta] svg {
+  display: none !important;
+}
+html:not(#rx) [data-rx-meta] {
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-meta) !important;
+  color: var(--rx-ink-3) !important;
+  margin-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+  column-gap: 8px;
+}
+html:not(#rx) [data-rx-meta] * {
+  font-size: inherit !important;
+}
+html:not(#rx) [data-rx-meta] :is(a, span, button, div) {
+  color: inherit !important;
+  font-family: inherit !important;
+  font-weight: 400 !important;
+}
+html:not(#rx) [data-rx-meta] a,
+html:not(#rx) [data-rx-meta] [role='button'],
+html:not(#rx) button[data-rx-meta] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rx-line-2);
+}
+html:not(#rx) [data-rx-sort]:hover span,
+html:not(#rx) [data-rx-sort]:hover svg {
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) [data-rx-sort] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px;
+  text-decoration: none !important;
+  background: transparent !important;
+}
+html:not(#rx) [data-rx-sort] span {
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-meta) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-2) !important;
+  text-transform: var(--rx-case, lowercase);
+  text-decoration: none !important;
+}
+html:not(#rx) [data-rx-sort] svg {
+  display: inline-block !important;
+  width: 12px !important;
+  height: 12px !important;
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) [data-rx-date],
+html:not(#rx) [data-rx-date] * {
+  font-size: 0 !important;
+}
+html:not(#rx) [data-rx-date]::after {
+  content: attr(data-rx-date);
+  font-family: var(--rx-sans);
+  color: var(--rx-ink-3);
+}
+article[data-rx-focal] [data-testid='tweetText'] {
+  font-size: calc(var(--rx-read-size) + 2px) !important;
+  line-height: calc(var(--rx-read-lh) + 3px) !important;
+  letter-spacing: var(--rx-track);
+}
+article[data-rx-focal] a[href*='/status/'] time,
+article[data-rx-focal] a[href*='/status/']:has(time) ~ * {
+  font-size: var(--rx-meta) !important;
+  color: var(--rx-ink-3) !important;
+}
+article[data-rx-focal] [role='group'] {
+  padding-inline: 0 !important;
+}
+article[data-rx-focal] [data-rx-fmeta] a[href$='/analytics'] span {
+  font-weight: 400 !important;
+  color: var(--rx-ink-3) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) article [data-rx-trline] {
+  order: 2;
+  margin-top: 6px !important;
+  display: flex !important;
+  align-items: baseline;
+  gap: 0 12px;
+  flex-wrap: wrap;
+}
+html:not(#rx) article [data-rx-trline],
+html:not(#rx) article [data-rx-trline] * {
+  font-size: var(--rx-meta) !important;
+  line-height: var(--rx-lead-sm) !important;
+  color: var(--rx-ink-3) !important;
+  text-decoration: none !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) article [data-rx-trline] :is(button, [role='button']):hover,
+html:not(#rx) article [data-rx-trline] :is(button, [role='button']):hover * {
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) article [data-rx-meta] a,
+html:not(#rx) article [data-rx-meta] a * {
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx) article [data-rx-trline] :is(button, [role='button']),
+html:not(#rx) article [data-rx-trline] :is(button, [role='button']) > *,
+html:not(#rx) article [data-rx-trline] > * {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: baseline !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+html:not(#rx) article [data-rx-replying],
+html:not(#rx) article [data-rx-replying] *,
+html:not(#rx) article[data-rx-focal] [data-rx-meta],
+html:not(#rx) article[data-rx-focal] [data-rx-meta] * {
+  text-decoration: none !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx):not(#q) article [data-rx-replying] a * {
+  text-transform: none;
+}
+html:not(#rx) article [data-rx-trline] :is([data-rx-hide], svg),
+html:not(#rx) article [data-rx-trline] :is(button, [role='button']):not([aria-label^='Show ']) {
+  display: none !important;
+}
+article[data-rx-focal] [role='group'] [data-testid='app-text-transition-container'] span {
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) [data-rx-sortrow] {
+  justify-content: flex-start !important;
+  align-items: baseline !important;
+}
+html:not(#rx):not(#q) [data-rx-sortrow] :is(a, button, [role='button'], span, div) {
+  line-height: var(--rx-lead-sm) !important;
+  min-height: 0 !important;
+  font-size: var(--rx-meta) !important;
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) [data-rx-sortrow] [data-rx-meta] svg {
+  display: none !important;
+}
+html:not(#rx) article[data-rx-focal] [data-rx-actbox] [role='group'] {
+  min-height: 0 !important;
+  height: auto !important;
+  margin-block: 0 !important;
+  gap: 20px;
+}
+html:not(#rx) article[data-rx-focal] [data-rx-fmeta] {
+  border-bottom-color: transparent !important;
+  margin: 20px 0 0 !important;
+}
+html:not(#rx) article[data-rx-focal] [data-rx-fmeta] a > span {
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) article[data-rx-focal] [data-rx-fmeta] :is(a, span, div):not([data-rx-date] *),
+html:not(#rx) article[data-rx-focal] [data-rx-actbox] [role='group'] *,
+html:not(#rx) article[data-rx-focal] [data-rx-actbox] [role='group'] :is(button, a) > div > div:first-child::before {
+  font-size: var(--rx-meta) !important;
+  line-height: var(--rx-lead-sm) !important;
+}
+html:not(#rx) article[data-rx-focal] [data-rx-fmeta] [data-testid='app-text-transition-container'] span {
+  text-transform: none;
+}
+html:not(#rx) article[data-rx-focal] [data-rx-fmeta] [data-rx-date]::after {
+  font-size: var(--rx-meta) !important;
+}
+html:not(#rx) article[data-rx-focal] [data-rx-fmeta] a[href$='/history'] [data-rx-date]::after {
+  content: attr(data-rx-date) '\2003 edited';
+}
+html:not(#rx) article[data-rx-focal] [data-rx-fmeta] a[href$='/history'] > span {
+  display: none !important;
+}
+html:not(#rx) article[data-rx-focal] [data-rx-actbox] {
+  border-top-color: transparent !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  column-gap: 24px;
+  row-gap: 8px;
+  margin: 6px 0 0 !important;
+}
+html:not(#rx) [data-rx-sortrow] {
+  margin: 0 0 0 auto !important;
+  gap: 20px;
+}
+html:not(#rx):not(#q) [data-testid='cellInnerDiv'] > div:where(.r-qklmqi):has(> [data-rx-meta-row] > button[data-rx-meta])::after {
+  display: none !important;
+}
+html:not(#rx):not(#q) #layers [data-testid='cellInnerDiv'] > div:has(> [data-rx-meta-row] > button[data-rx-meta]) {
+  border-color: transparent !important;
+}
+html:not(#rx):not(#q) :is(main, #layers) [data-testid='cellInnerDiv'] > div > [data-rx-meta-row] > button[data-rx-meta] {
+  padding-inline-start: 60px !important;
+}
+html:not(#rx):not(#q) :is(main, #layers) [data-testid='cellInnerDiv'] > div > [data-rx-meta-row] > button[data-rx-meta] [dir] {
+  text-align: start !important;
+}
+html:not(#rx):not(#q) :is(main, #layers) [data-testid='cellInnerDiv'] [data-rx-meta-row] > button[data-rx-meta],
+html:not(#rx):not(#q) :is(main, #layers) [data-testid='cellInnerDiv'] [data-rx-meta-row] > button[data-rx-meta] :is(span, div) {
+  color: var(--rx-ink-3) !important;
+  text-decoration: none !important;
+}
+html:not(#rx):not(#q) :is(main, #layers) [data-testid='cellInnerDiv'] [data-rx-meta-row] > button[data-rx-meta]:hover :is(span, div) {
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) article[data-rx-focal] [role='group']:not([aria-roledescription]) {
+  flex-wrap: wrap !important;
+  row-gap: 0 !important;
+}
+html[data-rx-layer]:not(#rx) #layers [data-rx-actbox] {
+  row-gap: 14px;
+}
+html[data-rx-layer]:not(#rx) #layers [data-rx-sortrow] {
+  margin: 0 !important;
+  border: 0 !important;
+}
+html[data-rx-layer]:not(#rx) #layers [data-rx-sortrow] :is(a, button, span, div) {
+  font-weight: 400 !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) article[data-rx-focal] [data-rx-fmeta] a[href$='/analytics'] {
+  pointer-events: none !important;
+  cursor: default !important;
+  text-decoration: none !important;
+}
+html:not(#rx) article[data-rx-focal] [data-rx-fmeta] a[href$='/analytics'] * {
+  text-decoration: none !important;
+}

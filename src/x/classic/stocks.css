@@ -1,0 +1,47 @@
+html:not(#rx) [data-rx-stock] > [aria-hidden='true'],
+html:not(#rx) [data-rx-stock] .recharts-area-area {
+  display: none !important;
+}
+html:not(#rx) [data-rx-stock] {
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+html:not(#rx) [data-rx-stock] > div {
+  padding: 6px 0 !important;
+  background: transparent !important;
+}
+html:not(#rx) [data-rx-stock] .r-1acpoxo {
+  width: 32px !important;
+  height: 32px !important;
+  margin-inline-end: 12px !important;
+}
+html:not(#rx) [data-rx-stock-name],
+html:not(#rx) [data-rx-stock-name] * {
+  font-size: var(--rx-read-size) !important;
+  font-weight: 500 !important;
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) [data-rx-stock-row] {
+  gap: 8px;
+}
+html:not(#rx) [data-rx-stock-row] * {
+  font-size: var(--rx-meta) !important;
+  line-height: var(--rx-lead-sm) !important;
+  font-weight: 400 !important;
+  font-variant-numeric: tabular-nums;
+}
+html:not(#rx) [data-rx-stock-row] > :first-child * {
+  color: var(--rx-ink-3) !important;
+  letter-spacing: var(--rx-track-wide);
+}
+html:not(#rx) [data-rx-stock-row] > [data-rx-stock-px] * {
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) [data-rx-stock] .recharts-responsive-container {
+  opacity: 0.85;
+}
+html:not(#rx) [data-rx-stock] .recharts-area-curve,
+html:not(#rx) [data-rx-stock] .recharts-curve {
+  stroke-width: 1.25px !important;
+}

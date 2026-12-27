@@ -1,0 +1,144 @@
+html:not(#rx) [data-rx-dpanel] {
+  border-radius: 0 !important;
+}
+html:not(#rx) :is([data-testid='primaryColumn'], [data-rx-viewer]) [data-rx-focalcell] > div:is(.r-1igl3o0, .r-j5o65s).r-qklmqi::after {
+  left: 16px;
+}
+html:not(#rx):not(#q) #layers [aria-modal='true']:has(> [data-rx-viewer]) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background-color: #000 !important;
+}
+html:not(#rx) #layers [aria-modal='true']:has(> [data-rx-viewer]) > div:not([data-rx-viewer]),
+html:not(#rx) [data-rx-viewer] > div:first-child {
+  --rx-ink: #ecebe8;
+  --rx-ink-2: #a8a8a4;
+  --rx-ink-3: #a8a8a4;
+  --rx-fill-2: rgb(255 255 255 / 0.1);
+  --rx-fill-3: rgb(255 255 255 / 0.18);
+  --rx-edge: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  --rx-bar: 64px;
+}
+html:not(#rx) #layers div:has(> [data-testid='swipe-to-dismiss']) {
+  padding: 64px 24px 0 !important;
+}
+html:not([data-rx-layer]):not(#rx) #layers div:has(> [data-testid='swipe-to-dismiss']) {
+  padding-bottom: 64px !important;
+}
+html:not(#rx) #layers li:has(> [data-testid='swipe-to-dismiss']) {
+  padding: 64px 64px 0 !important;
+}
+html:not(#rx) #layers [data-testid='swipe-to-dismiss'] > div {
+  border-radius: var(--rx-r-lg) !important;
+  overflow: hidden !important;
+  animation: rx-view-in var(--rx-slow) var(--rx-ease);
+}
+html:not(#rx) #layers [data-testid='swipe-to-dismiss'] > div::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: var(--rx-edge);
+  pointer-events: none;
+}
+html:not([data-rx-layer]):not(#rx) #layers [data-testid='swipe-to-dismiss'] > div:has(.r-sdzlij)::after {
+  content: none;
+}
+html:not(#rx) #layers [data-testid='swipe-to-dismiss'] :focus:not(button, [role='slider']) {
+  outline: none !important;
+}
+html:not(#rx) #layers [aria-modal='true']:has(> [data-rx-viewer]) > div:not([data-rx-viewer]),
+html:not(#rx) [data-rx-viewer] > div:first-child > div:not(:first-child) {
+  padding: 14px !important;
+}
+html:not(#rx) #layers [aria-modal='true']:has(> [data-rx-viewer]) > div:not([data-rx-viewer]) > button,
+html:not(#rx) [data-rx-viewer] > div:first-child > div:not(:first-child) > button,
+html:not(#rx) [data-rx-viewer] [data-testid^='Carousel-Nav'] > button {
+  margin: 0 !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  border: 0 !important;
+  border-radius: var(--rx-r-pill) !important;
+  background-color: var(--rx-fill-2) !important;
+  backdrop-filter: var(--rx-blur) !important;
+  box-shadow: none !important;
+  transition: background-color var(--rx-fast) var(--rx-ease) !important;
+}
+html:not(#rx) #layers [aria-modal='true']:has(> [data-rx-viewer]) > div:not([data-rx-viewer]) > button:hover,
+html:not(#rx) [data-rx-viewer] > div:first-child > div:not(:first-child) > button:hover,
+html:not(#rx) [data-rx-viewer] [data-testid^='Carousel-Nav'] > button:hover {
+  background-color: var(--rx-fill-3) !important;
+}
+html:not(#rx) #layers [aria-modal='true']:has(> [data-rx-viewer]) > div:not([data-rx-viewer]) > button svg,
+html:not(#rx) [data-rx-viewer] > div:first-child > div:not(:first-child) > button svg,
+html:not(#rx) [data-rx-viewer] [data-testid^='Carousel-Nav'] > button svg {
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) [data-rx-viewer] [data-testid^='Carousel-Nav'] {
+  padding: 74px 14px 10px !important;
+}
+html:not(#rx) [data-rx-viewer] > div:first-child > div:first-child > div:last-child:has([role='group']) {
+  height: var(--rx-bar) !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html:not(#rx) [data-rx-viewer] > div:first-child > div:first-child > div:last-child [role='group'] {
+  width: fit-content !important;
+  height: 36px !important;
+  margin: 0 auto !important;
+  padding: 0 4px !important;
+  gap: 0 !important;
+  align-items: center !important;
+  border-radius: var(--rx-r-pill) !important;
+  background-color: var(--rx-fill-2) !important;
+}
+html:not(#rx) [data-rx-viewer] > div:first-child > div:first-child > div:last-child [role='group'] button {
+  height: 28px !important;
+  min-height: 0 !important;
+  padding: 0 12px !important;
+  border-radius: var(--rx-r-pill) !important;
+  transition: background-color var(--rx-fast) var(--rx-ease) !important;
+}
+html:not(#rx) [data-rx-viewer] > div:first-child > div:first-child > div:last-child [role='group'] button:hover {
+  background-color: var(--rx-fill-2) !important;
+}
+html:not(#rx) [data-rx-viewer] > div:first-child > div:first-child > div:last-child [role='group'] button > div {
+  padding: 0 !important;
+}
+html:not(#rx) [data-rx-viewer] > div:not(:first-child) {
+  --rx-bg: var(--rx-elev);
+  margin: 14px 14px 14px 0 !important;
+  border: 0 !important;
+  border-radius: var(--rx-r-xl) !important;
+  background-color: var(--rx-elev) !important;
+  box-shadow: var(--rx-edge) !important;
+  scrollbar-width: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(#rx) #layers [data-testid='swipe-to-dismiss'] > div {
+    animation: none;
+  }
+}
+html:not(#rx) [data-rx-viewer] article[data-rx-focal] [data-rx-actbox] > :first-child {
+  flex: 1 1 100% !important;
+}
+html:not(#rx):not(#q) [data-rx-viewer] article[data-rx-focal] [data-rx-actbox] [role='group'] {
+  flex-wrap: nowrap !important;
+  justify-content: space-between !important;
+  column-gap: 8px !important;
+}
+html:not(#rx):not(#q) [data-rx-viewer] article[data-rx-focal] :is([data-rx-actbox], [data-rx-actbox] > div, [data-rx-fmeta], div:has(> [data-rx-actbox])) {
+  border-block-color: transparent !important;
+}
+html:not(#rx):not(#q) [data-rx-viewer] article[data-rx-focal] [data-rx-fmeta] {
+  margin-top: var(--rx-gutter) !important;
+}
+@keyframes rx-view-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}

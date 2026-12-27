@@ -1,0 +1,191 @@
+article[data-testid='notification'] time {
+  color: var(--rx-ink-3) !important;
+}
+article[data-testid='notification'] > div > div > div:has(> [dir]) {
+  min-height: 38px;
+  justify-content: center;
+  align-content: center;
+}
+article[data-testid='notification'] div:has(> [data-rx-faces]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+div:is(article[data-testid='notification'] > div > *):has(> div > [data-rx-faces]),
+article[data-testid='notification'] div:has(> [data-rx-faces]),
+article[data-testid='notification'] [data-rx-faces],
+article[data-testid='notification'] ul[role='list'] {
+  position: static;
+}
+article[data-testid='notification'] div:has(> [data-rx-faces]) > * {
+  grid-column: 1 / -1;
+}
+article[data-testid='notification'] [data-rx-faces] + [dir] {
+  grid-area: 1 / 1;
+}
+article[data-testid='notification'] div:has(> [data-rx-faces]) > [data-rx-faces] {
+  grid-area: 1 / 2;
+  margin: 0;
+  padding: 0;
+}
+article[data-testid='notification'] ul[role='list'] {
+  height: 20px;
+  align-items: center;
+  overflow: visible;
+  padding: 0 0 0 12px;
+}
+html[data-rx-avatars='mono'] article[data-testid='notification'] ul[role='list'] img {
+  filter: grayscale(1) contrast(1.04);
+}
+article[data-testid='notification'] [dir]:not([data-testid='tweetText'] *) {
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead) !important;
+}
+article[data-testid='notification'] img:not([alt]),
+article[data-testid='notification'] .r-1867qdf {
+  border-radius: var(--rx-r-xs) !important;
+}
+article[data-testid='notification']:hover::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: var(--rx-r-md);
+  background: var(--rx-hover-faint);
+}
+article[data-testid='notification'] {
+  background-color: transparent !important;
+}
+article[data-testid='notification'] ul[role='list'] > *:nth-child(n + 6) {
+  display: none !important;
+}
+article[data-testid='notification'] ul[role='list'] > *:first-child {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  mask: radial-gradient(circle at 27px 27px, transparent 9px, #000 9.5px);
+}
+html:not(#rx) article[data-testid='notification'] [dir='ltr'] > span:first-child > span,
+html:not(#rx) article[data-testid='notification'] [dir='ltr'] > span:first-child > span * {
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx) article[data-testid='notification'] [dir='ltr'] > span:first-child a[href^='/'] span {
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) article[data-testid='notification'] [data-testid='tweetText'],
+html:not(#rx) article[data-testid='notification'] [data-testid='tweetText'] a {
+  color: var(--rx-ink-3) !important;
+  font-size: var(--rx-text) !important;
+}
+html:not(#rx) article[data-testid='notification'] [data-testid='tweetText'] {
+  margin-top: 2px !important;
+  display: -webkit-box !important;
+  white-space: normal !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+article[data-testid='notification'] > div > div:last-child:not(:nth-child(2)) :is(img, video) {
+  border-radius: var(--rx-r-sm) !important;
+}
+article[data-testid='notification'] [data-testid='icon-verified'] {
+  width: 14px !important;
+  height: 14px !important;
+  margin-inline-start: 3px !important;
+  align-self: center;
+}
+html:not(#rx) article[data-testid='notification'] [data-rx-nthumb] {
+  align-self: flex-start !important;
+  margin: 0 0 0 16px !important;
+}
+html:not(#rx) article[data-testid='notification'] [data-rx-nthumb]:empty {
+  margin: 0 !important;
+}
+html:not(#rx) article[data-testid='notification'] [data-rx-nthumb]:has([data-testid='caret']) {
+  margin-inline-start: 40px !important;
+}
+html:not(#rx) article[data-testid='notification'] [data-rx-nthumb] > div,
+html:not(#rx) article[data-testid='notification'] [data-rx-nthumb] > div > div {
+  width: 40px !important;
+  height: 40px !important;
+  margin: 0 !important;
+  border-radius: var(--rx-r-sm) !important;
+  overflow: hidden;
+}
+html:not(#rx) article[data-testid='notification'] ul[role='list'] > :not(:first-child) [data-testid^='UserAvatar-Container'] {
+  --rx-face: 22px;
+  width: var(--rx-face) !important;
+  height: var(--rx-face) !important;
+  margin-inline-end: 0 !important;
+}
+html:not(#rx) article[data-testid='notification'] ul[role='list'] > :nth-child(n + 3) [data-testid^='UserAvatar-Container'] {
+  margin-inline-start: calc(var(--rx-face) / -4) !important;
+  mask: radial-gradient(circle at calc(var(--rx-face) / -4) 50%, transparent calc(var(--rx-face) / 2 + 1px), #000 calc(var(--rx-face) / 2 + 1.5px));
+}
+html:not(#rx) article[data-testid='notification'] > div {
+  align-items: flex-start !important;
+}
+html:not(#rx) article[data-testid='notification']:hover [data-rx-nthumb] > div:has(> [data-testid='caret']),
+html:not(#rx) article[data-testid='notification'] [data-rx-nthumb] > div:has(> [data-testid='caret'][aria-expanded='true']) {
+  opacity: 1;
+}
+html:not(#rx) article[data-testid='notification'] > div > div:first-child:not(:only-child) {
+  height: 32px;
+  flex-basis: 32px !important;
+  margin: 3px 12px 3px 0 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: var(--rx-r-pill);
+  background: var(--rx-fill);
+}
+html:not(#rx) div:is(article[data-testid='notification'] > *):has([data-rx-faces]) > div:first-child {
+  background: none;
+}
+html:not(#rx) article[data-testid='notification'] > div > div:first-child svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx) div:is(article[data-testid='notification'] > *):has([data-rx-faces]) > div:first-child svg {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}
+html:not(#rx) article[data-testid='notification'][data-rx-kind='like'] > div > div:first-child svg {
+  color: var(--rx-accent) !important;
+}
+html:not(#rx) article[data-testid='notification'] [data-rx-nthumb] > div:has(> [data-testid='caret']) {
+  position: absolute !important;
+  top: 0;
+  inset-inline-end: 100%;
+  margin-inline-end: 8px !important;
+  width: 24px !important;
+  height: 24px !important;
+  overflow: visible !important;
+  opacity: 0;
+  transition: opacity var(--rx-fast) var(--rx-ease);
+}
+html:not(#rx) article[data-testid='notification'] [data-rx-nthumb]:not(:has(img)) > div:has(> [data-testid='caret']) {
+  inset-inline-end: 0;
+  margin-inline-end: 0 !important;
+}
+html:not(#rx) article[data-testid='notification'] [data-rx-nthumb] [data-testid='caret'] {
+  height: 24px !important;
+  min-height: 0 !important;
+}
+html:not(#rx) article[data-testid='notification'] > div > div:first-child svg * {
+  fill: currentColor !important;
+}
+html:not(#rx) article[data-testid='notification'] [dir='ltr'] .r-b88u0q,
+html:not(#rx) article[data-testid='notification'] [dir='ltr'] .r-b88u0q span {
+  color: var(--rx-ink) !important;
+  font-weight: 500 !important;
+}
+html:not(#rx):not(#q) article[data-testid='notification'] > div > div:first-child svg {
+  margin-top: 0 !important;
+}
+html:not(#rx):not(#q) article[data-testid='notification'] [data-rx-nthumb] > div {
+  transition: none !important;
+}
+html:not(#rx):not(#q) article[data-testid='notification']:hover [data-rx-nthumb] > div {
+  transition: opacity var(--rx-fast) var(--rx-ease) !important;
+}

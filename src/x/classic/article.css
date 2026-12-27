@@ -1,0 +1,97 @@
+html:not(#rx) [data-testid='tweetText'][data-rx-coded] {
+  display: none !important;
+}
+html:not(#rx) [data-rx-codecopy] [data-rx-pre] {
+  display: block;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: var(--rx-r-sm);
+  background: var(--rx-fill);
+  font: 400 calc(var(--rx-read-size) - 2px) / 1.6 var(--rx-mono);
+  letter-spacing: 0;
+  color: var(--rx-ink);
+  white-space: pre;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html:not(#rx) [data-rx-codecopy] [data-rx-pre]:last-child {
+  margin-bottom: 0;
+}
+html:not(#rx) [data-rx-codecopy] [data-rx-pre]:first-child {
+  margin-top: 4px;
+}
+html:not(#rx) [data-rx-codecopy] code {
+  padding: 1px 4px;
+  border-radius: var(--rx-r-xs);
+  background: var(--rx-fill);
+  font: 400 0.88em var(--rx-mono);
+  letter-spacing: 0;
+}
+html:not(#rx) [data-rx-xart] {
+  display: block !important;
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+html:not(#rx) [data-rx-xart] * {
+  padding-inline: 0 !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+html:not(#rx) [data-rx-xart-badge] {
+  display: none !important;
+}
+html:not(#rx) [data-rx-xart-title] {
+  font-size: calc(var(--rx-read-size) + 1px) !important;
+  line-height: calc(var(--rx-read-lh) + 1px) !important;
+  font-weight: 600 !important;
+  letter-spacing: var(--rx-track);
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) [data-rx-xart-text] {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 4px !important;
+  font-size: calc(var(--rx-read-size) - 1px) !important;
+  line-height: calc(var(--rx-read-lh) - 2px) !important;
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx) [data-rx-xart]::after {
+  content: 'x article ↗';
+  display: block;
+  margin-top: 6px;
+  font: 400 var(--rx-meta) / var(--rx-lead-sm) var(--rx-sans);
+  color: var(--rx-ink-3);
+}
+html:not(#rx) [data-rx-xart]:hover [data-rx-xart-title] {
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx) article [data-testid='twitterArticleReadView'] {
+  margin-top: 14px !important;
+}
+html:not(#rx) [data-testid='twitter-article-title'],
+html:not(#rx) [data-testid='twitter-article-title'] * {
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-text-2xl) !important;
+  line-height: 35px !important;
+  font-weight: 600 !important;
+  letter-spacing: var(--rx-track-tight) !important;
+  color: var(--rx-ink) !important;
+  text-wrap: balance;
+}
+html:not(#rx) [data-testid='twitterArticleReadView'] [data-testid='tweetPhoto'] {
+  margin-top: 6px;
+}
+html:not(#rx) [data-testid='twitterArticleRichTextView'] :is(h1, h2, h3) {
+  font-family: var(--rx-sans) !important;
+  color: var(--rx-ink) !important;
+  font-weight: 600 !important;
+  letter-spacing: var(--rx-track-tight) !important;
+}
+html:not(#rx) [data-testid='twitterArticleRichTextView'] blockquote {
+  border-color: var(--rx-line-2) !important;
+  color: var(--rx-ink-2) !important;
+}

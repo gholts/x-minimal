@@ -1,0 +1,267 @@
+input[data-testid='SearchBox_Search_Input']::placeholder {
+  color: var(--rx-ink-3) !important;
+}
+input[data-testid='SearchBox_Search_Input'] {
+  color: var(--rx-ink) !important;
+}
+[data-rx-header] div:has(> div > div > div > form[role='search']) {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+html:not(#rx) form[role='search'] [role='listbox'] [role='progressbar'] {
+  display: none !important;
+}
+html:not(#rx) [data-testid='typeaheadResult'] .r-b88u0q,
+html:not(#rx) [data-testid='typeaheadResult'] .r-b88u0q span {
+  color: var(--rx-ink) !important;
+  font-weight: 500 !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] form[role='search'] > div:first-child > div {
+  border: 0 !important;
+  border-radius: var(--rx-r-pill) !important;
+  background-color: var(--rx-fill) !important;
+  min-height: 0 !important;
+  height: 36px !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] form[role='search'] > div:first-child > div:focus-within {
+  background-color: var(--rx-fill-2) !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] form[role='search'] > div:first-child > div div:not(button *) {
+  border: 0 !important;
+  min-height: 0 !important;
+  height: 36px !important;
+  background-color: transparent !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] form[role='search'] > div:first-child > div > div > div > div > div {
+  flex-direction: row !important;
+  align-items: center !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] form[role='search'] > div:first-child > div > div > div > div > div:first-child {
+  padding-inline: 12px 8px !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] form[role='search'] > div:first-child > div > div > div > div > div:last-child {
+  padding-inline-end: 12px !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] form[role='search'] svg {
+  width: 16px !important;
+  height: 16px !important;
+  padding: 0 !important;
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] form[role='search'] input {
+  font-size: var(--rx-text) !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  height: 36px !important;
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] form[role='search'] input::placeholder {
+  color: var(--rx-ink-3) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='primaryColumn'] form[role='search'] > div:first-child > div > div > div > [data-testid='SearchBox_Search_Input_label'] > div:has(> div > input),
+html:not(#rx) [data-testid='primaryColumn'] form[role='search'] > div:first-child > div > div > div > [data-testid='SearchBox_Search_Input_label'] > div:has(> div > input) > div,
+html:not(#rx) [data-testid='primaryColumn'] form[role='search'] input {
+  flex: 1 1 auto !important;
+  align-items: stretch !important;
+}
+html:not(#rx) form[role='search'] > div:not(:first-child) > div {
+  box-shadow: var(--rx-shadow) !important;
+  border: 1px solid var(--rx-line-2) !important;
+  border-radius: var(--rx-r-lg) !important;
+  background-color: var(--rx-bg) !important;
+  overflow: hidden;
+  margin-top: 6px;
+}
+html:not(#rx) form[role='search'] [role='listbox'] {
+  background-color: var(--rx-bg) !important;
+}
+html:not(#rx) [data-testid='typeaheadResult'] > [role='button'],
+html:not(#rx) [data-testid='typeaheadResult'] > button {
+  min-height: 0 !important;
+  background-color: transparent !important;
+}
+html:not(#rx) [data-testid='typeaheadResult'] > button > div {
+  padding-block: 0 !important;
+  min-height: 0 !important;
+}
+html:not(#rx) [data-testid='typeaheadResult'] > button > div > div {
+  padding-block: 7px !important;
+  min-height: 0 !important;
+}
+html:not(#rx) [data-testid='typeaheadResult'] > button > div > div > div:first-child:has(> div > svg) {
+  width: 30px !important;
+  height: 20px !important;
+  min-height: 0 !important;
+  margin-inline-end: 8px !important;
+}
+html:not(#rx) [data-testid='typeaheadResult'] > button > div > div > div:first-child:has(> div > svg) > div {
+  width: 30px !important;
+  height: 20px !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+html:not(#rx) [data-testid='typeaheadResult'] svg {
+  width: 13px !important;
+  height: 13px !important;
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) [data-testid='typeaheadResult'] > button > div > div > div:last-child {
+  min-height: 0 !important;
+  height: auto !important;
+  justify-content: center;
+}
+html:not(#rx) [data-testid='typeaheadResult'] span {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) [data-testid='typeaheadResult']:hover {
+  background-color: var(--rx-hover) !important;
+}
+html:not(#rx) form[role='search'] [role='listbox'] [data-testid^='UserAvatar-Container'] {
+  width: 32px !important;
+  height: 32px !important;
+}
+html:not(#rx) [data-testid='typeaheadResult'] > button > div > div > div:last-child > div {
+  height: auto !important;
+  min-height: 20px;
+  overflow: visible !important;
+}
+html:not(#rx) #layers [role='combobox'] > div,
+html:not(#rx) #layers form[role='search'] > div > div {
+  box-shadow: none !important;
+  border: 1px solid var(--rx-line-2) !important;
+  border-radius: var(--rx-r-sm) !important;
+  background-color: transparent !important;
+}
+html:not(#rx) #layers [aria-modal='true'] :is(form[role='search'], [role='search']) > div > div {
+  border: 0 !important;
+  border-bottom: 1px solid var(--rx-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+html:not(#rx) form[role='search'] [role='listbox'] h2,
+html:not(#rx) form[role='search'] [role='listbox'] h2 span,
+html:not(#rx) [data-testid='typeaheadRecentSearchesHeader'] span {
+  font-size: var(--rx-text-xs) !important;
+  line-height: var(--rx-lead-xs) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  color: var(--rx-ink-3) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) form[role='search'] [role='listbox'] div:has(> h2) {
+  padding: 10px 16px 4px !important;
+  min-height: 0 !important;
+  align-items: baseline !important;
+}
+html:not(#rx) form[role='search'] [role='listbox'] div:has(> h2) :is(button, [role='button']) {
+  min-height: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+html:not(#rx) form[role='search'] [role='listbox'] div:has(> h2) :is(button, [role='button']) span {
+  font-size: var(--rx-text-xs) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-2) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='typeaheadRecentSearchesItem'] {
+  min-height: 0 !important;
+  padding-block: 7px !important;
+}
+html:not(#rx) [data-testid='typeaheadRecentSearchesItem'] > div {
+  padding-block: 0 !important;
+}
+html:not(#rx) [data-testid='typeaheadRecentSearchesItem'] span {
+  font-size: var(--rx-text) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 400 !important;
+}
+html:not(#rx) [data-testid='typeaheadRecentSearchesItem'] svg {
+  width: 13px !important;
+  height: 13px !important;
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) form[role='search'] [role='listbox'] [data-testid='typeaheadResult'] [data-testid='UserCell'] span {
+  font-weight: 400;
+}
+html:not(#rx) #layers [id^='typeaheadDropdownWrapped'] [data-testid='typeaheadResult'] > [role='presentation'] {
+  background-color: transparent !important;
+}
+html:not(#rx) #layers [role='listbox'][id^='typeaheadDropdownWrapped']:not(:has([role='option'])),
+html:not(#rx) #layers [id^='typeaheadDropdownWrapped'] [data-testid='TypeaheadUser'] svg:not([data-testid='icon-verified']) {
+  display: none !important;
+}
+html:not(#rx) [data-testid='typeaheadRecentSearchesItem'] > div,
+html:not(#rx) [data-testid='typeaheadRecentSearchesItem'] > div > div {
+  min-height: 0 !important;
+  height: auto !important;
+}
+html:not(#rx) [data-testid='typeaheadRecentSearchesItem'] .r-18kxxzh.r-1wron08.r-onrtq4,
+html:not(#rx) [data-testid='typeaheadRecentSearchesItem'] .r-18kxxzh.r-1wron08.r-onrtq4 > div {
+  width: 30px !important;
+  flex-basis: 30px !important;
+  height: 20px !important;
+  min-height: 0 !important;
+  margin-inline-end: 8px !important;
+}
+html:not(#rx) [data-testid='typeaheadRecentSearchesItem'] .r-1iusvr4.r-16y2uox {
+  min-height: 0 !important;
+  height: 20px !important;
+}
+html:not(#rx):not(#q) [data-testid='typeaheadRecentSearchesItem'] .r-18kxxzh.r-1wron08.r-onrtq4 {
+  margin-inline-end: 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html:not(#rx):not(#q) [data-testid='typeaheadRecentSearchesItem'] .r-18kxxzh.r-1wron08.r-onrtq4 > div {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+html:not(#rx) [data-testid='typeaheadRecentSearchesItem'] [data-testid='UserCell'],
+html:not(#rx) [data-testid='typeaheadRecentSearchesItem'] [data-testid='UserCell']:hover,
+html:not(#rx) [data-testid='typeaheadResult'] [data-testid='UserCell'],
+html:not(#rx) [data-testid='typeaheadResult'] [data-testid='UserCell']:hover {
+  background: transparent !important;
+}
+html:not(#rx) #layers [id^='typeaheadDropdownWrapped'] [data-testid='TypeaheadUser'] :is(.r-1bwzh9t, .r-14j79pv, [style*='color: rgb(113, 118, 123)'], [style*='color: rgb(83, 100, 113)']) span {
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) #layers [role='listbox'][id^='typeaheadDropdownWrapped'] {
+  background-color: var(--rx-elev, var(--rx-surface)) !important;
+  border: 1px solid var(--rx-line-2) !important;
+  border-radius: var(--rx-r-md) !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.28) !important;
+  max-height: 316px !important;
+  overflow-y: auto !important;
+  margin-top: 4px;
+}
+html:not(#rx) #layers [id^='typeaheadDropdownWrapped'] [data-testid='typeaheadResult']:is([id^='typeaheadFocus'], :hover) > [role='presentation'] {
+  background-color: var(--rx-hover) !important;
+}
+html:not(#rx) #layers [id^='typeaheadDropdownWrapped'] [data-testid='typeaheadResult'] :is(button, [role='button']) {
+  padding: 7px 12px !important;
+  min-height: 0 !important;
+  background-color: transparent !important;
+}
+html:not(#rx) #layers [id^='typeaheadDropdownWrapped'] [data-testid^='UserAvatar-Container'] {
+  width: 28px !important;
+  height: 28px !important;
+}
+html:not(#rx) #layers [id^='typeaheadDropdownWrapped'] div:has(> [data-testid^='UserAvatar-Container']) {
+  flex-basis: 28px !important;
+  width: 28px !important;
+  margin-inline-end: 10px !important;
+  justify-content: center;
+}
+html:not(#rx) #layers [id^='typeaheadDropdownWrapped'] [data-testid='typeaheadResult'] span {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead-sm) !important;
+}

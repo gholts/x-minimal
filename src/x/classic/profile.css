@@ -1,0 +1,293 @@
+[data-testid='UserProfileHeader_Items'],
+[data-testid='UserProfileHeader_Items'] [dir],
+[data-testid='UserProfileHeader_Items'] a,
+[data-testid='UserProfileHeader_Items'] > span,
+[data-testid='primaryColumn'] :is(a, button):is([href$='/following'], [href$='/followers'], [href$='/verified_followers'], [href$='/affiliates'], [data-rx-affil], [data-rx-fcount]) span {
+  font-size: var(--rx-meta) !important;
+}
+[data-testid='UserProfileHeader_Items'] svg {
+  display: none !important;
+}
+[data-testid='UserProfileHeader_Items'] {
+  column-gap: 14px !important;
+  row-gap: 2px !important;
+  align-items: baseline !important;
+}
+[data-testid='UserProfileHeader_Items'] > *:not(:last-child) {
+  margin-inline-end: 16px !important;
+}
+[data-testid='UserProfileHeader_Items'] a {
+  text-decoration: none !important;
+}
+[data-testid='UserProfileHeader_Items'] a[data-testid='UserUrl'] span {
+  color: var(--rx-ink) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rx-line-2) !important;
+}
+[data-testid='primaryColumn'] :is([data-testid$='-follow'], [data-testid$='-unfollow'], [data-testid='editProfileButton'], [data-testid='userActions'], [data-testid='sendDMFromProfile']) {
+  border-radius: var(--rx-r-pill) !important;
+  min-height: 30px !important;
+  min-width: 30px !important;
+}
+html[data-rx-banner='off'] [data-testid='primaryColumn'] a[href$='/header_photo'],
+:is([data-testid='ownProfilePaymentsButton'], [data-testid$='PaymentsButton']),
+[data-testid='paymentsFromProfile'] {
+  display: none !important;
+}
+html[data-rx-banner='slim'] [data-testid='primaryColumn'] a[href$='/header_photo'] [style*='padding-bottom'] {
+  padding-bottom: 25% !important;
+}
+html[data-rx-banner='full'] [data-rx-profile-top] > [data-testid^='UserAvatar-Container'],
+html[data-rx-banner='slim'] [data-rx-profile-top] > [data-testid^='UserAvatar-Container'] {
+  margin-top: -38px !important;
+}
+[data-testid='editProfileButton'] {
+  border: 0 !important;
+  background-color: var(--rx-fill) !important;
+  padding-inline: 14px !important;
+}
+[data-testid='editProfileButton'] [dir] {
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 500 !important;
+  color: var(--rx-ink) !important;
+}
+[data-rx-profile-head] [data-testid='UserName'] > div > div > div > div:first-child span {
+  font-weight: 600 !important;
+  letter-spacing: var(--rx-track-tight);
+  color: var(--rx-ink) !important;
+}
+[data-rx-profile-head] [data-testid='UserName'] > div > div > div > div:not(:first-child) span {
+  font-size: var(--rx-meta) !important;
+  line-height: var(--rx-lead-sm) !important;
+  color: var(--rx-ink-3) !important;
+}
+[data-testid='UserDescription'],
+[data-testid='UserDescription'] span {
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead-lg) !important;
+  color: var(--rx-ink) !important;
+}
+[data-testid='UserProfileHeader_Items'],
+[data-testid='UserProfileHeader_Items'] a:not([data-testid='UserUrl']) span {
+  color: var(--rx-ink-3) !important;
+}
+[data-testid='UserProfileHeader_Items'] :is(span, a) {
+  color: var(--rx-ink-3) !important;
+  margin-inline-end: 0 !important;
+  line-height: var(--rx-lead-sm) !important;
+}
+[data-rx-profile-head] :is(a, button):is([href$='/following'], [href$='/followers'], [href$='/verified_followers'], [href$='/affiliates'], [data-rx-affil], [data-rx-fcount]) span span {
+  font-size: var(--rx-meta) !important;
+  color: var(--rx-ink-3) !important;
+  font-weight: 400 !important;
+}
+[data-rx-profile-head] :is(a, button):is([href$='/following'], [href$='/followers'], [href$='/verified_followers'], [href$='/affiliates'], [data-rx-affil], [data-rx-fcount]) > span:first-child span {
+  color: var(--rx-ink) !important;
+  font-weight: 500 !important;
+  text-transform: none;
+}
+[data-rx-profile-head] div:has(> a[href$='/following']),
+[data-rx-profile-head] div:has(> button[data-rx-fcount]:first-child):first-child {
+  margin-inline-end: 18px !important;
+}
+[data-rx-profile-top] :is(button, a)[aria-label]:not([data-testid$='-follow']):not([data-testid$='-unfollow']):not([data-testid='editProfileButton']):not([data-testid='paymentsFromProfile']):not([data-testid='ownProfilePaymentsButton']) {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border-radius: var(--rx-r-pill) !important;
+  border: 0 !important;
+  background-color: var(--rx-fill) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background-color var(--rx-fast) var(--rx-ease);
+}
+[data-rx-profile-top] :is(button, a)[aria-label]:not([data-testid$='-follow']):not([data-testid$='-unfollow']):not([data-testid='editProfileButton']):not([data-testid='paymentsFromProfile']):not([data-testid='ownProfilePaymentsButton']):hover {
+  background-color: var(--rx-fill-2) !important;
+}
+[data-rx-profile-top] :is(button, a)[aria-label]:not([data-testid$='-follow']):not([data-testid$='-unfollow']):not([data-testid='editProfileButton']):not([data-testid='paymentsFromProfile']):not([data-testid='ownProfilePaymentsButton']) :is(div, span) {
+  background-color: transparent !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+[data-rx-profile-top] :is(button, a)[aria-label]:not([data-testid$='-follow']):not([data-testid$='-unfollow']):not([data-testid='editProfileButton']):not([data-testid='paymentsFromProfile']):not([data-testid='ownProfilePaymentsButton']) svg {
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--rx-ink-2) !important;
+}
+[data-rx-profile-top] > div:last-child > *,
+[data-rx-profile-top] > div:last-child > div > * {
+  margin: 0 !important;
+}
+html:not(#rx) [data-rx-profile-head] [data-rx-meta-prev] {
+  zoom: 0.84;
+}
+html:not(#rx) [data-rx-profile-head] [data-rx-meta] {
+  margin-inline-start: 10px !important;
+  text-decoration: none !important;
+  line-height: var(--rx-lead) !important;
+}
+html:not(#rx) [data-rx-profile-head] [data-rx-meta] * {
+  text-decoration: none !important;
+}
+html:not(#rx) [data-rx-profile-head] [data-rx-meta] span span {
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx) [data-rx-profile-head] :hover > [data-rx-meta] span span {
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) [data-rx-profile-head] [data-rx-meta-row] {
+  margin-top: 4px;
+}
+html[data-rx-route='profile'] [data-testid='primaryColumn'] > div > div:first-child div.r-1habvwh:has(> h2[role='heading']),
+html[data-rx-route='profile'] [data-testid='primaryColumn'] > div > div:first-child [data-rx-ptitle] {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: none;
+}
+html[data-rx-past] [data-rx-ptitle] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: opacity var(--rx-slow) var(--rx-ease), transform var(--rx-slow) var(--rx-ease);
+}
+[data-rx-profile-head] {
+  display: grid !important;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  column-gap: 16px;
+  row-gap: 0;
+  align-items: center;
+  padding-top: 14px !important;
+}
+[data-rx-profile-head] > * {
+  grid-column: 1 / -1;
+}
+[data-rx-profile-top] {
+  margin-bottom: 14px !important;
+  display: contents !important;
+}
+[data-rx-profile-top] > [data-testid^='UserAvatar-Container'] {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 64px !important;
+  margin: 0 !important;
+}
+[data-rx-profile-top] > div:last-child {
+  gap: 8px !important;
+  align-items: center !important;
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+}
+[data-rx-profile-head] > [data-testid='UserName'] {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0 !important;
+}
+[data-rx-profile-head] [data-testid='UserName'] > div > div > div > div:first-child span {
+  line-height: 30px !important;
+}
+[data-rx-profile-head] > :not([data-rx-profile-top]):not([data-testid='UserName']),
+[data-rx-profile-head] > * > [data-testid='UserDescription'],
+[data-rx-profile-head] [data-testid='UserProfileHeader_Items'] {
+  margin-block: 0 !important;
+}
+html:not(#rx) [data-rx-profile-head] > [data-rx-phrow='1'] {
+  margin-top: 16px !important;
+}
+html:not(#rx) [data-rx-profile-head] > [data-rx-phrow='2'] {
+  margin-top: 12px !important;
+}
+html:not(#rx) [data-rx-profile-head] > [data-rx-phrow='n'] {
+  margin-top: 10px !important;
+}
+[data-rx-profile-head] {
+  padding-bottom: 12px !important;
+  margin-bottom: 0 !important;
+}
+[data-rx-profile-top] > [data-testid^='UserAvatar-Container'] {
+  margin-inline-start: -4px !important;
+}
+html:not(#rx) [data-rx-profile-head] :is(a[href$='/following'], a[href$='/followers'], a[href$='/verified_followers'], a[href$='/affiliates'], [data-rx-affil], [data-rx-fcount], [data-rx-meta], [data-testid='UserJoinDate']),
+html[data-rx-route='profile'] [data-testid='primaryColumn'] > div > div:first-child h2[role='heading'] + div {
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-rx-profile-head] [data-rx-affil] img,
+html[data-rx-banner='off'] [data-rx-banner-box],
+html:not(#rx) article [data-rx-quote] [data-rx-affbadge] {
+  display: none !important;
+}
+[data-testid='UserProfileHeader_Items'],
+[data-testid='UserProfileHeader_Items'] * {
+  text-transform: var(--rx-case, lowercase) !important;
+}
+[data-rx-profile-head][data-rx-namewrap] > [data-testid='UserName'] {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
+  margin-top: 14px !important;
+}
+[data-rx-profile-head][data-rx-namewrap] [data-rx-profile-top] > div:last-child {
+  grid-column: 2 / -1 !important;
+  justify-self: end;
+}
+html:not(#rx) a[href$='/followers_you_follow']:not([role='tab']) > div > div:first-child {
+  height: auto !important;
+  overflow: visible !important;
+}
+html:not(#rx) :is([data-testid='userAvatars'], a[href$='/followers_you_follow']:not([role='tab'])) [data-testid^='UserAvatar-Container'] {
+  --rx-face: 22px;
+  width: var(--rx-face) !important;
+  height: var(--rx-face) !important;
+  margin-inline-end: 0 !important;
+}
+html:not(#rx) :is([data-testid='userAvatars'], a[href$='/followers_you_follow']:not([role='tab'])) [data-testid^='UserAvatar-Container'] + [data-testid^='UserAvatar-Container'] {
+  margin-inline-start: calc(var(--rx-face) / -4) !important;
+  mask: radial-gradient(circle at calc(var(--rx-face) / -4) 50%, transparent calc(var(--rx-face) / 2 + 1px), #000 calc(var(--rx-face) / 2 + 1.5px));
+}
+html:not(#rx) :is([data-testid='userAvatars'], a[href$='/followers_you_follow']:not([role='tab'])) [role='presentation'] > div:nth-child(-n + 2) > div {
+  background: transparent !important;
+}
+html:not(#rx) [data-rx-countsrow] {
+  align-items: baseline !important;
+  column-gap: 20px;
+}
+html:not(#rx) [data-rx-countsrow] > :not([data-rx-hide]),
+html:not(#rx) [data-rx-countsrow] > :not([data-rx-hide]) > a {
+  display: block !important;
+  align-self: baseline !important;
+  margin: 0 !important;
+  line-height: var(--rx-lead) !important;
+}
+html:not(#rx) [data-rx-countsrow] a span {
+  line-height: var(--rx-lead) !important;
+}
+html[data-rx-route='profile']:not(#rx) [data-testid='primaryColumn'] [role='tab'] svg,
+html:not(#rx) [data-testid='verified_profile_visitor_upsell'] {
+  display: none !important;
+}
+html[data-rx-route='profile']:not(#rx):not(#q) [data-testid='primaryColumn'] [role='tab'][href$='/media'] svg {
+  display: inline-block !important;
+  width: 12px !important;
+  height: 12px !important;
+  vertical-align: -3px;
+  color: var(--rx-ink-3) !important;
+  fill: currentColor !important;
+}
+html:not(#rx) div:is([data-rx-profile-head] ~ *):has(> [role='progressbar']) {
+  display: none !important;
+}
+html:not(#rx) [data-testid='editProfileButton'] span {
+  text-transform: var(--rx-case, lowercase);
+  font-size: var(--rx-text-sm) !important;
+}
+html:not(#rx) [data-rx-ptitle] > div:not(:first-child) {
+  top: 3px;
+}
+html:not(#rx):not(#q) [data-rx-profile-top] :is(button, a)[aria-label] {
+  transition: none !important;
+}
+html:not(#rx):not(#q) [data-rx-profile-top] :is(button, a)[aria-label]:hover {
+  transition: background-color var(--rx-fast) var(--rx-ease), border-color var(--rx-fast) var(--rx-ease) !important;
+}

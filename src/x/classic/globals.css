@@ -1,0 +1,79 @@
+html[data-rx]::selection {
+  background: var(--rx-select, color-mix(in srgb, var(--rx-accent) 26%, transparent));
+}
+html[data-rx] main a:is([href$='/following'], [href$='/followers'], [href$='/verified_followers']) {
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-meta) !important;
+  line-height: var(--rx-lead-xs);
+  letter-spacing: 0 !important;
+}
+html[data-rx] main a:is([href$='/following'], [href$='/followers'], [href$='/verified_followers']) > span,
+html[data-rx] main a:is([href$='/following'], [href$='/followers'], [href$='/verified_followers']) > span > span {
+  font-size: inherit !important;
+  font-weight: 400 !important;
+}
+:is([role='group'] :is(button, a)[data-testid], [data-testid$='-follow'], [data-testid$='-unfollow'], [data-testid='tweetButtonInline'], [data-testid='tweetButton']) {
+  transition: transform var(--rx-fast) var(--rx-ease), color var(--rx-fast) var(--rx-ease), background-color var(--rx-fast) var(--rx-ease), opacity var(--rx-fast) var(--rx-ease);
+}
+:is([role='group'] :is(button, a)[data-testid], [data-testid$='-follow'], [data-testid$='-unfollow'], [data-testid='tweetButtonInline'], [data-testid='tweetButton']):active {
+  transform: scale(0.96);
+}
+.r-o7ynqc {
+  transition-duration: var(--rx-fast);
+  transition-timing-function: var(--rx-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+html:not(#rx)[data-theme='light'] {
+  --rx-elev: var(--rx-surface);
+  --rx-material: color-mix(in srgb, var(--rx-surface) 76%, transparent);
+}
+.r-37j5jr,
+[dir],
+input,
+textarea,
+button {
+  font-family: inherit !important;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+}
+html[data-rx] {
+  margin-right: 0 !important;
+}
+html[data-rx]:not([data-rx-layer]) {
+  scrollbar-gutter: stable;
+}
+main[role='main'] {
+  align-items: center !important;
+}
+main[role='main'] > div {
+  width: min(640px, 100%) !important;
+  max-width: 100% !important;
+}
+button[aria-label^='Accounts you follow'] [dir],
+button[aria-label^='Only accounts you mention'] [dir] {
+  font-size: var(--rx-meta) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-2) !important;
+}
+html {
+  --rx-row-px: 16px;
+}
+html:not(#rx) .r-p3p4p0 .r-rs99b7 {
+  border: 0 !important;
+  border-radius: var(--rx-r-face) !important;
+}
+html[data-theme='light']:not(#rx) body {
+  background-color: var(--rx-bg) !important;
+}
+@media (min-width: 1000px) and (max-width: 1111px) {
+  html:not(#rx) main[role='main'] {
+    align-items: flex-start !important;
+    padding-left: 236px !important;
+  }
+}

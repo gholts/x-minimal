@@ -1,6 +1,6 @@
 // `div + *`, with no class, id or attribute on the left side, makes Chrome re-check a whole timeline for every post X adds or removes.
 // Name the left side (`h2[role='heading'] + div`), write `:not(:first-child)`, or stamp a mark instead.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 // The Analytics sheet is on only on /i/account_analytics.
@@ -20,8 +20,9 @@ function split(text: string, separators: string) {
 }
 
 let bad = 0;
-for (const file of ['base.css', 'classic.css']) {
-  const text = readFileSync(resolve(import.meta.dir, '../src/x', file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+const dir = resolve(import.meta.dir, '../src/x');
+for (const file of ['base.css', ...readdirSync(`${dir}/classic`).map((name) => `classic/${name}`)]) {
+  const text = readFileSync(resolve(dir, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
   for (const m of text.matchAll(/([^{}]+)\{/g)) {
     const prelude = m[1]!.trimStart();
     if (prelude.startsWith('@')) continue;

@@ -1,0 +1,323 @@
+[data-testid='unsentButton']:hover [dir] {
+  color: var(--rx-ink) !important;
+}
+[data-testid='unsentButton'],
+[data-testid='unsentButton'] [dir],
+[data-testid='unsentButton'] > div {
+  font-size: var(--rx-text-xs) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-2) !important;
+  text-transform: var(--rx-case, lowercase);
+  background-color: transparent !important;
+}
+html[data-rx-csheet]:not(#rx) #layers [aria-modal='true'][role='dialog'] {
+  top: max(50px, 16vh) !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] {
+  width: min(640px, 100vw - 32px) !important;
+  min-width: 0 !important;
+  max-width: 640px !important;
+  --rx-ctl: 30px;
+  --rx-inset: 16px;
+  border-radius: calc((var(--rx-inset) + var(--rx-ctl) / 2 + 1px) * var(--rx-g2)) !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] .r-1h3ijdo {
+  height: calc(var(--rx-inset) * 2 + var(--rx-ctl)) !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] [data-testid^='UserAvatar-Container'] {
+  width: 32px !important;
+  height: 32px !important;
+  margin-inline-end: 8px !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] [data-testid='tweetButton'] {
+  min-height: 30px !important;
+  padding-inline: 14px !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] [data-testid='tweetButton'] span {
+  text-transform: var(--rx-case, lowercase);
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 500 !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] [data-testid='toolBar'] svg {
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] [data-testid='toolBar'] :is(button, [role='button']):hover svg {
+  color: var(--rx-ink) !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] .r-1ye8kvj {
+  max-width: none !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] button:has(> [data-testid='unsentTweet']):hover {
+  background-color: transparent !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] nav[role='navigation'] [role='tab'] div:empty,
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] nav[role='navigation'] [role='tab'] > div > div:last-child:not(:first-child),
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog']:not(:has(article)) div:has(> [data-testid^='UserAvatar-Container']),
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] [role='status']:has(a[href^='/i/premium_sign_up']) {
+  display: none !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] :is(.r-1luksmd, div:has(> button > [data-testid='unsentTweet'])) {
+  min-height: 0 !important;
+  height: auto !important;
+}
+html[data-rx-csheet]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] {
+  min-height: 292px !important;
+  max-height: calc(100vh - max(50px, 16vh) - 40px) !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] :is([data-testid^='tweetTextarea_'], .public-DraftEditorPlaceholder-inner, .public-DraftEditor-content, .public-DraftEditor-content span) {
+  font-size: var(--rx-text-md) !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] .public-DraftEditorPlaceholder-root {
+  margin-inline-start: 1px;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] div:has(> [data-testid='app-bar-back']) ~ div button:not([data-testid]) span {
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-2) !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='addButton']:hover svg,
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] button:has(> [data-testid='unsentTweet']):hover [data-testid='tweetText'],
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] button[aria-label$='can reply']:is(:hover, :focus-visible) span,
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='attachments'] a[role='link']:hover span,
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] [data-testid='removePollButton']:hover span,
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='tweetButton'][aria-disabled='true'] :is([dir], span) {
+  color: var(--rx-ink) !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='addButton'] {
+  border-color: transparent !important;
+  background-color: transparent !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='toolBar'] div:has(> [data-testid='addButton']) > div:first-child {
+  height: 14px !important;
+  align-self: center;
+  background-color: var(--rx-line-2) !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='addButton'] svg {
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] div:has(> [data-testid='app-bar-back']) ~ div button:not([data-testid]) {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  padding-inline: 0 !important;
+  min-width: 0 !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] nav[role='navigation']:has(> div [role='tab']) {
+  border-bottom-color: transparent !important;
+  box-shadow: inset 0 -1px 0 var(--rx-line);
+  margin-inline: 16px;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] nav[role='navigation'] [role='tab'] {
+  height: 40px !important;
+  min-height: 0 !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] button:has(> [data-testid='unsentTweet']) {
+  border-bottom-color: transparent !important;
+  box-shadow: inset 0 -1px 0 var(--rx-line);
+  margin-inline: 16px;
+  padding-inline: 0 !important;
+  width: auto !important;
+  align-self: stretch;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='unsentTweet'],
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='unsentTweet'] > div {
+  padding-inline: 0 !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='unsentTweet'] [data-testid='tweetText'] {
+  color: var(--rx-ink-2) !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog']:not(:has(article)) [data-testid$='RichTextInputContainer'] {
+  margin-inline-start: -3px !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog']:not(:has(article)) :is([data-testid^='tweetTextarea_'], .public-DraftEditorPlaceholder-inner, .public-DraftEditor-content, .public-DraftEditor-content span) {
+  font-size: var(--rx-text-lg) !important;
+  letter-spacing: var(--rx-track-tight);
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog']:not(:has(article)) .public-DraftEditor-content {
+  caret-color: var(--rx-accent);
+  min-height: 120px;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog']:not(:has(article)) div:empty:has(+ div button[aria-label$='can reply']) {
+  display: none !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-rx-composer] div:has(button[aria-label$='can reply']) {
+  border-color: transparent !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] :is([data-testid='app-bar-close'], [data-testid='app-bar-back']) {
+  width: var(--rx-ctl) !important;
+  height: var(--rx-ctl) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] :is([data-testid='app-bar-close'], [data-testid='app-bar-back']) svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--rx-ink-2) !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog']:has(article) [data-testid$='RichTextInputContainer'] {
+  margin-inline-start: -3px !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] .r-m5arl1 {
+  display: none !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] button.r-1l7z4oj {
+  color: var(--rx-ink-3) !important;
+  text-transform: var(--rx-case, lowercase);
+  text-decoration: none !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] button.r-1l7z4oj span {
+  color: inherit !important;
+  text-transform: none;
+  text-decoration: none !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='toolBar'] {
+  margin-bottom: calc(var(--rx-inset) - 12px);
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='unsentButton'],
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] button[aria-label$='can reply'] {
+  height: var(--rx-ctl) !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding-inline: 12px !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='unsentButton'],
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] button[aria-label$='can reply'],
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] :is([data-testid='app-bar-close'], [data-testid='app-bar-back']) {
+  background-color: var(--rx-fill) !important;
+  border: 0 !important;
+  border-radius: var(--rx-r-pill) !important;
+  box-shadow: none !important;
+  transition: background-color var(--rx-fast) var(--rx-ease) !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='unsentButton']:hover,
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] button[aria-label$='can reply']:is(:hover, :focus-visible),
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] :is([data-testid='app-bar-close'], [data-testid='app-bar-back']):hover,
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='toolBar'] [role='tablist'] :is(button, [role='button']):hover {
+  background-color: var(--rx-fill-2) !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='unsentButton'] span,
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] button[aria-label$='can reply'] span {
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 500 !important;
+  color: var(--rx-ink-2) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='toolBar'] > nav {
+  margin-inline-start: -14px !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='toolBar'] > nav [role='tablist'] {
+  gap: 6px !important;
+  padding-inline: 6px 0 !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='toolBar'] [role='tablist'] :is(button, [role='button']) {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: var(--rx-r-pill) !important;
+  background-color: transparent !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='toolBar'] [role='tablist'] svg {
+  width: 18px !important;
+  height: 18px !important;
+  transition: none !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='tweetButton'] {
+  padding-inline: 16px !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='tweetButton'][aria-disabled='true'] {
+  background-color: var(--rx-fill-2) !important;
+  opacity: 1 !important;
+}
+html[data-rx-compose]:not(#rx) #layers [role='group']:has(> [data-testid='confirmationSheetDialog']) {
+  align-items: flex-start !important;
+  padding-top: calc(max(50px, 16vh) + 44px);
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] button[aria-label$='can reply'] div {
+  background-color: transparent !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] select {
+  padding-inline-end: 36px !important;
+  font-size: var(--rx-text) !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] div:has(> select) {
+  min-width: 84px !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] label,
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] label span,
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog']:has(select) [dir],
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] [data-testid='attachments'] :is([dir], label span) {
+  text-transform: var(--rx-case, lowercase);
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog']:has([data-testid='attachments'] :is([role='group'], select)) .public-DraftEditor-content {
+  min-height: 48px;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='attachments'] [role='group'] {
+  border-radius: var(--rx-r-md) !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='attachments'] button:is([aria-label='Edit media'], [aria-label='Remove media']) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  height: 26px !important;
+  padding: 0 9px !important;
+  border: 0 !important;
+  border-radius: var(--rx-r-pill) !important;
+  background-color: rgb(0 0 0 / 0.62) !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='attachments'] button[aria-label='Remove media'] {
+  width: 26px !important;
+  padding: 0 !important;
+  top: 8px !important;
+  right: 8px !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='attachments'] div:has(> button[aria-label='Edit media']) {
+  top: 8px !important;
+  left: 8px !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='attachments'] button[aria-label='Edit media'] span {
+  height: auto !important;
+  overflow: visible !important;
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead-xs) !important;
+  font-weight: 400 !important;
+  color: #fff !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='attachments'] button[aria-label='Remove media'] svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: #fff !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='attachments'] a[role='link'] span {
+  color: var(--rx-ink-3) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='attachments'] a[role='link'] svg {
+  width: 14px !important;
+  height: 14px !important;
+  margin-inline: 0 5px !important;
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-compose]:not(#rx):not(#q) #layers [aria-modal='true'][role='dialog'] [data-testid='attachments'] button:is([aria-label='Edit media'], [aria-label='Remove media']) > div {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 100% !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] [data-testid='attachments'] :is(input, textarea) {
+  text-transform: none;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] [data-testid='removePollButton'] {
+  background-color: transparent !important;
+  min-height: 36px !important;
+}
+html[data-rx-compose]:not(#rx) #layers [aria-modal='true'][role='dialog'] [data-testid='removePollButton'] span {
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-3) !important;
+}

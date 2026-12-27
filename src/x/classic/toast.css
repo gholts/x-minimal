@@ -1,0 +1,56 @@
+html:not(#rx) [data-testid='toast'] {
+  background-color: var(--rx-elev) !important;
+  border: 1px solid var(--rx-line-2) !important;
+  border-radius: var(--rx-r-pill) !important;
+  box-shadow: var(--rx-shadow) !important;
+  min-height: 0 !important;
+  padding: 10px 14px !important;
+  gap: 16px;
+}
+html:not(#rx) [data-testid='toast'] * {
+  background-color: transparent !important;
+}
+html:not(#rx) [data-testid='toast'] :is([dir], span) {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead-sm) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-2) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='toast'] :is(a, button, [role='button']) {
+  padding: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+}
+html:not(#rx) [data-testid='toast'] :is(a, button, [role='button']) :is([dir], span) {
+  color: var(--rx-ink) !important;
+  font-weight: 500 !important;
+}
+html:not(#rx) [data-testid='toast'] :is(a, button, [role='button']):hover :is([dir], span) {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+html:not(#rx):not(#q) [data-testid='toast'] > div :is(div, span) {
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+}
+html:not(#rx):not(#q) [data-testid='toast'] :is([dir], span) {
+  color: var(--rx-ink) !important;
+}
+html:not(#rx):not(#q) [data-testid='toast'] {
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center;
+}
+html:not(#rx):not(#q) [data-testid='toast'] > div {
+  padding: 0 !important;
+  margin: 0 !important;
+  flex: 0 1 auto !important;
+}
+html:not(#rx) [data-testid='toast'] > div:empty {
+  display: none !important;
+}
+html:not(#rx) [data-testid='toast']:not(:has(> div:nth-child(2):not(:empty))) {
+  gap: 0 !important;
+  column-gap: 0 !important;
+}

@@ -1,0 +1,69 @@
+html:not(#rx) [role='group'] > [data-rx-tr] {
+  all: unset;
+  cursor: pointer;
+  align-self: center;
+  margin-inline-start: auto;
+  margin-inline-end: 28px;
+  font-size: var(--rx-meta);
+  line-height: var(--rx-lead);
+  color: var(--rx-ink-3);
+  transition: color var(--rx-fast) var(--rx-ease);
+}
+html:not(#rx) [role='group'] > [data-rx-tr]:hover {
+  color: var(--rx-ink);
+}
+html:not(#rx) main article:not([data-rx-focal]) [role='group'][data-rx-ledger] > [data-rx-tr] {
+  order: 10;
+}
+html:not(#rx) article[data-rx-translated] [data-testid='tweetText']:not([data-rx-quote] *),
+html:not(#rx) article[data-rx-hastr] [role='group'] > [data-rx-tr] {
+  display: none !important;
+}
+html:not(#rx) [data-rx-trnote] button:hover {
+  color: var(--rx-ink);
+}
+html:not(#rx) article:not([data-rx-translated]) [data-rx-trbody] {
+  display: none;
+}
+html:not(#rx) [data-rx-trbody] {
+  font-size: var(--rx-read-size);
+  line-height: var(--rx-read-lh);
+  letter-spacing: var(--rx-read-track);
+  color: var(--rx-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 31em;
+  text-wrap: pretty;
+}
+html:not(#rx) [data-rx-trnote] {
+  margin-top: 6px;
+  font: 400 var(--rx-meta) / var(--rx-lead-sm) var(--rx-sans);
+  color: var(--rx-ink-3);
+}
+html:not(#rx) [data-rx-trnote] button {
+  all: unset;
+  margin-inline-start: 12px;
+  cursor: pointer;
+  color: var(--rx-ink-3);
+  transition: color var(--rx-fast) var(--rx-ease);
+}
+html:not(#rx) [data-rx-tr][data-rx-busy] {
+  color: var(--rx-ink-3) !important;
+  cursor: default !important;
+}
+html:not(#rx) article[data-rx-focal] > div > div > div > div > [data-rx-trbox] > [data-rx-trbody],
+html:not(#rx) article[data-rx-focal] [data-rx-trbox]:not([data-rx-quote] *) > [data-rx-trbody] {
+  font-size: calc(var(--rx-read-size) + 2px);
+  line-height: calc(var(--rx-read-lh) + 3px);
+}
+html:not(#rx) article[data-rx-focal] [role='group'] > [data-rx-tr] {
+  align-self: flex-end;
+  margin-inline: 0 !important;
+  line-height: var(--rx-lead-sm);
+}
+html:not(#rx):not(#q) [role='group'] > [data-rx-tr] {
+  transition: none !important;
+}
+html:not(#rx):not(#q) [role='group'] > [data-rx-tr]:hover {
+  transition: color var(--rx-fast) var(--rx-ease) !important;
+}

@@ -1,0 +1,336 @@
+#layers [role='dialog'][aria-labelledby='modal-header'],
+#layers [aria-modal='true'] [aria-labelledby='modal-header'] {
+  border-radius: var(--rx-r-xl) !important;
+  border: 1px solid var(--rx-line-2) !important;
+  box-shadow: var(--rx-shadow) !important;
+}
+html[data-rx-layer]:not(#rx) #layers [aria-modal='true'] {
+  background-color: var(--rx-bg) !important;
+}
+html:not(#rx) #layers [aria-modal='true'] :is(button, [role='button'])[style*='background-color: rgb(239, 243, 244)'],
+html:not(#rx) #layers [aria-modal='true'] :is(button, [role='button'])[style*='background-color: rgb(15, 20, 25)'] {
+  min-height: 30px !important;
+  padding-inline: 14px !important;
+}
+html:not(#rx) #layers [aria-modal='true'] :is(button, [role='button'])[data-rx-okbtn] span {
+  text-transform: var(--rx-case, lowercase);
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 500 !important;
+}
+html:not(#rx) #layers [aria-modal='true'] :is(button, [role='button'])[data-rx-okbtn][aria-disabled='true']:not([data-testid^='tweetButton']) span {
+  color: var(--rx-ink-3) !important;
+}
+html:not([data-rx-layer]):not(#rx) #layers [aria-modal='true'][role='dialog']:has([data-testid='UserCell']) {
+  width: min(640px, 100vw - 32px) !important;
+  min-width: 0 !important;
+  max-width: 640px !important;
+  border-radius: var(--rx-r-xl) !important;
+}
+html:not(#rx) #layers [aria-modal='true'] h2[role='heading'],
+html:not(#rx) #layers [aria-modal='true'] h2[role='heading'] span {
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 600 !important;
+  letter-spacing: var(--rx-track-tight);
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) #layers [data-testid='mask'] {
+  background-color: transparent !important;
+}
+html:not(#rx) #layers [role='dialog'] h1[role='heading'],
+html:not(#rx) #layers [role='dialog'] h1[role='heading'] span {
+  font-size: var(--rx-text-lg) !important;
+  line-height: var(--rx-lead-lg) !important;
+  font-weight: 600 !important;
+  letter-spacing: var(--rx-track-tight);
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) :is(#layers, main) .r-9cip40 {
+  box-shadow: none !important;
+  border-color: var(--rx-ink-3) !important;
+}
+html:not(#rx) #layers [aria-modal='true'] div:has(> div > div > input[placeholder^='Search']) {
+  border: 0 !important;
+  border-bottom: 1px solid var(--rx-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+html:not(#rx) #layers [aria-modal='true'] label > div > div > span,
+html:not(#rx) #layers [aria-modal='true'] label > div > div > div > span {
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) #layers [aria-modal='true'] .r-18kxxzh.r-1wron08.r-onrtq4:not(article *) {
+  padding-top: 16px !important;
+}
+html:not(#rx) #layers span[class~='x-commerce-plan-offer'] > span {
+  color: var(--rx-ink) !important;
+  background-color: var(--rx-fill-2) !important;
+}
+html:not(#rx) #layers [aria-modal='true'] :is(button, [role='button'])[data-rx-okbtn][aria-disabled='true']:not([data-testid^='tweetButton']) {
+  background-color: transparent !important;
+  border: 1px solid var(--rx-line-2) !important;
+  opacity: 1 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  padding-inline: 12px !important;
+}
+html:not(#rx) [data-testid='confirmationSheetDialog'] {
+  background-color: var(--rx-elev, var(--rx-surface)) !important;
+  border: 1px solid var(--rx-line-2) !important;
+  border-radius: var(--rx-r-xl) !important;
+  box-shadow: var(--rx-shadow) !important;
+  padding: 20px !important;
+  max-width: 300px !important;
+}
+html:not(#rx) [data-testid='confirmationSheetDialog'] :is(h1, [role='heading']),
+html:not(#rx) [data-testid='confirmationSheetDialog'] :is(h1, [role='heading']) span {
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  color: var(--rx-ink) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='confirmationSheetDialog'] :is(h1, [role='heading']) + div,
+html:not(#rx) [data-testid='confirmationSheetDialog'] :is(h1, [role='heading']) + div span {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead) !important;
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx) [data-testid='confirmationSheetDialog'] :is([data-testid='confirmationSheetConfirm'], [data-testid='confirmationSheetCancel']) {
+  min-height: 32px !important;
+  height: 32px !important;
+  border-radius: var(--rx-r-pill) !important;
+  margin-block: 0 !important;
+  transition: none !important;
+}
+html:not(#rx) [data-testid='confirmationSheetDialog'] [data-testid='confirmationSheetCancel'] {
+  margin-top: 8px !important;
+  background-color: transparent !important;
+  border: 1px solid var(--rx-line-2) !important;
+}
+html:not(#rx) [data-testid='confirmationSheetDialog'] [data-testid='confirmationSheetConfirm'] {
+  margin-top: 16px !important;
+  background-color: var(--rx-ink) !important;
+  border-color: var(--rx-ink) !important;
+}
+html:not(#rx) [data-testid='confirmationSheetDialog'] :is([data-testid='confirmationSheetConfirm'], [data-testid='confirmationSheetCancel']) span {
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 500 !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='confirmationSheetDialog'] [data-testid='confirmationSheetConfirm'] span,
+html:not(#rx) #layers [aria-modal='true'] :is(button, [role='button'])[data-rx-okbtn]:not([aria-disabled='true']):not([data-testid^='tweetButton']):not([data-testid^='confirmationSheet']) span {
+  color: var(--rx-bg) !important;
+}
+html:not(#rx) [data-testid='confirmationSheetDialog'] [data-testid='confirmationSheetCancel'] span,
+html:not(#rx) #layers [aria-modal='true'] [role='tab'][aria-selected='true'] [dir],
+html:not(#rx) #layers [aria-modal='true'] [role='tab'][aria-selected='true'] span,
+html:not(#rx) #layers [aria-modal='true'] [role='tab']:hover span {
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) #layers [aria-modal='true'] [role='tablist'] {
+  justify-content: flex-start !important;
+}
+html:not(#rx) #layers [aria-modal='true'] [role='tab'] {
+  padding-inline: 0 !important;
+  min-width: 0 !important;
+  background-color: transparent !important;
+}
+html:not(#rx) #layers [aria-modal='true'] [role='tab'] [dir],
+html:not(#rx) #layers [aria-modal='true'] [role='tab'] span {
+  font-size: var(--rx-meta) !important;
+  font-weight: 400 !important;
+  text-transform: var(--rx-case, lowercase);
+  color: var(--rx-ink-3) !important;
+  background-color: transparent !important;
+}
+html:not(#rx) #layers [aria-modal='true'] [role='tab'][aria-selected='true'] span {
+  -webkit-text-stroke: 0.35px currentColor;
+}
+html:not(#rx) #layers [aria-modal='true'] [role='tab']:not([aria-selected='true']) span {
+  -webkit-text-stroke: 0.35px transparent;
+}
+html:not(#rx) #layers [aria-modal='true'] [role='tab'][aria-selected='true'] [dir] > div:last-child {
+  height: 1px !important;
+  min-width: 100% !important;
+  border-radius: 0 !important;
+  background-color: var(--rx-ink) !important;
+}
+html:not(#rx) #layers [aria-modal='true'] :is(button, [role='button'])[data-rx-okbtn]:not([aria-disabled='true']):not([data-testid^='tweetButton']):not([data-testid^='confirmationSheet']) {
+  border-radius: var(--rx-r-pill) !important;
+  background-color: var(--rx-ink) !important;
+  border-color: var(--rx-ink) !important;
+}
+html:not(#rx) #layers [aria-modal='true'] a[href*='bookmarks'] {
+  background-color: transparent !important;
+}
+html:not(#rx) #layers [aria-modal='true'] [data-testid='pivot'] span {
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) #layers [aria-modal='true'] a[href*='professional'] {
+  padding-inline: 16px !important;
+}
+html:not(#rx) #layers [aria-modal='true'] a[href*='professional'] span {
+  font-size: var(--rx-text-md) !important;
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) #layers [aria-modal='true'] :is([style*='background-color: rgb(2, 17, 61)'], [style*='background-color: rgb(0, 21, 74)'], .r-1867qdf.r-1phboty.r-rs99b7.r-1a8r3js) {
+  background-color: transparent !important;
+  border-block: 1px solid var(--rx-line) !important;
+}
+html:not(#rx) #layers [data-testid='sheetDialog'] span {
+  font-weight: 400;
+}
+html:not(#rx) #layers [aria-modal='true'] a[href*='bookmarks'][href*='create'] span,
+html:not(#rx) #layers [aria-modal='true'] a[href*='folder'] span {
+  text-transform: var(--rx-case, lowercase);
+  color: var(--rx-ink-2) !important;
+  font-size: var(--rx-text) !important;
+}
+html:not(#rx) #layers [aria-modal='true'] svg.r-1cvl2hr:not([data-testid='icon-verified']) {
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) #layers [aria-modal='true'] a[href*='bookmarks'] > div > div:first-child:has(> svg, > div > svg) {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+}
+html:not(#rx) #layers [aria-modal='true'] a[role='link']:is([style*='background-color: rgb(239, 243, 244)'], [style*='background-color: rgb(15, 20, 25)']) {
+  background-color: var(--rx-ink) !important;
+  border-color: var(--rx-ink) !important;
+  border-radius: var(--rx-r-pill) !important;
+  min-height: 30px !important;
+  height: 30px !important;
+  padding-inline: 14px !important;
+}
+html:not(#rx) #layers [aria-modal='true'] a[role='link']:is([style*='background-color: rgb(239, 243, 244)'], [style*='background-color: rgb(15, 20, 25)']) span,
+html:not(#rx) #layers [data-testid='sheetDialog'] :is(button, [role='button'], a):is([style*='background-color: rgb(239, 243, 244)'], [style*='background-color: rgb(15, 20, 25)']) span {
+  color: var(--rx-bg) !important;
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 500 !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) #layers [data-testid='sheetDialog'] span[style*='font-size'],
+html:not(#rx) #layers [data-testid='sheetDialog'] :is(h1, h2, [role='heading']) span,
+html:not(#rx) #layers [data-testid='sheetDialog'] .r-1x35g6,
+html:not(#rx) #layers [data-testid='sheetDialog'] .r-adyw6z,
+html:not(#rx) #layers [data-testid='sheetDialog'] .r-yy2aun,
+html:not(#rx) #layers [data-testid='sheetDialog'] .r-yy2aun span {
+  font-size: var(--rx-text-lg) !important;
+  line-height: var(--rx-lead-lg) !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--rx-track) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) #layers [data-testid='sheetDialog'] :is(button, [role='button'], a):is([style*='background-color: rgb(239, 243, 244)'], [style*='background-color: rgb(15, 20, 25)']) {
+  background-color: var(--rx-ink) !important;
+  border-color: var(--rx-ink) !important;
+  border-radius: var(--rx-r-pill) !important;
+  min-height: 34px !important;
+  height: 34px !important;
+}
+html:not(#rx) #layers [data-testid='sheetDialog'] :is(button, [role='button'])[style*='background-color: rgba(0, 0, 0, 0)']:not([data-testid='app-bar-close']) {
+  border-radius: var(--rx-r-pill) !important;
+  min-height: 34px !important;
+  border-color: var(--rx-line-2) !important;
+}
+html:not(#rx) #layers [aria-modal='true'] [role='radiogroup']:not([data-testid^='radioGroup']) label [dir],
+html:not(#rx) #layers [aria-modal='true'] [role='radiogroup']:not([data-testid^='radioGroup']) label span {
+  font-weight: 400 !important;
+}
+html:not(#rx) #layers [aria-modal='true'] [role='group']:has([role='radiogroup']:not([data-testid^='radioGroup'])) {
+  background-color: var(--rx-elev, var(--rx-surface)) !important;
+}
+html:not(#rx):not(#q) #layers [aria-modal='true'] a[role='link'][href*='/lists/create'] {
+  border-radius: var(--rx-r-pill) !important;
+  min-height: 30px !important;
+  height: 30px !important;
+  padding-inline: 14px !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+html:not(#rx):not(#q) #layers [aria-modal='true'] a[role='link'][href*='/lists/create'] span {
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 500 !important;
+  color: var(--rx-bg) !important;
+}
+html:not(#rx) #layers [aria-modal='true']:has([role='radiogroup']:not([data-testid^='radioGroup'])) [role='group'] > div:first-child,
+html:not(#rx) #layers [aria-modal='true']:has([role='radiogroup']:not([data-testid^='radioGroup'])) [role='group'] > div:first-child > div {
+  background-color: transparent !important;
+}
+html:not(#rx) #layers [aria-modal='true'] div.r-1867qdf:has(> div > div > [dir] > span):has(button):not(:has(input, textarea)),
+html:not(#rx) #layers [aria-modal='true'] div:is(.r-g2wdr4, .r-x572qd).r-1xfd6ze:has(> button, > div > button, button):not(:has(input, textarea)) {
+  display: none !important;
+}
+html:not(#rx) #layers :is([aria-modal='true'][aria-labelledby='modal-header'], [data-testid='confirmationSheetDialog']) {
+  animation-name: none !important;
+}
+html:not(#rx) #layers [data-testid='sheetDialog'] {
+  background-color: var(--rx-elev, var(--rx-surface)) !important;
+  border: 1px solid var(--rx-line-2) !important;
+  border-radius: var(--rx-r-xl) !important;
+}
+html:not(#rx) #layers [data-testid='sheetDialog'],
+html:not(#rx) #layers [data-rx-timelines] * {
+  scrollbar-width: none !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] {
+  background-color: var(--rx-bg) !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] :is(span, [dir]) {
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] input::placeholder {
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] :is(button, [role='button'])[style*='background-color: rgba(0, 0, 0, 0)'] {
+  border-color: transparent !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] :is(button, [role='button'])[style*='background-color: rgba(0, 0, 0, 0)']:hover {
+  background-color: var(--rx-fill-2) !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] :is(button, [role='button']) svg {
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] :is(button, [role='button']) svg path:not([fill='none']) {
+  fill: currentColor !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-tlhead] {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: var(--rx-gutter) !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-tlhead] div:not(button *) {
+  position: static !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-tlhead] :is(button, [role='button']) {
+  position: absolute !important;
+  inset-block: 0 !important;
+  inset-inline-end: var(--rx-gutter) !important;
+  height: fit-content !important;
+  margin-block: auto !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-prefs] :is(div, label, a, button):not(label *, :has([data-testid='app-bar-close']), [data-testid='app-bar-close'], [data-testid='app-bar-close'] *) {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-prefrow] {
+  box-sizing: border-box !important;
+  padding-inline: var(--rx-gutter) !important;
+}
+html:not(#rx):not(#q):not(#z) #layers [data-rx-prefrow]:hover {
+  background-color: var(--rx-hover) !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-preflabel] {
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead) !important;
+  color: var(--rx-ink) !important;
+}

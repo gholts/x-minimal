@@ -1,5 +1,5 @@
 import type { BunPlugin } from 'bun';
-import { basename } from 'node:path';
+import { relative } from 'node:path';
 import { aliases, compile } from './scripts/css';
 import { header } from './src/meta';
 
@@ -61,13 +61,13 @@ async function read(name: string) {
       `${rule};corner-shape:${/pill|%/.test(radius) ? 'round' : 'var(--rx-corner)'}${important}`,
   );
 }
-const classic = compile(await read('classic'));
+const classic = compile(await read('classic/index'));
 const css: BunPlugin = {
   name: 'css-text',
   setup(build) {
     build.onLoad({ filter: /\.css$/ }, async ({ path }) => {
-      const name = basename(path, '.css');
-      return { contents: name === 'classic' ? classic : await read(name), loader: 'text' };
+      const name = relative(`${import.meta.dir}/src/x`, path).replace(/\.css$/, '');
+      return { contents: name === 'classic/index' ? classic : await read(name), loader: 'text' };
     });
   },
 };

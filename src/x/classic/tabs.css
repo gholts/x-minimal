@@ -1,0 +1,152 @@
+html:not(#rx) :is(nav, [role='tablist']) [role='progressbar'] {
+  display: none !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] nav [data-testid='ScrollSnap-prevButtonWrapper']:not(article *),
+html:not(#rx) [data-testid='primaryColumn'] nav [data-testid='ScrollSnap-nextButtonWrapper']:not(article *) {
+  display: none !important;
+}
+[data-testid='primaryColumn'] [role='tablist'] {
+  justify-content: flex-start !important;
+  gap: 2px;
+  padding-inline: calc(var(--rx-row-px) - 12px);
+}
+[data-testid='primaryColumn'] [role='tablist'] > [role='presentation'] {
+  flex: none !important;
+}
+[data-testid='primaryColumn'] [role='tab'] [dir],
+[data-testid='primaryColumn'] [role='tab'] span {
+  font-size: var(--rx-meta) !important;
+  font-weight: 400 !important;
+  text-transform: var(--rx-case, lowercase);
+  color: var(--rx-ink-3) !important;
+  paint-order: stroke fill;
+}
+[data-testid='primaryColumn'] [role='tab'][aria-selected='true'] [dir],
+[data-testid='primaryColumn'] [role='tab'][aria-selected='true'] span,
+[data-testid='primaryColumn'] [role='tab']:hover span {
+  color: var(--rx-ink) !important;
+}
+[data-testid='primaryColumn'] [role='tab'][aria-selected='true'] [dir],
+[data-testid='primaryColumn'] [role='tab'][aria-selected='true'] span {
+  -webkit-text-stroke: 0.35px currentColor;
+}
+[data-testid='primaryColumn'] [role='tab']:not([aria-selected='true']) [dir],
+[data-testid='primaryColumn'] [role='tab']:not([aria-selected='true']) span {
+  -webkit-text-stroke: 0.35px var(--rx-bg);
+}
+[data-testid='primaryColumn'] [role='tablist'] [role='presentation'],
+[data-testid='primaryColumn'] [role='tab'],
+[data-testid='primaryColumn'] [role='tab'] [dir] {
+  background-color: transparent !important;
+  transition: color var(--rx-fast) var(--rx-ease);
+}
+[data-testid='primaryColumn'] [role='tab'] {
+  justify-content: center !important;
+}
+[data-testid='primaryColumn'] [role='tab'] > div {
+  height: 28px !important;
+  border-radius: var(--rx-r-pill) !important;
+}
+[data-testid='primaryColumn'] [role='tab'][aria-selected='true'] > div,
+html:not(#rx) [data-testid='primaryColumn'] [role='tablist'] > a[data-rx-hltab][data-rx-on] {
+  background-color: var(--rx-fill-2);
+}
+[data-testid='primaryColumn'] [role='tab'] [dir] {
+  padding: 0 !important;
+  white-space: nowrap !important;
+}
+[data-testid='primaryColumn'] [role='tab'] [dir] > div:last-child {
+  display: none !important;
+}
+[data-testid='primaryColumn'] [role='tab'] [dir] > svg {
+  width: 12px !important;
+  height: 12px !important;
+  color: var(--rx-ink-3) !important;
+  margin-inline-start: 4px;
+}
+[data-testid='primaryColumn'] [role='tablist'] > [role='presentation'],
+[data-testid='primaryColumn'] [role='tab'],
+[data-testid='primaryColumn'] [role='tab'] > div {
+  min-width: 0 !important;
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+  flex-grow: 0 !important;
+}
+[data-testid='primaryColumn'] [role='tab'] > div {
+  padding-inline: 12px !important;
+}
+html[data-rx-route='home'][data-rx-hometabs='hide'] [aria-label='Home timeline'] > [data-rx-header] > div:first-child {
+  display: none !important;
+}
+[data-testid='primaryColumn'] [role='tab'] svg {
+  width: 12px !important;
+  height: 12px !important;
+  color: var(--rx-ink-3) !important;
+  margin-inline-start: 3px;
+  transform: translateY(-2px);
+}
+html[data-rx-route='home'][data-rx-hometabs='hide'] [data-testid='primaryColumn'] {
+  padding-top: 40px !important;
+}
+html[data-rx-route='home'] [aria-label='Home timeline'] > [data-rx-header],
+html[data-rx-route='home'] [aria-label='Home timeline'] > [data-rx-header] * {
+  border-bottom-width: 0 !important;
+  border-top-width: 0 !important;
+}
+html[data-rx-route='home'] [aria-label='Home timeline'] > [data-rx-hide='composer'] + div:empty {
+  display: none !important;
+}
+[data-testid='primaryColumn'] nav[role='navigation'] {
+  border-bottom-color: transparent !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] [role='tablist'] > a[data-rx-hltab] {
+  align-self: center;
+  flex: none;
+  padding: 0 12px;
+  border-radius: var(--rx-r-pill);
+  font: 400 var(--rx-meta) / 28px var(--rx-sans);
+  color: var(--rx-ink-3);
+  text-decoration: none;
+  white-space: nowrap;
+}
+html:not(#rx) [data-testid='primaryColumn'] [role='tablist'] > a[data-rx-hltab]:hover,
+html:not(#rx) [data-testid='primaryColumn'] [role='tablist'] > a[data-rx-hltab][data-rx-on] {
+  color: var(--rx-ink);
+}
+html:not(#rx) [data-testid='primaryColumn'] [role='tab'] > div > div > svg {
+  display: none !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] [role='tab'] [dir] span > span:not(:first-child):not(:last-child) {
+  display: none !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] [data-testid='ScrollSnap-List'][role='tablist']:not(article *) > [role='presentation'] > div > button:hover span {
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) article [data-testid='ScrollSnap-List'][role='tablist'] {
+  gap: 4px !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] [data-testid='ScrollSnap-List'][role='tablist']:not(article *) > [role='presentation'] > div:has(> button) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  min-height: 0 !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] [data-testid='ScrollSnap-List'][role='tablist']:not(article *) > [role='presentation'] > div > button {
+  padding: 0 12px !important;
+  min-height: 28px !important;
+  background-color: transparent !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] [data-testid='ScrollSnap-List'][role='tablist']:not(article *) > [role='presentation'] > div > button span {
+  font-size: var(--rx-meta) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-3) !important;
+  text-transform: var(--rx-case, lowercase);
+  transition: color var(--rx-fast) var(--rx-ease);
+}
+html[data-rx-layer]:not(#rx) #layers article [data-testid='ScrollSnap-List'] {
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] [data-testid='ScrollSnap-List'][role='tablist'] {
+  scroll-padding-inline: var(--rx-gutter);
+}

@@ -1,0 +1,137 @@
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div :is(.font-medium, [data-slot='xds-select-value'], .x-button > span, button[aria-label]) {
+  text-transform: var(--rx-case, lowercase);
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div .bg-secondary .font-medium {
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div :is(.rounded, .rounded-md):not(.bg-secondary) {
+  border-radius: var(--rx-r-sm) !important;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div {
+  font-family: var(--rx-sans) !important;
+  --x-green-500: var(--rx-ink-3);
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div :is(button, input, h2, th, td, text, tspan) {
+  font-family: inherit !important;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div .text-headline1 {
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 600 !important;
+  letter-spacing: var(--rx-track-tight);
+  text-transform: var(--rx-case, lowercase);
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div h2,
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div div.py-4.pl-4.font-medium {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead-sm) !important;
+  font-weight: 600 !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div [class*='text-title'] {
+  font-size: var(--rx-text-xl) !important;
+  font-weight: 600 !important;
+  letter-spacing: var(--rx-track-tight);
+  font-variant-numeric: tabular-nums;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div .bg-secondary.border {
+  background: transparent !important;
+  border-color: var(--rx-line) !important;
+  border-radius: var(--rx-r-sm) !important;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div button {
+  border-radius: var(--rx-r-pill) !important;
+  transition: none !important;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div .sticky .select-none {
+  font-size: var(--rx-text-xs) !important;
+  font-weight: 400 !important;
+  text-transform: var(--rx-case, lowercase);
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-an]:not(#rx) main .recharts-wrapper [fill='#1d9bf0' i] {
+  fill: var(--rx-ink-2) !important;
+}
+html[data-rx-an]:not(#rx) main .recharts-wrapper [stroke='#1d9bf0' i] {
+  stroke: var(--rx-ink-2) !important;
+}
+html[data-rx-an]:not(#rx) main .recharts-wrapper [fill='#00ba7c' i] {
+  fill: var(--rx-ink-3) !important;
+}
+html[data-rx-an]:not(#rx) main .recharts-wrapper [stroke='#00ba7c' i] {
+  stroke: var(--rx-ink-3) !important;
+}
+html[data-rx-an]:not(#rx) main .recharts-cartesian-grid line,
+html[data-rx-an]:not(#rx) main :is(.recharts-cartesian-axis-line, .recharts-cartesian-axis-tick-line) {
+  stroke: var(--rx-line) !important;
+}
+html[data-rx-an]:not(#rx) main .recharts-text {
+  font-size: var(--rx-text-xs) !important;
+  fill: var(--rx-ink-3) !important;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div button[aria-haspopup='dialog'] {
+  height: 32px !important;
+  padding: 0 10px !important;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div .h-4.font-medium {
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-3) !important;
+  white-space: nowrap;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div :is(.text-green-600, .text-red-600) {
+  font-size: var(--rx-text-xs) !important;
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div .bg-brand.h-1.absolute {
+  height: 2px !important;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div th {
+  height: 36px !important;
+  font-size: var(--rx-text-xs) !important;
+  font-weight: 400 !important;
+  text-transform: var(--rx-case, lowercase);
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div td {
+  font-size: var(--rx-text-sm) !important;
+  font-variant-numeric: tabular-nums;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div tr {
+  border-color: var(--rx-line) !important;
+  transition: none !important;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div [role='progressbar'] {
+  height: 4px !important;
+  border-radius: 2px !important;
+}
+html[data-rx-an]:not(#rx) main .recharts-pie-sector .recharts-sector {
+  fill: var(--rx-ink) !important;
+  stroke: var(--rx-bg) !important;
+  stroke-width: 1px;
+}
+html[data-rx-an]:not(#rx) main .recharts-pie-sector:nth-child(2) .recharts-sector {
+  fill-opacity: 0.55;
+}
+html[data-rx-an]:not(#rx) main .recharts-pie-sector:nth-child(3) .recharts-sector {
+  fill-opacity: 0.3;
+}
+html[data-rx-an]:not(#rx) main .recharts-pie-sector:nth-child(n + 4) .recharts-sector {
+  fill-opacity: 0.14;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div .space-y-4 > .flex > .w-1\.5.rounded-full {
+  width: 3px !important;
+  border-radius: 0 !important;
+  background-color: var(--rx-ink) !important;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div .space-y-4 > .flex:nth-child(2) > .w-1\.5.rounded-full {
+  opacity: 0.55;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div .space-y-4 > .flex:nth-child(3) > .w-1\.5.rounded-full {
+  opacity: 0.3;
+}
+html[data-rx-an]:not(#rx) [data-testid='primaryColumn'] nav ~ div .space-y-4 > .flex:nth-child(n + 4) > .w-1\.5.rounded-full {
+  opacity: 0.14;
+}

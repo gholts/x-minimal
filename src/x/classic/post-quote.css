@@ -1,0 +1,163 @@
+html:not(#rx) article [data-rx-quote] :is([data-testid='tweetPhoto'], [data-testid='videoPlayer']) {
+  border-radius: var(--rx-r-sm) !important;
+  overflow: hidden;
+}
+html:not(#rx) article [data-rx-quote] [data-testid='User-Name'] > div:first-child [dir] {
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx) article [data-rx-qav],
+html:not(#rx) article [data-rx-quote] [data-rx-replying] {
+  display: none !important;
+}
+html:not(#rx) article [data-rx-quote] [data-testid='User-Name'] [dir],
+html:not(#rx) article [data-rx-quote] [data-testid='User-Name'] span {
+  font-size: var(--rx-meta) !important;
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) article [data-rx-quote] [data-testid='User-Name'] [data-testid='icon-verified'] {
+  width: 12px !important;
+  height: 12px !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox] :is(span, [dir], svg, button, [role='button']) {
+  display: none !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] {
+  margin-block: 10px 2px !important;
+  border: 1px solid var(--rx-line) !important;
+  border-radius: var(--rx-r-lg) !important;
+  background: transparent !important;
+  transition: border-color var(--rx-fast) var(--rx-ease);
+}
+html:not(#rx):not(#q) article [data-rx-quote]:hover {
+  border-color: var(--rx-line-2) !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] > div {
+  display: grid !important;
+  grid-template: minmax(min-content, 18px) auto / minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 3px;
+  padding: 10px !important;
+  padding-inline-start: 12px !important;
+  align-items: start;
+}
+html:not(#rx):not(#q) article [data-rx-quote] > div > * {
+  grid-column: 1;
+  margin: 0 !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] > div > div:has(> .r-1q4bek2),
+html:not(#rx):not(#q) article [data-rx-quote] .r-1q4bek2 {
+  display: contents !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] .r-1q4bek2 > div {
+  grid-column: 1;
+  margin: 0 !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] .r-1q4bek2 [data-testid='tweetText'] {
+  margin-top: 4px !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qav] {
+  display: flex !important;
+  flex: 0 0 16px !important;
+  width: 16px !important;
+  max-width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  margin-inline-end: 7px !important;
+  align-self: center;
+  overflow: hidden;
+  border-radius: 50%;
+}
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qav] * {
+  width: 16px !important;
+  height: 16px !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] [data-testid='User-Name'] > div:first-child [dir],
+html:not(#rx):not(#q) article [data-rx-quote] [data-testid='User-Name'] > div:first-child [dir] span {
+  color: var(--rx-ink) !important;
+  font-weight: 500 !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] [data-testid='tweetText'] {
+  font-size: var(--rx-text) !important;
+  line-height: var(--rx-lead) !important;
+  color: var(--rx-ink) !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox] {
+  grid-column: 2;
+  margin: 0 !important;
+  grid-row: 1 / span 2;
+  width: 72px !important;
+  height: 72px !important;
+  max-width: 72px !important;
+  border-radius: var(--rx-r-sm) !important;
+  overflow: hidden;
+}
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow: var(--rx-edge);
+  pointer-events: none;
+}
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox]:hover {
+  filter: brightness(1.2);
+}
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox]:has([data-testid='videoPlayer']) {
+  pointer-events: none;
+}
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox] :is(div, a, nav) {
+  width: 72px !important;
+  height: 72px !important;
+  min-width: 72px !important;
+  max-height: 72px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  flex: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox] :is(img, video) {
+  object-fit: cover !important;
+  width: 72px !important;
+  height: 72px !important;
+}
+html:not(#rx):not(#q):not(#z) main article [data-rx-quote] {
+  margin-top: 0 !important;
+}
+html:not(#rx):not(#q):not(#z) main article [data-rx-quote] > div > div:not(:last-child):has(> [data-testid='tweetText']) {
+  margin-bottom: 7px !important;
+}
+html:not(#rx):not(#q):not(#z):not(#n) main article [data-testid='nestedQuotePreview'] {
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 8px 0 0 !important;
+  background: transparent !important;
+}
+html:not(#rx):not(#q):not(#z):not(#n) main article [data-testid='nestedQuotePreview'] > div:empty {
+  flex: none !important;
+  width: 1px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 2px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--rx-line-2) !important;
+}
+html:not(#rx):not(#q):not(#z):not(#n) main article [data-testid='nestedQuotePreview'] > div:not(:empty) {
+  padding: 0 !important;
+  margin: 0 0 0 12px !important;
+  border: 0 !important;
+}
+html:not(#rx) [data-rx-quote] [data-testid='tweetText'][data-rx-longq]::after {
+  content: ' … more';
+  color: var(--rx-ink-3);
+}
+html:not(#rx):not(#q):not(#z) article [data-rx-quote] {
+  transition: none !important;
+}
+html:not(#rx):not(#q):not(#z) article [data-rx-quote]:hover {
+  transition: border-color var(--rx-fast) var(--rx-ease) !important;
+}

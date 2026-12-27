@@ -1,5 +1,5 @@
 import css from './base.css';
-import classicCss from './classic.css';
+import classicCss from './classic/index.css';
 import chatCss from './chat.css';
 import callsCss from './calls.css';
 import { DEFAULTS, KEY, sanitize, type Settings } from '../settings';

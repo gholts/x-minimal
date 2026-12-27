@@ -1,0 +1,68 @@
+:is(button, [role='button'], a):is([aria-label='Previous'], [aria-label='Next'], [aria-label^='Previous slide'], [aria-label^='Next slide']) {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  border: 0 !important;
+  background-color: var(--rx-material) !important;
+  box-shadow: var(--rx-edge) !important;
+  border-radius: var(--rx-r-pill) !important;
+  color: var(--rx-ink) !important;
+  transition: background-color var(--rx-fast) var(--rx-ease), opacity var(--rx-fast) var(--rx-ease);
+}
+:is(button, [role='button'], a):is([aria-label='Previous'], [aria-label='Next'], [aria-label^='Previous slide'], [aria-label^='Next slide']):hover {
+  background-color: var(--rx-elev) !important;
+}
+:is(button, [role='button'], a):is([aria-label='Previous'], [aria-label='Next'], [aria-label^='Previous slide'], [aria-label^='Next slide']) > div,
+:is(button, [role='button'], a):is([aria-label='Previous'], [aria-label='Next'], [aria-label^='Previous slide'], [aria-label^='Next slide']) > div > div,
+:is(button, [role='button'], a):is([aria-label='Previous'], [aria-label='Next'], [aria-label^='Previous slide'], [aria-label^='Next slide']) > div > span {
+  background-color: transparent !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+:is(button, [role='button'], a):is([aria-label='Previous'], [aria-label='Next'], [aria-label^='Previous slide'], [aria-label^='Next slide']) svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--rx-ink) !important;
+  fill: currentColor;
+}
+article :is([data-testid='tweetPhoto'], [data-testid='card.wrapper'], .r-1867qdf, .r-1xfd6ze.r-rs99b7) {
+  border-radius: var(--rx-r-lg) !important;
+}
+article :is(.r-1867qdf, .r-1xfd6ze).r-rs99b7 [data-testid='tweetPhoto'] {
+  border-radius: 0 !important;
+}
+html:not(#rx) [data-testid='videoComponent'] .r-l4nmg1 > .r-1wtj0ep {
+  padding: 0 6px 4px !important;
+}
+html:not(#rx) :where([data-testid='videoComponent'] .r-l4nmg1 > .r-1wtj0ep) button {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+}
+html:not(#rx) :where([data-testid='videoComponent'] .r-l4nmg1 > .r-1wtj0ep) svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+html:not(#rx) :where([data-testid='videoComponent'] .r-l4nmg1 > .r-1wtj0ep) span {
+  font: 400 var(--rx-text-xs) / var(--rx-lead-xs) var(--rx-sans) !important;
+  font-variant-numeric: tabular-nums !important;
+  color: rgb(255 255 255 / 0.86) !important;
+}
+html:not(#rx) article a[href$='/media_tags'] svg {
+  display: none !important;
+}
+html:not(#rx) article a[href$='/media_tags']:hover span {
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) article a[href$='/media_tags'] {
+  margin-top: 6px !important;
+  text-decoration: none !important;
+}
+html:not(#rx) article a[href$='/media_tags'],
+html:not(#rx) article a[href$='/media_tags'] span {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead-sm) !important;
+  color: var(--rx-ink-3) !important;
+}

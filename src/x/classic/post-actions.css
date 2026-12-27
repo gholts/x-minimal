@@ -1,0 +1,156 @@
+html[data-rx-counts='off'] article:not([data-rx-focal]) [role='group'] :is(button, a) > div > div:last-child {
+  display: none !important;
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) {
+  justify-content: flex-start !important;
+  gap: 22px;
+  max-width: none !important;
+  margin-top: 10px !important;
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) > div {
+  flex: none !important;
+  justify-content: flex-start !important;
+  gap: 22px;
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(button, a)[data-testid] > div > div:first-child,
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) button[aria-label='Share post'] > div > div:first-child {
+  width: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='reply'] {
+  --rx-label: 'reply';
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='retweet'] {
+  --rx-label: 'repost';
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='unretweet'] {
+  --rx-label: 'reposted';
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='like'] {
+  --rx-label: 'like';
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='unlike'] {
+  --rx-label: 'liked';
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='bookmark'] {
+  --rx-label: 'save';
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='removeBookmark'] {
+  --rx-label: 'saved';
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) button[aria-label='Share post'] {
+  --rx-label: 'share';
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(button, a) > div {
+  align-items: baseline !important;
+  font-size: var(--rx-meta) !important;
+  color: var(--rx-ink-3) !important;
+  min-height: 0 !important;
+  transition: color var(--rx-fast) var(--rx-ease);
+}
+article:hover [role='group'] :is(button, a) > div {
+  color: var(--rx-ink-2) !important;
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(button, a):hover > div,
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is([data-testid='unlike'], [data-testid='unretweet'], [data-testid='removeBookmark']) > div {
+  color: var(--rx-ink) !important;
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(button, a) > div:first-child::before {
+  content: var(--rx-label, '');
+}
+html:not(#rx) :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(:is(button, a)[data-testid], button[aria-label='Share post']) > div > div:first-child {
+  align-self: flex-start;
+}
+html:not(#rx) :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(:is(button, a)[data-testid], button[aria-label='Share post']) > div {
+  padding-top: 7px !important;
+  margin-bottom: -2px !important;
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='app-text-transition-container'],
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='app-text-transition-container'] > span,
+[data-testid='app-text-transition-container'] > span > span {
+  font-size: var(--rx-meta) !important;
+  color: inherit !important;
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(button, a) > div > div:last-child {
+  transition: max-width var(--rx-slow) var(--rx-ease), opacity var(--rx-slow) var(--rx-ease);
+  max-width: 8ch;
+  padding-inline-start: 4px !important;
+}
+html[data-rx-counts='hover'] article:not([data-rx-focal]) [role='group'] :is(button, a) > div > div:last-child {
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+html[data-rx-counts='hover'] article:not([data-rx-focal]):hover [role='group'] :is(button, a) > div > div:last-child {
+  max-width: 8ch;
+  opacity: 1;
+}
+[aria-modal='true'] [role='group'] {
+  justify-content: center !important;
+}
+article :is(button, [role='button'])[aria-haspopup='menu']:not([data-testid='retweet']):not([data-testid='unretweet']):not([aria-label='Share post']) div {
+  background-color: transparent !important;
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) {
+  width: 100% !important;
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) > [data-rx-right] {
+  margin-inline-start: auto !important;
+}
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='app-text-transition-container'],
+:is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) [data-testid='app-text-transition-container'] span {
+  padding: 0 !important;
+  min-width: 0 !important;
+}
+html:not(#rx) main article:not([data-rx-focal]) [role='group'][data-rx-ledger] {
+  align-items: center !important;
+  min-height: 20px;
+  margin: 0 0 5px !important;
+  gap: 24px !important;
+}
+html:not(#rx) main article:not([data-rx-focal]) [role='group'][data-rx-ledger] > div {
+  margin: 0 !important;
+  gap: 18px !important;
+}
+html:not(#rx) main article:not([data-rx-focal]) [role='group'][data-rx-ledger] [data-testid='app-text-transition-container'] span {
+  color: var(--rx-ink-3) !important;
+  font-variant-numeric: tabular-nums;
+}
+html:not(#rx) main article:not([data-rx-focal]) [role='group'][data-rx-ledger] [data-rx-n0] > div > div:last-child,
+html[data-rx-counts='off']:not(#rx) main article:not([data-rx-focal]) [role='group'][data-rx-ledger] :is(button, a) > div > div:last-child {
+  display: none !important;
+}
+html[data-rx-counts='hover']:not(#rx) main article:not([data-rx-focal]):not(:hover):not(:focus-within) [role='group'][data-rx-ledger] :is(button, a) > div > div:last-child {
+  opacity: 0;
+}
+html:not(#rx) main article:not([data-rx-focal]) [role='group'][data-rx-ledger] > div,
+html:not(#rx) main article:not([data-rx-focal]) [role='group'][data-rx-ledger] > div > div {
+  align-self: center !important;
+  align-items: center !important;
+  height: 20px;
+}
+html:not(#rx) main article:not([data-rx-focal]) [role='group'][data-rx-ledger] :is(button, a) > div {
+  height: 20px;
+}
+html[data-rx-layer]:not(#rx) #layers article [role='group']:not([aria-roledescription]) {
+  flex-wrap: wrap !important;
+  row-gap: 0 !important;
+  gap: 0 16px !important;
+}
+html[data-rx-layer]:not(#rx) #layers article [role='group']:not([aria-roledescription]) > [data-rx-right] {
+  margin-inline-start: 0 !important;
+}
+html[data-rx-layer]:not(#rx) #layers article:not([data-rx-focal]) [role='group']:not([aria-roledescription]) {
+  margin-top: 6px !important;
+}
+html[data-rx-layer]:not(#rx) #layers article [data-rx-n0] > div > div:last-child {
+  display: none !important;
+}
+html:not(#rx):not(#q) :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(button, a) > div {
+  transition: none !important;
+}
+html:not(#rx):not(#q) :is(article, [aria-modal='true']) [role='group']:not([aria-roledescription]) :is(button, a):hover > div {
+  transition: color var(--rx-fast) var(--rx-ease) !important;
+}

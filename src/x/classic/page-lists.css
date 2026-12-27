@@ -1,0 +1,54 @@
+html:not(#rx) [data-testid='listCell'] {
+  background-color: transparent !important;
+  padding-block: 0 !important;
+}
+html:not(#rx) [data-testid='listCell'] > div {
+  padding-block: 9px !important;
+}
+html:not(#rx) [data-testid='listCell'] > div > div:first-child > div:first-child {
+  flex-basis: 44px !important;
+  min-width: 44px !important;
+}
+html:not(#rx) [data-testid='listCell'] [data-testid='cellThumbnail'],
+html:not(#rx) [data-testid='listCell'] [data-testid='cellThumbnail'] > div,
+html:not(#rx) [data-testid='listCell'] [data-testid='cellThumbnail'] > div > div {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: var(--rx-r-sm) !important;
+}
+html:not(#rx) [data-testid='listCell'] [data-testid='cellThumbnail'] {
+  margin-top: 3px;
+}
+html:not(#rx) [data-testid='listCell'] span {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead-sm) !important;
+  color: var(--rx-ink-3) !important;
+  font-weight: 400 !important;
+}
+html:not(#rx) [data-testid='listCell'] > div > div:first-child > div:last-child > div:first-child > div:first-child span {
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 500 !important;
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) [data-testid='listCell'] :is(button[aria-label='Follow'], button[aria-label='Unfollow']) {
+  min-width: 30px !important;
+  min-height: 30px !important;
+  background-color: var(--rx-fill) !important;
+}
+html:not(#rx) [data-testid='listCell'] [data-testid='icon-verified'] {
+  height: 14px !important;
+}
+html:not(#rx) [data-testid='listCell'] button[aria-label='Follow'] svg,
+html:not(#rx) [data-testid='listCell'] button[aria-label='Unfollow'] svg {
+  width: 15px !important;
+  height: 15px !important;
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx) [data-testid='listCell'] > div > div:first-child > div:last-child > div:not(:first-child) {
+  margin-top: 1px !important;
+  height: 18px !important;
+}
+html:not(#rx) [data-testid='listCell'] > div > div:first-child > div:last-child > div:first-child {
+  align-items: baseline !important;
+}

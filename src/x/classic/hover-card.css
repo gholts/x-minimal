@@ -1,0 +1,260 @@
+html:not(#rx) [data-testid='HoverCard'] [data-rx-name] {
+  font-family: var(--rx-sans) !important;
+}
+html:not(#rx) [data-testid='HoverCard'] [data-rx-handle],
+html:not(#rx) [data-testid='HoverCard'] a:is([href$='/following'], [href$='/followers'], [href$='/verified_followers']) span {
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-meta) !important;
+  font-weight: 400 !important;
+}
+html:not(#rx) [data-testid='HoverCard'] a:is([href$='/following'], [href$='/followers'], [href$='/verified_followers']) > span:first-child span {
+  color: var(--rx-ink) !important;
+  font-weight: 500 !important;
+}
+html:not(#rx) [data-testid='HoverCard'] :is([data-testid$='-follow'], [data-testid$='-unfollow'], button[role='button']:not([aria-label])) {
+  border-radius: var(--rx-r-pill) !important;
+  min-height: 32px !important;
+}
+html:not(#rx) [data-testid='HoverCard'] :is([data-testid$='-follow'], [data-testid$='-unfollow']) span {
+  font-size: var(--rx-text-sm) !important;
+}
+html[data-rx-avatars='mono']:not(#rx) [data-testid='HoverCard'] img {
+  filter: grayscale(1) contrast(1.04);
+}
+html:not(#rx) :is([data-testid='HoverCard'], [data-testid='UserDescription']) [dir] a {
+  color: var(--rx-ink) !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rx-line-2) !important;
+}
+html:not(#rx) :is([data-testid='UserCell'], [data-testid='UserName'], [data-testid='HoverCard']) [data-testid='icon-verified'] {
+  height: 16px !important;
+  margin-inline-start: 4px !important;
+}
+html:not(#rx) :is([data-testid='UserDescription'], [data-rx-hc-bio]) a,
+html:not(#rx) :is([data-testid='UserDescription'], [data-rx-hc-bio]) a > span,
+html:not(#rx) :is([data-testid='UserDescription'], [data-rx-hc-bio]) a > span > span {
+  color: var(--rx-ink) !important;
+  background-color: transparent !important;
+}
+html:not(#rx) :is([data-testid='UserDescription'], [data-rx-hc-bio]) a {
+  text-decoration: underline !important;
+  text-decoration-color: var(--rx-line-2) !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px;
+}
+html:not(#rx) [data-testid='HoverCard'] {
+  width: 340px !important;
+  max-width: 340px !important;
+  animation: rx-hc-in var(--rx-slow) var(--rx-ease) both;
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  overflow: visible !important;
+}
+html:not(#rx) [data-testid='HoverCard'] > div {
+  width: 100% !important;
+  max-width: none !important;
+  background-color: var(--rx-elev) !important;
+  border: 1px solid var(--rx-line-2) !important;
+  box-shadow: var(--rx-shadow) !important;
+}
+html:not(#rx) [data-rx-hc-inner] {
+  display: grid !important;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+}
+html:not(#rx) [data-rx-hc-inner] > * {
+  grid-column: 1 / -1;
+  margin: 12px 0 0 !important;
+}
+html:not(#rx) [data-rx-hc-top] {
+  display: contents !important;
+}
+html:not(#rx) [data-rx-hc-av] {
+  grid-column: 1;
+  grid-row: 1;
+  width: 40px !important;
+  height: 40px !important;
+}
+html:not(#rx) [data-rx-hc-btn] {
+  grid-column: 3;
+  grid-row: 1;
+}
+html:not(#rx) [data-rx-hc-sr] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%);
+}
+html:not(#rx) [data-rx-hc-inner] > [data-rx-hc-name] {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0 !important;
+}
+html:not(#rx) [data-testid='HoverCard'] [data-rx-name] {
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 500 !important;
+  letter-spacing: var(--rx-track);
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) [data-testid='HoverCard'] [data-rx-handle] {
+  font-size: var(--rx-meta) !important;
+  line-height: var(--rx-lead-sm) !important;
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) [data-rx-hc-bio],
+html:not(#rx) [data-rx-hc-bio] * {
+  font-size: calc(var(--rx-read-size) - 1px) !important;
+  line-height: calc(var(--rx-read-lh) - 2px) !important;
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) [data-rx-hc-counts] a > span:not(:first-child) span {
+  color: var(--rx-ink-3) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-rx-hc-counts] a,
+html:not(#rx) [data-rx-hc-counts] span {
+  font-size: var(--rx-meta) !important;
+  line-height: var(--rx-lead-sm) !important;
+}
+html:not(#rx) [data-rx-hc-known],
+html:not(#rx) [data-rx-hc-known] * {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead-sm) !important;
+  color: var(--rx-ink-3) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='HoverCard'],
+html:not(#rx) [data-testid='HoverCard'] > div {
+  border-radius: var(--rx-r-lg) !important;
+}
+html:not(#rx) [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) label > div:last-child div:has(> svg),
+html:not(#rx) [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) label > div:last-child > div > div {
+  width: 16px !important;
+  height: 16px !important;
+}
+html:not(#rx) [data-testid='HoverCard']:has([role='radiogroup']:not([data-testid])) > div > div > [dir] span {
+  font-size: var(--rx-text-xs) !important;
+  line-height: var(--rx-lead-xs) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-3) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) label {
+  padding: 6px 16px !important;
+  min-height: 0 !important;
+  align-items: center !important;
+}
+html:not(#rx) [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) label span {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) label > div:first-child {
+  width: 22px !important;
+  height: 20px !important;
+  min-width: 0 !important;
+  margin-inline-end: 4px !important;
+  background-color: transparent !important;
+  justify-content: flex-start !important;
+}
+html:not(#rx) [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) label > div:first-child svg {
+  width: 15px !important;
+  height: 15px !important;
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) ~ * {
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+}
+html:not(#rx) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) > label {
+  padding-inline: 0 !important;
+  align-items: center !important;
+}
+html:not(#rx) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) > label > div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 15px !important;
+  height: 20px !important;
+  margin-inline-end: 11px !important;
+}
+html:not(#rx) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) > label > div:first-child svg {
+  margin: 0 !important;
+}
+html:not(#rx) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) ~ * :is(a, button, [role='button'], [role='link']) {
+  padding-inline: 0 !important;
+  min-height: 32px !important;
+}
+html:not(#rx) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) ~ * span {
+  font-size: var(--rx-text) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) ~ * svg {
+  width: 15px !important;
+  height: 15px !important;
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx) [data-rx-hc-inner] > div:not([data-rx-hc-top]):not([data-rx-hc-name]):not([data-rx-hc-bio]):not([data-rx-hc-counts]):not([data-rx-hc-known]):has(> button) {
+  display: none !important;
+}
+html:not(#rx) [data-rx-hc-name] [data-rx-follows] {
+  align-self: flex-start !important;
+  margin: 2px 0 0 !important;
+}
+html:not(#rx) [data-rx-hc-name] div:has(> div > [data-rx-follows]) {
+  flex-wrap: wrap !important;
+}
+html:not(#rx) [data-rx-hc-name] div:has(> div > [data-rx-follows]) > :first-child {
+  flex: none !important;
+  max-width: 100%;
+}
+html:not(#rx) [data-rx-hc-name] div:has(> [data-rx-follows]) {
+  flex: 0 0 100% !important;
+  align-items: flex-start !important;
+}
+html:not(#rx) [data-rx-hc-known] a > div > div:not(:first-child) {
+  margin-inline-start: 8px !important;
+}
+html:not(#rx):not(#q) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) ~ *,
+html:not(#rx):not(#q) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) ~ * :is(div, a, button) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+html:not(#rx):not(#q) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) ~ :is(a, button, [role='button'], [role='link']) {
+  min-height: 33px !important;
+  padding-inline: 0 !important;
+  padding-block: 0 !important;
+}
+html:not(#rx):not(#q) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) ~ * :is([dir], span),
+html:not(#rx):not(#q) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) ~ [dir] {
+  font-size: var(--rx-text) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx):not(#q) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) ~ * svg {
+  width: 15px !important;
+  height: 15px !important;
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx):not(#q) #layers [data-testid='HoverCard'] [role='radiogroup']:not([data-testid]) ~ * div:has(> svg):first-child {
+  margin-inline-end: 11px !important;
+  min-width: 0 !important;
+  width: 15px !important;
+}
+@keyframes rx-hc-in {
+  from { opacity: 0; transform: translateY(3px); }
+}

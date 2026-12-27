@@ -1,0 +1,245 @@
+[data-rx-header] div:has(> [data-testid='settingsAppBar']) {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section navigation'] [role='tab']:is([aria-selected='true'], :hover) span,
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a[data-testid='pivot']:hover span {
+  color: var(--rx-ink) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section navigation'] form[role='search'],
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section navigation'] [role='tab'] svg,
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section navigation'] [role='tab'] + div,
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a[data-testid='pivot'] > div > div:first-child:has(> svg) {
+  display: none !important;
+}
+html[data-rx-route='settings']:not(#rx) main[role='main'] > div {
+  --rx-settings-w: min(900px, calc(50% + 296px));
+  width: var(--rx-settings-w) !important;
+  max-width: none !important;
+  margin-left: calc(var(--rx-settings-w) - 640px) !important;
+}
+html[data-rx-route='settings']:not(#rx) main[role='main'] section[role='region']:first-of-type {
+  flex: 0 0 240px !important;
+  min-width: 240px !important;
+  max-width: 240px !important;
+  border-inline: 0 !important;
+}
+html[data-rx-route='settings']:not(#rx) main[role='main'] section[role='region']:first-of-type ~ section[role='region'] {
+  flex: 1 1 0 !important;
+  max-width: 640px !important;
+  border-inline: 0 !important;
+}
+@media (max-width: 999px) {
+  html[data-rx-route='settings']:not(#rx) main[role='main'] > div {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+}
+html[data-rx-route='settings']:not(#rx) main[role='main'] section[role='region'] {
+  margin-inline: 0 !important;
+}
+html[data-rx-route='settings']:not(#rx) main[role='main'] section[role='region'] > div:first-child {
+  padding-top: 20px;
+}
+html[data-rx-route='settings']:not(#rx) main[role='main'] section[role='region'] > div:first-child div {
+  background-color: var(--rx-bg) !important;
+  backdrop-filter: none !important;
+}
+html[data-rx-route='settings']:not(#rx) main[role='main'] h2[role='heading'] span {
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 600 !important;
+  letter-spacing: var(--rx-track-tight);
+  text-transform: var(--rx-case, lowercase);
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section navigation'] [role='tablist'] {
+  padding: 4px 8px 0 4px;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section navigation'] [role='tablist'] > div,
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] :is(a, [role='button'], label)[role],
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a[href] {
+  background-color: transparent !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section navigation'] [role='tab'] {
+  padding: 5px 12px !important;
+  min-height: 0 !important;
+  border-radius: var(--rx-r-md);
+  background-color: transparent !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section navigation'] [role='tab']:hover,
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a:is([data-testid='pivot'], [role='tab']):hover {
+  background-color: var(--rx-hover) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section navigation'] [role='tab'][aria-selected='true'] {
+  background-color: var(--rx-fill) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section navigation'] [role='tab'] span {
+  font-size: var(--rx-rail) !important;
+  text-transform: var(--rx-case, lowercase);
+  color: var(--rx-ink-2) !important;
+  transition: color var(--rx-fast) var(--rx-ease);
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a[data-testid='pivot'] svg {
+  width: 16px !important;
+  height: 16px !important;
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] > div:first-child > div > div > div > div {
+  max-width: none !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] > div:nth-child(n + 2) {
+  max-width: none !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a[data-testid='pivot'],
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a[role='tab'],
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a[role='link']:has(> div > svg) {
+  margin-inline: 4px !important;
+  padding: 9px 12px !important;
+  min-height: 0 !important;
+  border-radius: var(--rx-r-md);
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a[data-testid='pivot'] > div > div {
+  margin-inline: 0 !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a[data-testid='pivot'] span {
+  font-size: var(--rx-text-md) !important;
+  color: var(--rx-ink) !important;
+  text-transform: var(--rx-case, lowercase) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a[data-testid='pivot'] [data-testid='pivot-description'] span,
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a[data-testid='pivot']:hover [data-testid='pivot-description'] span {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead-sm) !important;
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a[data-testid='pivot'] > div > svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--rx-ink-3) !important;
+  opacity: 0.7;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] h2[role='heading']:not([aria-level='2']) span,
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] > div:nth-child(n + 2) h2[role='heading'] span {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead-sm) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0;
+  text-transform: var(--rx-case, lowercase);
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] > div:nth-child(n + 2) h2[role='heading'] {
+  padding-top: 8px;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] .r-109y4c4 {
+  margin-inline: var(--rx-gutter) !important;
+  background-color: var(--rx-line) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] .r-109y4c4:has(+ div > h2) {
+  display: none;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] button[aria-label='Back'] svg {
+  width: 18px !important;
+  height: 18px !important;
+  color: var(--rx-ink-2) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] .r-n6v787.r-1mmae3n > span,
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] label > [dir] span {
+  line-height: var(--rx-lead-sm) !important;
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] [role='slider'] > div {
+  box-shadow: 0 0 0 3px var(--rx-bg) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] [role='slider'] ~ [role='presentation'] > div {
+  opacity: 0;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] [aria-label='Color options'] {
+  justify-content: flex-start !important;
+  gap: 12px;
+  padding-inline: 14px;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] [aria-label='Color options'] .r-2tyz2o {
+  width: 32px !important;
+  height: 32px !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] [aria-label='Color options'] .r-jwli3a {
+  width: 16px !important;
+  background: none !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] [aria-label='Background options'] > div {
+  flex-direction: row-reverse !important;
+  min-height: 48px !important;
+  padding-inline: 16px !important;
+  border: 1px solid var(--rx-line-2) !important;
+  border-radius: var(--rx-r-md) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] [aria-label='Background options'] [role='radio']:not(:has(svg)) {
+  visibility: hidden;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] [aria-label='Background options'] [role='radio'] + div {
+  align-items: flex-start !important;
+  margin: 0 !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] [aria-label='Background options'] [dir] {
+  font-size: var(--rx-text) !important;
+  font-weight: 500 !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] .r-3o4zer > .r-3pj75a {
+  padding-inline: 4px !important;
+}
+:is(main, #layers) div > div:where([style*='background-color']):has(~ input[role='switch']) {
+  top: 2px !important;
+  left: 2px !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background-color: var(--rx-ink-2) !important;
+}
+:is(main, #layers) div > div:where([style*='background-color']):has(~ input[role='switch']:checked) {
+  left: 22px !important;
+  background-color: var(--rx-bg) !important;
+}
+:is(main, #layers) div > div:first-child:where([style*='background-color']):has(~ input[role='switch']) {
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  border-radius: var(--rx-r-pill) !important;
+  background-color: var(--rx-fill-3) !important;
+}
+:is(main, #layers) div > div:first-child:where([style*='background-color']):has(~ input[role='switch']:checked) {
+  background-color: var(--rx-ink) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] :is(label > div > div[dir]:first-child, a[role='tab'] > div > div > div[dir]:only-child, [role='button'] > div > div[dir]:only-child) > span {
+  text-transform: var(--rx-case, lowercase);
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] div:has(> [data-testid='app-bar-back']) {
+  min-width: 0 !important;
+  width: 28px !important;
+}
+html[data-rx-route='settings']:not(#rx) main[role='main'] section[role='region'] section[role='region'] {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+html[data-rx-route='settings']:not(#rx) button[data-testid='UserCell'] button:not([data-testid$='-follow']):not([data-testid$='-unfollow']) {
+  width: 30px !important;
+  min-width: 0 !important;
+  height: 30px !important;
+  min-height: 0 !important;
+  border-radius: var(--rx-r-pill) !important;
+  border-color: var(--rx-line-2) !important;
+}
+html[data-rx-route='settings']:not(#rx) section[aria-label='Section details'] a[data-testid='pivot'] [data-testid='pivot-description'] span {
+  text-transform: none !important;
+}
+@media (min-width: 1000px) and (max-width: 1111px) {
+  html[data-rx-route='settings']:not(#rx):not(#q) main[role='main'] > div {
+    width: calc(100vw - 252px) !important;
+    margin-left: 0 !important;
+  }
+}

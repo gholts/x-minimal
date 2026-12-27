@@ -1,0 +1,180 @@
+[data-testid='trend'] span {
+  color: var(--rx-ink-3) !important;
+}
+[data-testid='trend'] .r-b88u0q,
+[data-testid='trend'] .r-b88u0q span {
+  color: var(--rx-ink) !important;
+  letter-spacing: var(--rx-track);
+}
+[data-testid='trend'] {
+  background-color: transparent !important;
+  border-radius: var(--rx-r-md);
+  transition: background-color var(--rx-fast) var(--rx-ease);
+}
+[data-testid='trend']:hover {
+  background-color: var(--rx-hover-faint) !important;
+}
+html[data-rx-route='explore'] [data-testid='tweetText'] .r-b88u0q {
+  font-weight: 600 !important;
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) [data-testid='primaryColumn'] [data-rx-emptycell] > div::after {
+  display: none !important;
+}
+html:not(#rx) [data-rx-emptycell] *,
+html:not(#rx) [data-rx-emptycell] {
+  border-color: transparent !important;
+  background-color: transparent !important;
+}
+html[data-rx-route='explore']:not(#rx) div:has(> div > [data-testid='smartTagXLogo']) {
+  padding: 8px 16px 14px !important;
+}
+html[data-rx-route='explore']:not(#rx) div:has(> [data-testid='smartTagXLogo']) {
+  top: 4px !important;
+  right: 5px !important;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) svg {
+  width: 18px !important;
+  height: 18px !important;
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) + div {
+  padding: 0 40px 16px 0 !important;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) + div > div:first-child {
+  gap: 12px !important;
+  margin-bottom: 14px !important;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) + div > div:first-child > div:first-child {
+  width: 32px !important;
+  height: 32px !important;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) + div [dir] {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead-sm) !important;
+  font-weight: 400 !important;
+  font-variant-numeric: tabular-nums;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) + div > div:first-child > div > [dir] {
+  font-size: var(--rx-text) !important;
+  font-weight: 500 !important;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) + div > [dir] {
+  font-size: var(--rx-text-2xl) !important;
+  line-height: 34px !important;
+  font-weight: 600 !important;
+  letter-spacing: var(--rx-track-tight);
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> div > [data-testid='smartTagXLogo']) .recharts-area-area {
+  opacity: 0.4;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) + div .r-16dba41 {
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) + div > div > svg {
+  margin-inline-start: -3px;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) + div > div:last-child > svg {
+  display: none;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) ~ div [role='tablist'] {
+  padding: 0 !important;
+  margin-inline-start: -12px;
+}
+html[data-rx-route='explore']:not(#rx):not(#q) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) ~ div [role='tablist'] > button {
+  flex: none !important;
+  height: 28px !important;
+  padding-inline: 12px !important;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) ~ div [role='tablist'] > [aria-selected='true'] {
+  background-color: var(--rx-fill-2) !important;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) ~ div [role='tablist'] > button span {
+  font-size: var(--rx-text-sm) !important;
+  color: var(--rx-ink-3) !important;
+}
+html[data-rx-route='explore']:not(#rx) div:where([data-testid='cellInnerDiv'] *):has(> [data-testid='smartTagXLogo']) ~ div [role='tablist'] > [aria-selected='true'] span {
+  font-weight: 500 !important;
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) [data-testid='trend'] span {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead-sm) !important;
+}
+html:not(#rx) [data-testid='trend'] .r-b88u0q,
+html:not(#rx) [data-testid='trend'] .r-b88u0q span {
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 500 !important;
+}
+html:not(#rx) [data-testid='trend'] > div > div,
+html:not(#rx) [data-testid='trend'] > div {
+  padding-block: 0 !important;
+}
+html:not(#rx) [data-testid='trend'] [aria-label='More'] {
+  opacity: 0;
+  transition: opacity var(--rx-fast) var(--rx-ease);
+}
+html:not(#rx) [data-testid='trend']:hover [aria-label='More'] {
+  opacity: 1;
+}
+html:not(#rx) [data-testid='trend'] .r-1wron08 {
+  margin: 0 !important;
+}
+html:not(#rx) [data-testid='trend'] img,
+html:not(#rx) [data-testid='trend'] [style*='background-image'] {
+  border-radius: var(--rx-r-sm) !important;
+}
+html:not(#rx) [data-testid='trend'] {
+  padding-block: 8px !important;
+}
+html:not(#rx) [data-testid='trend'] > div:has(> .r-1d09ksm:first-child) {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+}
+html:not(#rx) [data-testid='trend'] > div:has(> .r-1d09ksm:first-child) > .r-1d09ksm {
+  display: contents;
+}
+html:not(#rx) [data-testid='trend'] > div:has(> .r-1d09ksm:first-child) > .r-1d09ksm > :last-child {
+  grid-area: 2 / 2;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='trend'] > div:has(> .r-1d09ksm:first-child) > .r-1d09ksm > :first-child:not(:last-child) {
+  grid-area: 1 / 1;
+  min-width: 28px;
+  font-variant-numeric: tabular-nums;
+}
+html:not(#rx) [data-testid='trend'] > div:has(> .r-1d09ksm:first-child) > .r-b88u0q {
+  grid-area: 1 / 2 / 2 / 4;
+  margin: 0 !important;
+}
+html:not(#rx) [data-testid='trend'] > div:has(> .r-1d09ksm:first-child) > .r-14gqq1x {
+  grid-area: 2 / 3;
+  margin: 0 0 0 12px !important;
+}
+html:not(#rx) [data-testid='trend'] > div:has(> .r-1d09ksm:first-child) > .r-1d09ksm > .r-1q142lx,
+html:not(#rx) [data-testid='trend'] > div:has(> .r-1d09ksm:first-child) > .r-8akbws:has(> a) {
+  display: none;
+}
+html:not(#rx) [data-testid='trend'] > div > div:last-child:has([aria-label='More']) {
+  top: 18px;
+  inset-inline-end: var(--rx-gutter);
+}
+html:not(#rx) [data-testid='trend'] > div > div > div:last-child:not(:first-child):not(.css-146c3p1) {
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 0 !important;
+  flex-basis: 44px !important;
+  align-self: center;
+}
+html:not(#rx) [data-testid='trend'] > div > div > div:last-child:not(:first-child):not(.css-146c3p1) div {
+  max-width: 44px !important;
+  max-height: 44px !important;
+}
+html:not([data-rx-route='explore']):not(#rx):not(#q) [data-rx-emptycell] > div > div.r-109y4c4:empty,
+html[data-rx-results]:not(#rx):not(#q) [data-rx-emptycell] > div > div.r-109y4c4:empty {
+  background-color: transparent !important;
+}
+html[data-rx-route='explore']:not(#rx) [data-rx-header]:not(:has([role='tablist'])) {
+  min-height: 127px;
+}

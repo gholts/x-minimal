@@ -1,0 +1,271 @@
+[role='tooltip'] [dir] {
+  background-color: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-family: var(--rx-sans) !important;
+  font-size: calc(var(--rx-meta) - 1px) !important;
+  line-height: var(--rx-lead-xs) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  color: var(--rx-bg) !important;
+}
+[role='menu'] [role^='menuitem'] {
+  background-color: transparent !important;
+  transition: background-color var(--rx-fast) var(--rx-ease);
+  min-height: 0 !important;
+  padding: 7px 12px !important;
+  border-radius: var(--rx-r-sm) !important;
+  gap: 0 !important;
+}
+[role='menu'] [role^='menuitem']:hover {
+  background-color: var(--rx-hover) !important;
+}
+[role='menu'] [role^='menuitem'] [dir] {
+  letter-spacing: var(--rx-track);
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+[role='menu'] [role^='menuitem'] svg {
+  width: 17px !important;
+  height: 17px !important;
+  color: var(--rx-ink-2) !important;
+}
+[role='menu'] [role^='menuitem']:hover svg,
+[role='menu'] [role^='menuitem'][aria-checked='true'] svg,
+[role='menu'] [role^='menuitem'] [aria-checked='true'] svg {
+  color: var(--rx-ink) !important;
+}
+[data-rx-popover] :is(span, div) {
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-2) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+[data-rx-popover] [data-rx-pop-title] {
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-text-xs) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0;
+  color: var(--rx-ink-3) !important;
+}
+[data-rx-popover] svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+[role='menu'] [role='menuitem'] > div:first-child:has(> svg),
+[data-rx-popover] a[href*='premium_sign_up'] {
+  display: none !important;
+}
+html:not(#rx) [data-rx-popover] {
+  background-color: var(--rx-elev) !important;
+  backdrop-filter: none !important;
+  box-shadow: var(--rx-edge), var(--rx-shadow) !important;
+  border: 0 !important;
+  border-radius: var(--rx-r-lg) !important;
+}
+[role='menu'] [role='separator'],
+[role='menu'] hr {
+  background-color: var(--rx-line) !important;
+  border-color: var(--rx-line) !important;
+}
+[data-rx-menu-head],
+[data-rx-menu-head] * {
+  background-color: transparent !important;
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-text-xs) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-3) !important;
+}
+[data-rx-menu-head] {
+  border-bottom: 1px solid var(--rx-line) !important;
+  padding-block: 6px 8px !important;
+  min-height: 0 !important;
+}
+[role='menu'] {
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: 280px !important;
+}
+[role='menu'] [role='menuitem']:has(> div:first-child > svg) > div:not(:first-child) {
+  margin-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+}
+[role='menu'] [data-rx-danger-list] {
+  display: flex !important;
+  flex-direction: column !important;
+}
+[role='menu'] [data-rx-danger] {
+  order: 99;
+  margin-top: 6px !important;
+  position: relative;
+}
+[role='menu'] [data-rx-danger]::before {
+  content: '';
+  position: absolute;
+  inset: -4px 6px auto;
+  height: 1px;
+  background: var(--rx-line);
+}
+[role='menu'] [data-rx-danger] [dir] {
+  color: var(--rx-danger) !important;
+}
+[role='menu'] [data-rx-danger] ~ [data-rx-danger] {
+  margin-top: 0 !important;
+}
+[role='menu'] [data-rx-danger] ~ [data-rx-danger]::before {
+  content: none;
+}
+[data-rx-popover] svg[data-testid='icon-verified'],
+[data-rx-popover] svg {
+  color: var(--rx-ink-3) !important;
+  fill: currentColor;
+}
+[data-rx-popover] a,
+[data-rx-popover] a span {
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) #layers [role='tooltip'] {
+  opacity: 1 !important;
+}
+html:not(#rx) #layers [role='tooltip'],
+html:not(#rx) #layers [role='tooltip'] span {
+  font-weight: 400 !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx):not(#q) [data-testid='hoverCardParent'] div:has(> div > [role='dialog'] > [role='menuitem']) {
+  width: 240px !important;
+  background: transparent !important;
+}
+html:not(#rx) [data-testid='hoverCardParent'] div:has(> div > [role='dialog'] > [role='menuitem']) > svg {
+  display: none !important;
+}
+html:not(#rx):not(#q) [data-testid='hoverCardParent'] div:has(> [role='dialog'] > [role='menuitem']) {
+  min-width: 0 !important;
+  border: 0 !important;
+  border-radius: var(--rx-r-md) !important;
+  background-color: var(--rx-elev) !important;
+  box-shadow: var(--rx-edge), var(--rx-shadow) !important;
+}
+html:not(#rx) :fullscreen div:has(> [data-testid='hoverCardParent']) {
+  position: relative !important;
+}
+html:not(#rx) :fullscreen [data-testid='hoverCardParent'] {
+  position: absolute !important;
+  inset: auto 0 calc(100% + 8px) auto !important;
+}
+html:not(#rx) [data-testid='hoverCardParent'] [role='dialog']:has(> [role='menuitem']) {
+  padding: 5px !important;
+  border-radius: inherit !important;
+}
+html:not(#rx) [data-testid='hoverCardParent'] [role='dialog'] > [role='menuitem'],
+html:not(#rx) [data-testid='hoverCardParent'] [data-testid^='radioGroup'] > label {
+  min-height: 28px !important;
+  padding: 5px 8px !important;
+  border-radius: var(--rx-r-sm) !important;
+}
+html:not(#rx) [data-testid='hoverCardParent'] [role='dialog'] > [role='menuitem'] {
+  align-items: center !important;
+}
+html:not(#rx) [data-testid='hoverCardParent'] [role='dialog'] > [role='menuitem']:hover,
+html:not(#rx) [data-testid='hoverCardParent'] [data-testid^='radioGroup'] > label:hover {
+  background-color: var(--rx-fill-2) !important;
+}
+html:not(#rx) [data-testid='hoverCardParent'] [role='dialog'] > [role='menuitem'] span,
+html:not(#rx) [data-testid='hoverCardParent'] [data-testid^='radioGroup'] > label span {
+  font: 400 var(--rx-text-sm) / var(--rx-lead-sm) var(--rx-sans) !important;
+  color: var(--rx-ink) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='hoverCardParent'] [role='dialog'] > [role='menuitem'] > div:last-child {
+  flex: 1;
+}
+html:not(#rx) [data-testid='hoverCardParent'] [role='dialog'] > [role='menuitem'] [dir] {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  white-space: nowrap;
+  font-size: 0 !important;
+}
+html:not(#rx) [data-testid='hoverCardParent'] [role='dialog'] > [role='menuitem'] [dir] > span:last-child span {
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) [data-testid='hoverCardParent'] [role='dialog'] > [role='menuitem'] svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx) [data-testid='hoverCardParent'] [role='dialog'] > div > div:has(> [data-testid^='radioGroup']) {
+  padding: 0 !important;
+  background-color: transparent !important;
+}
+html:not(#rx) [data-testid='hoverCardParent'] [data-testid^='radioGroup'] > label > div > div:last-child div {
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background-color: transparent !important;
+}
+html:not(#rx) [data-testid='hoverCardParent'] [data-testid^='radioGroup'] > label svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--rx-ink) !important;
+}
+html:not(#rx):not(#q):not(#z)[data-rx-on-actions] #layers [role='tooltip'] {
+  display: none !important;
+}
+html:not(#rx):not(#q) #layers [role='tooltip'] {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--rx-elev) !important;
+  border: 1px solid var(--rx-line-2) !important;
+  border-radius: var(--rx-r-sm) !important;
+  padding: 3px 8px !important;
+  box-shadow: none !important;
+}
+html:not(#rx):not(#q) #layers [role='tooltip'],
+html:not(#rx):not(#q) #layers [role='tooltip'] span {
+  color: var(--rx-ink) !important;
+  font-size: var(--rx-text-xs) !important;
+  line-height: var(--rx-lead-xs) !important;
+}
+html:not(#rx):not(#q) #layers [role='menu'] {
+  background-color: var(--rx-elev) !important;
+  border: 0 !important;
+  border-radius: var(--rx-r-md) !important;
+  padding: 5px !important;
+  box-shadow: var(--rx-edge), var(--rx-shadow) !important;
+}
+html:not(#rx):not(#q) #layers [role='menu'] [role='menuitem'] {
+  border-radius: var(--rx-r-sm) !important;
+  padding: 5px 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+html:not(#rx):not(#q) #layers [role='menu'] [role='menuitem']:hover,
+html:not(#rx):not(#q) #layers [role='menu'] [role='menuitem']:focus-visible {
+  background-color: var(--rx-fill-2) !important;
+}
+html:not(#rx):not(#q) #layers [role='menu'] [role='menuitem'] span {
+  line-height: var(--rx-lead-sm) !important;
+}
+html:not(#rx) #layers [role='listbox'] [role='group'] > div > div > div > span:only-child {
+  font-size: var(--rx-meta) !important;
+  line-height: var(--rx-lead-sm) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-3) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) #layers input[placeholder='Search emojis']::placeholder {
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) #layers button[aria-label='Choose your default skin tone'] > div,
+html:not(#rx) #layers button[aria-label*='skin tone'] > div {
+  box-shadow: 0 0 0 2px var(--rx-ink) !important;
+}

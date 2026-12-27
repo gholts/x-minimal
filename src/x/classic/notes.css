@@ -1,0 +1,72 @@
+html:not(#rx) article a[href*='rules-and-policies/authenticity'] {
+  align-items: center !important;
+  gap: 5px;
+  margin-top: 1px;
+}
+html:not(#rx) article a[href*='rules-and-policies/authenticity'] > div:first-child {
+  width: 12px !important;
+  height: 12px !important;
+  min-width: 12px !important;
+  margin: 0 !important;
+  filter: grayscale(1) brightness(0.8);
+  opacity: 0.8;
+}
+html:not(#rx) article a[href*='rules-and-policies/authenticity'] :is(span, div[dir]) {
+  font-size: var(--rx-text-xs) !important;
+  line-height: var(--rx-lead-xs) !important;
+  color: var(--rx-ink-3) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) article a[href*='rules-and-policies/authenticity'] > div:last-child {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html:not(#rx) [data-testid='birdwatch-pivot'] {
+  border: 1px solid var(--rx-line) !important;
+  border-radius: var(--rx-r-md) !important;
+  background: transparent !important;
+}
+html:not(#rx) [data-testid='birdwatch-pivot'] span {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx) [data-testid='birdwatch-pivot'] a span {
+  color: var(--rx-ink) !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px;
+}
+html:not(#rx) [data-testid='birdwatch-pivot'] [data-testid='icon-birdwatch-fill'] {
+  width: 14px !important;
+  height: 14px !important;
+  align-self: center;
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) [data-testid='birdwatch-pivot'] [data-testid='icon-birdwatch-fill'] + div span,
+html:not(#rx) [data-testid='birdwatch-pivot'] > .r-5kkj8d.r-1wtj0ep span {
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead-sm) !important;
+  color: var(--rx-ink-3) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='birdwatch-pivot'] > .r-5kkj8d.r-1wtj0ep {
+  border-color: var(--rx-line) !important;
+  margin-top: 6px !important;
+}
+html:not(#rx) [data-testid='birdwatch-pivot'] > .r-5kkj8d.r-1wtj0ep [role='link'] {
+  height: 26px !important;
+  min-height: 0 !important;
+  padding-inline: 10px !important;
+  border-radius: var(--rx-r-sm) !important;
+  border-color: var(--rx-line-2) !important;
+}
+html:not(#rx) [data-testid='birdwatch-pivot'] > .r-5kkj8d.r-1wtj0ep [role='link'] span {
+  font-weight: 500 !important;
+  color: var(--rx-ink) !important;
+}
+html:not(#rx) article div[role='link'] [data-testid='birdwatch-pivot'] {
+  border-width: 1px 0 0 !important;
+  border-radius: 0 !important;
+}

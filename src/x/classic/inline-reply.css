@@ -1,0 +1,134 @@
+[data-testid='inline_reply_offscreen'] .r-18kxxzh.r-1wron08.r-onrtq4 {
+  display: none !important;
+}
+[data-testid='inline_reply_offscreen'] .public-DraftEditorPlaceholder-inner {
+  color: var(--rx-ink-3) !important;
+}
+[data-testid='inline_reply_offscreen'] [data-rx-composer] div:not([data-testid='tweetButtonInline'] div) {
+  background-color: transparent !important;
+}
+[data-testid='inline_reply_offscreen'] .r-gtdqiz {
+  position: relative !important;
+  background-color: transparent !important;
+}
+[data-testid='inline_reply_offscreen'] [data-rx-composer] {
+  background-color: transparent !important;
+  transition: border-color var(--rx-fast) var(--rx-ease);
+  border: 0 !important;
+}
+[data-testid='inline_reply_offscreen'] [data-rx-composer]:focus-within {
+  border-color: var(--rx-ink-3) !important;
+}
+[data-testid='inline_reply_offscreen'] :is(.public-DraftEditorPlaceholder-inner, .public-DraftEditor-content, .public-DraftEditor-content *) {
+  font-size: var(--rx-text-md) !important;
+}
+[data-testid='inline_reply_offscreen'] [data-testid='tweetButtonInline'] {
+  min-height: 30px !important;
+  height: 30px !important;
+}
+[data-testid='inline_reply_offscreen'] [data-testid='tweetButtonInline'],
+[data-testid='inline_reply_offscreen'] [data-testid='tweetButton'] {
+  background-color: transparent !important;
+  opacity: 1 !important;
+  padding-inline: 10px !important;
+}
+[data-testid='inline_reply_offscreen'] [data-testid='tweetButtonInline'] [dir],
+[data-testid='inline_reply_offscreen'] [data-testid='tweetButton'] [dir] {
+  color: var(--rx-ink-3) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+[data-testid='inline_reply_offscreen'] [data-testid='tweetButtonInline']:not([aria-disabled='true']),
+[data-testid='inline_reply_offscreen'] [data-testid='tweetButton']:not([aria-disabled='true']) {
+  background-color: var(--rx-ink) !important;
+}
+[data-testid='inline_reply_offscreen'] [data-testid='tweetButtonInline']:not([aria-disabled='true']) [dir],
+[data-testid='inline_reply_offscreen'] [data-testid='tweetButton']:not([aria-disabled='true']) [dir] {
+  color: var(--rx-bg) !important;
+  font-weight: 500 !important;
+}
+html:not(#rx) [data-testid='inline_reply_offscreen'] [data-testid='toolBar'] [role='tablist'] {
+  gap: 4px !important;
+}
+html:not(#rx) [data-testid='inline_reply_offscreen'] [data-testid='toolBar'] [role='tablist'] :is(button, [role='button']) {
+  min-width: 28px !important;
+  min-height: 28px !important;
+}
+html:not(#rx) [data-testid='inline_reply_offscreen'] [data-testid='toolBar'] svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+html:not(#rx) [data-testid='inline_reply_offscreen'] .public-DraftEditorPlaceholder-inner {
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx) [data-testid='inline_reply_offscreen']:not(:has([data-testid='toolBar'])) :is([data-testid='tweetButtonInline'], [data-testid='tweetButton']) {
+  display: none !important;
+}
+html:not(#rx) [data-testid='inline_reply_offscreen'] {
+  margin: 12px 0 4px !important;
+}
+html:not(#rx) [data-testid='inline_reply_offscreen'] :is(.r-1h8ys4a, .r-3pj75a, .r-1mmae3n) {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+html:not(#rx) [data-testid='inline_reply_offscreen'] .public-DraftEditorPlaceholder-inner::before {
+  margin-inline-end: 0.5em;
+  color: var(--rx-ink-3);
+}
+html:not(#rx) [data-rx-viewer] [data-testid='inline_reply_offscreen'] > div {
+  background-color: transparent !important;
+}
+html:not(#rx) [data-testid='inline_reply_offscreen']:has(.public-DraftEditorPlaceholder-root):not(:focus-within):not(:has([data-testid='attachments'], [aria-expanded='true'])) [data-testid='toolBar'] {
+  display: none !important;
+}
+html:not(#rx) [data-testid='inline_reply_offscreen'] :is([data-testid='tweetButtonInline'], [data-testid='tweetButton']) {
+  transition: none !important;
+}
+html:not(#rx) [data-testid='inline_reply_offscreen'] :is([data-testid='tweetButtonInline'], [data-testid='tweetButton'])[aria-disabled='true'],
+html:not(#rx):not(#q) #layers [aria-modal='true'] [data-testid='inline_reply_offscreen'] [data-testid='tweetButton'][aria-disabled='true'] {
+  padding-inline-end: 0 !important;
+}
+html:not(#rx):not(#q):not(#z) [data-testid='inline_reply_offscreen'] .DraftEditor-root {
+  padding-inline-start: 0 !important;
+}
+html:not(#rx):not(#q) [data-testid='inline_reply_offscreen'] .public-DraftEditorPlaceholder-inner::before,
+html:not(#rx):not(#q):not(#z) [data-testid='inline_reply_offscreen'] .DraftEditor-root::before {
+  content: none;
+}
+html:not(#rx) [data-testid='inline_reply_offscreen'] .DraftEditor-root::before {
+  position: absolute;
+  top: 0;
+  color: var(--rx-ink-3);
+  pointer-events: none;
+}
+html:not(#rx):not(#q) [data-testid='inline_reply_offscreen'] .DraftEditor-root::before {
+  inset-inline-start: 18px;
+}
+html:not(#rx) [data-testid='inline_reply_offscreen'] .DraftEditor-editorContainer::before {
+  content: '>';
+  position: absolute;
+  top: 1.5px;
+  color: var(--rx-ink-3);
+  pointer-events: none;
+}
+html:not(#rx) [data-testid='inline_reply_offscreen'] :is(.public-DraftEditor-content, .public-DraftEditorPlaceholder-inner) {
+  padding-inline-start: 18px !important;
+}
+html:not(#rx):not(#q) [data-testid='inline_reply_offscreen'] .DraftEditor-editorContainer::before {
+  inset-inline-start: -2px;
+}
+html:not(#rx):not(#q) [data-rx-viewer] [data-testid='cellInnerDiv']:is([data-rx-focalcell], :has([data-testid='inline_reply_offscreen'])) > div::after {
+  display: none !important;
+}
+html:not(#rx):not(#q) [data-rx-viewer] :is([data-testid='inline_reply_offscreen'], [data-testid='inline_reply_offscreen'] div:not(button *, [data-testid='attachments'] *)) {
+  border-block-color: transparent !important;
+}
+html:not(#rx):not(#q) [data-rx-viewer] [data-testid='inline_reply_offscreen'] {
+  margin: 0 !important;
+}
+html:not(#rx):not(#q) [data-rx-viewer] [data-testid='inline_reply_offscreen'] div:has(.DraftEditor-root) {
+  min-height: 0 !important;
+  padding-block: 0 !important;
+}
+html:not(#rx):not(#q):not(#z) [data-rx-viewer] [data-testid='inline_reply_offscreen'] [data-testid$='RichTextInputContainer'] {
+  padding-block: var(--rx-gutter) !important;
+}

@@ -1,0 +1,21 @@
+:is([role='tablist'] > [role='presentation']:has([data-testid='grokImgGen']), a[aria-label*='Grok'], button[aria-label*='Grok'], a[href='/i/grok'], a[href^='https://grok.com'], [aria-label='Send money'], [data-rx-hide]) {
+  display: none !important;
+}
+html[data-rx-route='grok']:not(#rx) main canvas,
+html[data-rx-route='grok']:not(#rx) main [data-testid='placementTracking'],
+html[data-rx-route='grok']:not(#rx) main button[role='button']:has([data-testid^='imagine-banner'], [data-testid='placementTracking']),
+html[data-rx-route='grok']:not(#rx) main div:has(> [data-testid^='imagine-banner']) {
+  display: none !important;
+}
+html[data-rx-route='grok']:not(#rx) main :is(a, button, [role='button']) span {
+  font-size: var(--rx-text-sm) !important;
+  font-weight: 400 !important;
+  text-transform: var(--rx-case, lowercase);
+}
+html[data-rx-route='grok']:not(#rx) main :is(a, button, [role='button']):not(:hover) span {
+  color: var(--rx-ink-2) !important;
+}
+html[data-rx-route='grok']:not(#rx) main textarea::placeholder {
+  text-transform: var(--rx-case, lowercase);
+  color: var(--rx-ink-3) !important;
+}
