@@ -5493,3 +5493,85 @@ html:not(#rx):not(#q) [data-rx-viewer] article[data-rx-focal] [data-rx-actbox] [
   justify-content: space-between !important;
   column-gap: 8px !important;
 }
+html:not(#rx) #layers [data-testid='sheetDialog'],
+html:not(#rx) #layers [data-rx-timelines] * {
+  scrollbar-width: none !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] {
+  background-color: var(--rx-bg) !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] :is(span, [dir]) {
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] input::placeholder {
+  text-transform: var(--rx-case, lowercase);
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] :is(button, [role='button'])[style*='background-color: rgba(0, 0, 0, 0)'] {
+  border-color: transparent !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] :is(button, [role='button'])[style*='background-color: rgba(0, 0, 0, 0)']:hover {
+  background-color: var(--rx-fill-2) !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] :is(button, [role='button']) svg {
+  color: var(--rx-ink-2) !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-timelines] :is(button, [role='button']) svg path:not([fill='none']) {
+  fill: currentColor !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-tlhead] {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: var(--rx-gutter) !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-tlhead] div:not(button *) {
+  position: static !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-tlhead] :is(button, [role='button']) {
+  position: absolute !important;
+  inset-block: 0 !important;
+  inset-inline-end: var(--rx-gutter) !important;
+  height: fit-content !important;
+  margin-block: auto !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-prefs] :is(div, label, a, button):not(label *, :has([data-testid='app-bar-close']), [data-testid='app-bar-close'], [data-testid='app-bar-close'] *) {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-prefrow] {
+  box-sizing: border-box !important;
+  padding-inline: var(--rx-gutter) !important;
+}
+html:not(#rx):not(#q):not(#z) #layers [data-rx-prefrow]:hover {
+  background-color: var(--rx-hover) !important;
+}
+html:not(#rx):not(#q) #layers [data-rx-preflabel] {
+  font-size: var(--rx-text-md) !important;
+  line-height: var(--rx-lead) !important;
+  color: var(--rx-ink) !important;
+}
+html:not(#rx):not(#q) [data-rx-viewer] [data-testid='cellInnerDiv']:is([data-rx-focalcell], :has([data-testid='inline_reply_offscreen'])) > div::after {
+  display: none !important;
+}
+html:not(#rx):not(#q) [data-rx-viewer] article[data-rx-focal] :is([data-rx-actbox], [data-rx-actbox] > div, [data-rx-fmeta], div:has(> [data-rx-actbox])),
+html:not(#rx):not(#q) [data-rx-viewer] :is([data-testid='inline_reply_offscreen'], [data-testid='inline_reply_offscreen'] div:not(button *, [data-testid='attachments'] *)) {
+  border-block-color: transparent !important;
+}
+html:not(#rx):not(#q) [data-rx-viewer] article[data-rx-focal] [data-rx-fmeta] {
+  margin-top: var(--rx-gutter) !important;
+}
+html:not(#rx):not(#q) [data-rx-viewer] [data-testid='inline_reply_offscreen'] {
+  margin: 0 !important;
+}
+html:not(#rx):not(#q) [data-rx-viewer] [data-testid='inline_reply_offscreen'] div:has(.DraftEditor-root) {
+  min-height: 0 !important;
+  padding-block: 0 !important;
+}
+html:not(#rx):not(#q):not(#z) [data-rx-viewer] [data-testid='inline_reply_offscreen'] [data-testid$='RichTextInputContainer'] {
+  padding-block: var(--rx-gutter) !important;
+}

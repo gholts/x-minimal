@@ -496,6 +496,10 @@ export default {
       markPosts(posts);
       for (const art of posts) if (!art.hasAttribute('data-rx-meta-done')) dirty.add(art);
       if (html.hasAttribute('data-rx-layer')) markViewer();
+      for (const view of document.querySelectorAll('[data-rx-viewer]')) {
+        const line = leaves(view, 'span, [dir]').find((e) => /^view (post )?activity$/i.test(words(e)) && !e.closest('article:not([data-rx-focal]), [data-testid="tweetText"]'));
+        if (line) climb(line, (p) => p.matches(CELL) || has(p, 'article, [role="group"], [data-testid="inline_reply_offscreen"]')).setAttribute('data-rx-hide', 'activity');
+      }
       if (route === 'explore') hideTrendAds(roots);
 
       metaLines(true);
@@ -1871,6 +1875,19 @@ export default {
         if (root.id !== 'layers') continue;
         for (const el of root.querySelectorAll('[data-rx-okbtn]')) if (!el.matches(PILL)) el.removeAttribute('data-rx-okbtn');
         for (const el of root.querySelectorAll(`[aria-modal="true"] ${PILL}`)) el.toggleAttribute('data-rx-okbtn', true);
+        for (const el of root.querySelectorAll('[data-testid="sheetDialog"]')) {
+          const title = el.querySelector('input') && leaves(el, 'span, [dir], h1, h2').find((e) => /^timelines$/i.test(words(e)));
+          el.toggleAttribute('data-rx-timelines', !!title);
+          if (title) climb(title, (p) => p === el || p.querySelector('input')).toggleAttribute('data-rx-tlhead', true);
+        }
+        for (const el of root.querySelectorAll('[aria-modal="true"]')) {
+          const texts = el.querySelector('input[type="checkbox"]') ? leaves(el, 'span, [dir], h2') : [];
+          el.toggleAttribute('data-rx-prefs', texts.some((e) => /^explore settings$/i.test(words(e))));
+          if (!el.hasAttribute('data-rx-prefs')) continue;
+          const link = texts.find((e) => /^explore locations?$/i.test(words(e)));
+          link?.toggleAttribute('data-rx-preflabel', true);
+          link?.closest('a, button, [role="button"], [role="link"], [data-testid="pivot"]')?.toggleAttribute('data-rx-prefrow', true);
+        }
         for (const el of root.querySelectorAll('[aria-labelledby="modal-header"] > div')) {
           el.toggleAttribute('data-rx-dpanel', true);
           el.toggleAttribute('data-rx-viewer', !!el.querySelector('[data-testid="swipe-to-dismiss"]'));
