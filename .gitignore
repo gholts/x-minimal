@@ -1,8 +1,6 @@
 node_modules
 dist
-tests/screenshots
 tests/audit
-captures
 .auth
 .DS_Store
 # a maintainer's scratch browser (commands from a file); not part of the project

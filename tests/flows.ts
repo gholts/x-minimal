@@ -1,43 +1,28 @@
 // Records real interactions frame by frame and reports what flashes, moves or restarts. It never posts, likes, follows or sends.
 //   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/flows.ts [tabs menus …]
 //   SCHEME=light, OFF=1 (stock X: its own restarts, saved and left out of later runs)
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { launch, signIn } from './browser';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import type { Locator } from 'playwright@1.64.1';
+import { open, openHome, privateDir } from './browser';
 import { PHOTOS, PROFILE, STATUS } from './targets';
 
-const root = resolve(import.meta.dir, '..');
 const scheme = (process.env.SCHEME as 'dark' | 'light') ?? 'dark';
-const out = resolve(root, 'tests/audit', `flows-${scheme}`);
-mkdirSync(out, { recursive: true });
+const out = privateDir(`tests/audit/flows-${scheme}`);
 const only = process.argv.slice(2);
 const stock = !!process.env.OFF;
-const baseFile = resolve(root, 'tests/audit/flows-stock.json');
-const baseline = new Set<string>(!stock && existsSync(baseFile) ? (JSON.parse(readFileSync(baseFile, 'utf8')) as string[]) : []);
-const seenRestarts = new Set<string>();
+const baseFile = `${out}/../flows-stock.json`;
+const stockRestarts = new Set<string>(existsSync(baseFile) ? JSON.parse(readFileSync(baseFile, 'utf8')) : []);
 
-const ctx = await launch(resolve(root, '.auth/profile'), {
-  viewport: { width: 1440, height: 1000 },
-  deviceScaleFactor: 2,
-  colorScheme: scheme,
-}, stock ? null : undefined);
-await signIn(ctx);
-const p = ctx.pages()[0] ?? (await ctx.newPage());
-if (!stock) {
-  await p.goto('https://x.com/home', { waitUntil: 'domcontentloaded', timeout: 45000 });
-  await p.evaluate(() => localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 11, enabled: true })));
-  await p.reload({ waitUntil: 'domcontentloaded' });
-  await p.waitForTimeout(6000);
-  const got = await p.evaluate(() => document.documentElement.getAttribute('data-theme'));
-  console.log(`theme: ${got}`);
-  if (got !== scheme) console.log(`WARNING: asked for ${scheme}, the page is ${got}`);
-}
+const { ctx, p } = await open({ deviceScaleFactor: 2, colorScheme: scheme }, stock ? { script: null } : {});
+if (!stock) await openHome(p, scheme);
+
+type Frame = { side: number; hdr: boolean; colX: number; colW: number; bodyBg: string; leak: string; anim: string; bgs: string };
+type Recorder = { frames: Frame[]; shifts: { v: number; input: boolean; src: string }[]; stop: boolean; po?: PerformanceObserver };
 
 function startRec() {
-  type Frame = { t: number; side: number; hdr: boolean; colX: number; colW: number; bodyBg: string; leak: string; anim: string; bgs: string; y: number };
-  const w = window as unknown as { __fx: { frames: Frame[]; shifts: { v: number; input: boolean; src: string; t: number }[]; stop: boolean; t0: number; po?: PerformanceObserver } };
+  const w = window as unknown as { __fx: Recorder };
   w.__fx?.po?.disconnect();
-  const fx = (w.__fx = { frames: [] as Frame[], shifts: [] as { v: number; input: boolean; src: string; t: number }[], stop: false, t0: performance.now() });
+  const fx: Recorder = (w.__fx = { frames: [], shifts: [], stop: false });
   const desc = (el: Element | null) => {
     if (!el) return '?';
     const parts: string[] = [];
@@ -53,18 +38,17 @@ function startRec() {
     return `${parts.join('›')} "${(el.textContent ?? '').trim().slice(0, 24)}"`;
   };
   try {
-    const po = new PerformanceObserver((list) => {
+    fx.po = new PerformanceObserver((list) => {
       for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean; sources?: { node?: Node; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly }[] }[]) {
         const s = (e.sources ?? [])
           .filter((x) => x.node && x.node.nodeType === 1 && !(x.node as Element).closest('x-minimal-ui'))
           .slice(0, 2)
           .map((x) => `${desc(x.node as Element)} ${Math.round(x.previousRect.x)},${Math.round(x.previousRect.y)}→${Math.round(x.currentRect.x)},${Math.round(x.currentRect.y)}`)
           .join(' | ');
-        fx.shifts.push({ v: e.value, input: e.hadRecentInput, src: s, t: Math.round(performance.now() - fx.t0) });
+        fx.shifts.push({ v: e.value, input: e.hadRecentInput, src: s });
       }
     });
-    po.observe({ type: 'layout-shift', buffered: false });
-    (fx as typeof fx & { po?: PerformanceObserver }).po = po;
+    fx.po.observe({ type: 'layout-shift', buffered: false });
   } catch {
     /* no layout-shift support: the frame checks still run */
   }
@@ -104,8 +88,8 @@ function startRec() {
           const cs = getComputedStyle(el);
           if (cs.visibility === 'hidden' || +cs.opacity < 0.05 || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
           if (el.closest('[data-testid="tweetText"] a, [data-testid="UserDescription"] a, [data-testid="videoPlayer"], [aria-label="Color options"]')) continue;
-          if (isBlue(cs.color)) leak = leak || `X blue on ${desc(el)}`;
-          else if (!wantChirp && /chirp/i.test((cs.fontFamily.split(',')[0] ?? '').trim())) leak = leak || `X's typeface on ${desc(el)}`;
+          if (isBlue(cs.color)) leak = `X blue on ${desc(el)}`;
+          else if (!wantChirp && /chirp/i.test((cs.fontFamily.split(',')[0] ?? '').trim())) leak = `X's typeface on ${desc(el)}`;
           if (leak) break;
         }
         if (leak) break;
@@ -120,7 +104,7 @@ function startRec() {
       const art = t.closest('article');
       if (art && (art.matches(':hover') || now - (hovered.get(art) ?? -1e9) < 500)) continue;
       const nm = (a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? '';
-      if (!nm || nm === 'rx-dots' || nm === 'rx-settle') continue;
+      if (!nm) continue;
       const where = t.matches('[data-testid="primaryColumn"], main') ? 'the column' : t.closest('article') ? 'posts' : t.closest('#layers') ? 'a popup' : 'page';
       const dur = Math.round(Number((a.effect as KeyframeEffect).getTiming().duration) || 0);
       names.set(`${nm} ${dur}ms on ${where}`, (names.get(`${nm} ${dur}ms on ${where}`) ?? 0) + 1);
@@ -137,7 +121,6 @@ function startRec() {
           .join(', ')
       : '';
     fx.frames.push({
-      t: Math.round(performance.now() - fx.t0),
       side: sideShown,
       hdr,
       colX: cr ? Math.round(cr.x * 2) / 2 : -1,
@@ -146,7 +129,6 @@ function startRec() {
       leak,
       anim: [...names].map(([k2, v]) => `${k2}×${v}`).join(', '),
       bgs,
-      y: Math.round(scrollY),
     });
     n++;
     if (!fx.stop) requestAnimationFrame(tick);
@@ -155,9 +137,7 @@ function startRec() {
 }
 
 function stopRec(opts: { scrolls?: boolean; wide?: boolean }) {
-  type Frame = { t: number; side: number; hdr: boolean; colX: number; colW: number; bodyBg: string; leak: string; anim: string; bgs: string; y: number };
-  const w = window as unknown as { __fx?: { frames: Frame[]; shifts: { v: number; input: boolean; src: string; t: number }[]; stop: boolean; po?: PerformanceObserver } };
-  const fx = w.__fx;
+  const fx = (window as unknown as { __fx?: Recorder }).__fx;
   if (!fx) return ['(the recorder was lost: the page reloaded)'];
   fx.stop = true;
   fx.po?.disconnect();
@@ -188,8 +168,7 @@ function stopRec(opts: { scrolls?: boolean; wide?: boolean }) {
   for (const a of anims) bad.push(`restarts: ${a}`);
   let sum = 0;
   const srcs = new Map<string, number>();
-  for (const s of fx.shifts) {
-    if (opts.scrolls) continue;
+  for (const s of opts.scrolls ? [] : fx.shifts) {
     if (s.input && s.v < 0.05) continue;
     sum += s.v;
     if (s.src) srcs.set(s.src, (srcs.get(s.src) ?? 0) + s.v);
@@ -215,8 +194,15 @@ async function press(x: number, y: number) {
   await p.waitForTimeout(120);
   await p.mouse.up();
 }
+/** Presses the middle, or a point given from the top left; false when it is not drawn. */
+async function pressOn(target: string | Locator, dx?: number, dy?: number) {
+  const b = await (typeof target === 'string' ? p.locator(target).first() : target).boundingBox();
+  if (!b) return false;
+  await press(b.x + (dx ?? b.width / 2), b.y + (dy ?? b.height / 2));
+  return true;
+}
 /** One recorded interaction. `act` does the pressing; false means it could not be done here. */
-async function flow(group: string, name: string, act: () => Promise<boolean | void>, opts: { wait?: number; scrolls?: boolean; wide?: boolean; shot?: boolean; after?: () => Promise<string[]> } = {}) {
+async function flow(group: string, name: string, act: () => Promise<unknown>, opts: { wait?: number; scrolls?: boolean; wide?: boolean; shot?: boolean; after?: () => Promise<string[]> } = {}) {
   if (!want(group)) return;
   try {
     await p.evaluate(startRec);
@@ -225,17 +211,16 @@ async function flow(group: string, name: string, act: () => Promise<boolean | vo
       for (const e of document.querySelectorAll('#layers [role="menu"], #layers [data-testid="HoverCard"], #layers [role="dialog"], [role="listbox"]')) e.setAttribute('data-fx-old', '');
     });
     await p.waitForTimeout(250);
-    const did = await act();
-    if (did === false) {
-      await p.evaluate(() => ((window as unknown as { __fx: { stop: boolean } }).__fx.stop = true)).catch(() => {});
+    if ((await act()) === false) {
+      await p.evaluate(() => ((window as unknown as { __fx: Recorder }).__fx.stop = true)).catch(() => {});
       results.push({ group, name, bad: ['(not possible on this page: skipped)'] });
       console.log(`${group.padEnd(8)} ${name.padEnd(38)} skipped`);
       return;
     }
     await p.waitForTimeout(opts.wait ?? 1800);
     let bad = await p.evaluate(stopRec, { scrolls: !!opts.scrolls, wide: !!opts.wide });
-    for (const b of bad) if (b.startsWith('restarts: ')) seenRestarts.add(b);
-    bad = bad.filter((b) => !baseline.has(b));
+    if (stock) for (const b of bad.filter((b) => b.startsWith('restarts: '))) stockRestarts.add(b);
+    else bad = bad.filter((b) => !stockRestarts.has(b));
     if (opts.after) bad.push(...(await opts.after()));
     let shot: string | undefined;
     if (opts.shot || bad.length) {
@@ -283,6 +268,8 @@ async function popupCheck(sel: string, same = false): Promise<string[]> {
     return [...new Set(out)].slice(0, 5);
   }, [sel, same] as const);
 }
+const MENU = '#layers [role="menu"]';
+const DIALOG = '#layers [aria-modal="true"][role="dialog"]';
 const railBox = (label: string) =>
   p.evaluate((label) => {
     const sr = document.querySelector('x-minimal-ui')?.shadowRoot;
@@ -302,25 +289,11 @@ if (want('nav')) {
     await p.waitForTimeout(600);
   }
   await go('home');
-  await flow('nav', 'open a post', async () => {
-    const t = p.locator('main article [data-testid="tweetText"]').first();
-    const b = await t.boundingBox();
-    if (!b) return false;
-    await press(b.x + 6, b.y + 6);
-  }, { wait: 3200 });
-  await flow('nav', 'back to the feed', async () => {
-    await p.goBack({ waitUntil: 'domcontentloaded' });
-  }, { wait: 3000 });
+  await flow('nav', 'open a post', () => pressOn('main article [data-testid="tweetText"]', 6, 6), { wait: 3200 });
+  await flow('nav', 'back to the feed', () => p.goBack({ waitUntil: 'domcontentloaded' }), { wait: 3000 });
   await go(PROFILE);
-  await flow('nav', 'profile → following list', async () => {
-    const a = p.locator(`main a[href$="/following"]`).first();
-    const b = await a.boundingBox();
-    if (!b) return false;
-    await press(b.x + b.width / 2, b.y + b.height / 2);
-  }, { wait: 3000 });
-  await flow('nav', 'back to the profile', async () => {
-    await p.goBack({ waitUntil: 'domcontentloaded' });
-  }, { wait: 3000 });
+  await flow('nav', 'profile → following list', () => pressOn('main a[href$="/following"]'), { wait: 3000 });
+  await flow('nav', 'back to the profile', () => p.goBack({ waitUntil: 'domcontentloaded' }), { wait: 3000 });
 }
 
 if (want('tabs')) {
@@ -333,41 +306,31 @@ if (want('tabs')) {
       await flow('tabs', `${page}: ${label || `tab ${idx}`}`, async () => {
         await p.evaluate(() => scrollTo(0, 0));
         await p.waitForTimeout(300);
-        const b = await p.locator('main [role="tab"]').nth(idx).boundingBox();
-        if (!b) return false;
-        await press(b.x + b.width / 2, b.y + b.height / 2);
-      }, { wait: 2600, after: async () => p.evaluate((idx) => (document.querySelectorAll('main [role="tab"]')[idx]?.getAttribute('aria-selected') === 'true' ? [] : ['the press did not change the tab (check not run)']), idx) });
+        return pressOn(p.locator('main [role="tab"]').nth(idx));
+      }, { wait: 2600, after: () => p.evaluate((idx) => (document.querySelectorAll('main [role="tab"]')[idx]?.getAttribute('aria-selected') === 'true' ? [] : ['the press did not change the tab (check not run)']), idx) });
     }
   }
 }
 
 if (want('menus')) {
   await go('home');
-  const firstPost = 'main article';
-  await flow('menus', 'post ⋯ menu', async () => {
-    const b = await p.locator(`${firstPost} [data-testid="caret"]`).first().boundingBox();
-    if (!b) return false;
-    await press(b.x + b.width / 2, b.y + b.height / 2);
-  }, { wait: 1500, shot: true, after: () => popupCheck('#layers [role="menu"]') });
+  await flow('menus', 'post ⋯ menu', () => pressOn('main article [data-testid="caret"]'), { wait: 1500, shot: true, after: () => popupCheck(MENU) });
   await p.keyboard.press('Escape');
   await p.waitForTimeout(600);
-  const verb = async (sel: string) => {
-    const art = p.locator(firstPost).first();
+  const pressVerb = async (sel: string) => {
+    const art = p.locator('main article').first();
     await art.locator('[role="group"]').first().evaluate((g) => g.scrollIntoView({ block: 'center' }));
     await p.waitForTimeout(500);
     const g = await art.locator('[role="group"]').first().boundingBox();
-    if (!g) return null;
+    if (!g) return false;
     await p.mouse.move(g.x + 4, g.y + g.height / 2, { steps: 4 });
     await p.waitForTimeout(600);
     const b = await art.locator(`[role="group"] ${sel}`).first().boundingBox();
-    return b && b.width >= 4 && b.y > 0 && b.y < 1000 ? b : null;
+    if (!b || b.width < 4 || b.y <= 0 || b.y >= 1000) return false;
+    await press(b.x + b.width / 2, b.y + b.height / 2);
   };
   for (const [name, sel] of [['repost menu', '[data-testid="retweet"]'], ['share menu', '[aria-label="Share post"]']] as const) {
-    await flow('menus', name, async () => {
-      const b = await verb(sel);
-      if (!b) return false;
-      await press(b.x + b.width / 2, b.y + b.height / 2);
-    }, { wait: 1500, shot: true, after: () => popupCheck('#layers [role="menu"]') });
+    await flow('menus', name, () => pressVerb(sel), { wait: 1500, shot: true, after: () => popupCheck(MENU) });
     await p.keyboard.press('Escape');
     await p.waitForTimeout(600);
   }
@@ -375,70 +338,42 @@ if (want('menus')) {
     await p.evaluate(() => scrollTo(0, 0));
     await p.mouse.move(2, 2);
     await p.waitForTimeout(500);
-    const b = await p.locator(`${firstPost} [data-testid="User-Name"] a`).first().boundingBox();
+    const b = await p.locator('main article [data-testid="User-Name"] a').first().boundingBox();
     if (!b) return false;
     await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 });
   }, { wait: 2600, shot: true, after: () => popupCheck('#layers [data-testid="HoverCard"]') });
   await p.mouse.move(2, 2);
   await p.waitForTimeout(900);
-  await flow('menus', 'reply dialog', async () => {
-    const b = await verb('[data-testid="reply"]');
-    if (!b) return false;
-    await press(b.x + b.width / 2, b.y + b.height / 2);
-  }, { wait: 2200, shot: true, after: () => popupCheck('#layers [aria-modal="true"][role="dialog"]') });
+  await flow('menus', 'reply dialog', () => pressVerb('[data-testid="reply"]'), { wait: 2200, shot: true, after: () => popupCheck(DIALOG) });
   await p.keyboard.press('Escape');
   await p.waitForTimeout(900);
-  await flow('menus', 'new post sheet', async () => {
-    await p.keyboard.press('n');
-  }, { wait: 2000, shot: true, after: () => popupCheck('#layers [aria-modal="true"][role="dialog"]') });
+  await flow('menus', 'new post sheet', () => p.keyboard.press('n'), { wait: 2000, shot: true, after: () => popupCheck(DIALOG) });
   await p.keyboard.press('Escape');
   await p.waitForTimeout(900);
-  await flow('menus', 'palette', async () => {
-    await p.keyboard.press('Control+k');
-  }, { wait: 1200, shot: true });
+  await flow('menus', 'palette', () => p.keyboard.press('Control+k'), { wait: 1200, shot: true });
   await p.keyboard.press('Escape');
   await p.waitForTimeout(500);
   await go('explore');
   await flow('menus', 'search suggestions', async () => {
-    const b = await p.locator('main input[data-testid="SearchBox_Search_Input"], main form[role="search"] input').first().boundingBox();
-    if (!b) return false;
-    await press(b.x + 40, b.y + b.height / 2);
+    if (!(await pressOn('main input[data-testid="SearchBox_Search_Input"], main form[role="search"] input', 40))) return false;
     await p.keyboard.type('typog', { delay: 90 });
   }, { wait: 2500, shot: true, after: () => popupCheck('[role="listbox"]') });
   await p.keyboard.press('Escape');
   await go(STATUS);
-  await flow('menus', 'opened post ⋯ menu', async () => {
-    const b = await p.locator('main article[data-rx-focal] [data-testid="caret"], main article [data-testid="caret"]').first().boundingBox();
-    if (!b) return false;
-    await press(b.x + b.width / 2, b.y + b.height / 2);
-  }, { wait: 1500, shot: true, after: () => popupCheck('#layers [role="menu"]') });
+  await flow('menus', 'opened post ⋯ menu', () => pressOn('main article[data-rx-focal] [data-testid="caret"], main article [data-testid="caret"]'), { wait: 1500, shot: true, after: () => popupCheck(MENU) });
   await p.keyboard.press('Escape');
   await go(PROFILE);
-  await flow('menus', 'profile ⋯ menu', async () => {
-    const b = await p.locator('main [data-testid="userActions"]').first().boundingBox();
-    if (!b) return false;
-    await press(b.x + b.width / 2, b.y + b.height / 2);
-  }, { wait: 1500, shot: true, after: () => popupCheck('#layers [role="menu"]') });
+  await flow('menus', 'profile ⋯ menu', () => pressOn('main [data-testid="userActions"]'), { wait: 1500, shot: true, after: () => popupCheck(MENU) });
   await p.keyboard.press('Escape');
 }
 
 if (want('viewer') && PHOTOS) {
   await go(PHOTOS);
-  await flow('viewer', 'open a photo', async () => {
-    const b = await p.locator('main article [data-testid="tweetPhoto"]').first().boundingBox();
-    if (!b) return false;
-    await press(b.x + b.width / 2, b.y + b.height / 2);
-  }, { wait: 2500, shot: true, after: () => popupCheck('#layers [aria-modal="true"]') });
-  await flow('viewer', 'next photo', async () => {
-    await p.keyboard.press('ArrowRight');
-  }, { wait: 1500, shot: true });
-  await flow('viewer', 'close the viewer', async () => {
-    await p.keyboard.press('Escape');
-  }, { wait: 2000 });
+  await flow('viewer', 'open a photo', () => pressOn('main article [data-testid="tweetPhoto"]'), { wait: 2500, shot: true, after: () => popupCheck('#layers [aria-modal="true"]') });
+  await flow('viewer', 'next photo', () => p.keyboard.press('ArrowRight'), { wait: 1500, shot: true });
+  await flow('viewer', 'close the viewer', () => p.keyboard.press('Escape'), { wait: 2000 });
   await go(`${STATUS}/video/1`);
-  await flow('viewer', 'close the video viewer', async () => {
-    await p.keyboard.press('Escape');
-  }, { wait: 2500 });
+  await flow('viewer', 'close the video viewer', () => p.keyboard.press('Escape'), { wait: 2500 });
 }
 
 if (want('settings')) {
@@ -447,11 +382,8 @@ if (want('settings')) {
   for (const href of links.filter((h) => !/monetization/.test(h)).slice(1, 6)) {
     if (!(await p.locator(`main a[href="${href}"]`).count())) await go('settings/account');
     await flow('settings', href.replace('/settings/', ''), async () => {
-      const link = p.locator(`main a[href="${href}"]`).first();
-      if (!(await link.count())) return false;
-      const b = await link.boundingBox();
-      if (!b) return false;
-      await press(b.x + 30, b.y + b.height / 2);
+      const link = `main a[href="${href}"]`;
+      return (await p.locator(link).count()) ? pressOn(link, 30) : false;
     }, { wait: 2400, shot: true });
   }
 }
@@ -459,55 +391,35 @@ if (want('settings')) {
 if (want('chat')) {
   await go('i/chat');
   await p.waitForTimeout(3000);
-  await flow('chat', 'open a conversation', async () => {
-    const b = await p.locator('[data-testid^="dm-conversation-item"] a').first().boundingBox();
-    if (!b) return false;
-    await press(b.x + 80, b.y + b.height / 2);
-  }, { wait: 3500, wide: true, shot: true });
+  await flow('chat', 'open a conversation', () => pressOn('[data-testid^="dm-conversation-item"] a', 80), { wait: 3500, wide: true, shot: true });
   await flow('chat', 'hover a message', async () => {
     const b = await p.locator('[data-testid^="message-text"]').first().boundingBox();
     if (!b) return false;
     await p.mouse.move(b.x + 10, b.y + b.height / 2, { steps: 5 });
   }, { wait: 1500, wide: true, shot: true });
   await flow('chat', 'search chats', async () => {
-    const b = await p.locator('[data-testid="dm-inbox-panel"] input').first().boundingBox();
-    if (!b) return false;
-    await press(b.x + 30, b.y + b.height / 2);
+    if (!(await pressOn('[data-testid="dm-inbox-panel"] input', 30))) return false;
     await p.keyboard.type('a', { delay: 80 });
   }, { wait: 2500, wide: true, shot: true });
   await p.keyboard.press('Escape');
   await go('i/chat/requests');
-  await flow('chat', 'requests → other', async () => {
-    const b = await p.locator('[data-testid="dm-message-requests-other-button"]').first().boundingBox();
-    if (!b) return false;
-    await press(b.x + b.width / 2, b.y + b.height / 2);
-  }, { wait: 2500, wide: true, shot: true });
+  await flow('chat', 'requests → other', () => pressOn('[data-testid="dm-message-requests-other-button"]'), { wait: 2500, wide: true, shot: true });
 }
 
 if (want('compose')) {
   await go('home');
-  await flow('compose', 'open the sheet', async () => {
-    await p.keyboard.press('n');
-  }, { wait: 2000, after: () => popupCheck('#layers [aria-modal="true"][role="dialog"]') });
+  await flow('compose', 'open the sheet', () => p.keyboard.press('n'), { wait: 2000, after: () => popupCheck(DIALOG) });
   for (const [name, sel, check] of [
-    ['drafts', '#layers [data-testid="unsentButton"]', '#layers [aria-modal="true"][role="dialog"]'],
-    ['back from drafts', '#layers [data-testid="app-bar-back"]', '#layers [aria-modal="true"][role="dialog"]'],
+    ['drafts', '#layers [data-testid="unsentButton"]', DIALOG],
+    ['back from drafts', '#layers [data-testid="app-bar-back"]', DIALOG],
     ['who can reply', '#layers button[aria-label$="can reply"]', '#layers [data-testid="HoverCard"]'],
   ] as const) {
-    await flow('compose', name, async () => {
-      const b = await p.locator(sel).first().boundingBox();
-      if (!b) return false;
-      await press(b.x + b.width / 2, b.y + b.height / 2);
-    }, { wait: 2000, shot: true, after: () => popupCheck(check, name !== 'who can reply') });
+    await flow('compose', name, () => pressOn(sel), { wait: 2000, shot: true, after: () => popupCheck(check, name !== 'who can reply') });
     if (name === 'who can reply') await p.keyboard.press('Escape');
     await p.waitForTimeout(500);
   }
   for (const [name, sel] of [['emoji picker', '#layers [aria-label="Add emoji"]'], ['schedule', '#layers [data-testid="scheduleOption"]']] as const) {
-    await flow('compose', name, async () => {
-      const b = await p.locator(sel).first().boundingBox();
-      if (!b) return false;
-      await press(b.x + b.width / 2, b.y + b.height / 2);
-    }, { wait: 2500, shot: true });
+    await flow('compose', name, () => pressOn(sel), { wait: 2500, shot: true });
     if (name === 'schedule') await p.locator('#layers [data-testid="app-bar-close"]').first().click({ timeout: 3000 }).catch(() => {});
     else await p.keyboard.press('Escape');
     await p.waitForTimeout(900);
@@ -518,27 +430,13 @@ if (want('compose')) {
 
 if (want('studio')) {
   await go('i/jf/creators/studio');
-  const byText = async (t: string) => {
-    const b = await p.locator('.jetfuel-style-root button, .jetfuel-style-root [data-rx-jf^="chip"]').filter({ hasText: new RegExp(`^\\s*${t}`, 'i') }).first().boundingBox().catch(() => null);
-    return b;
-  };
-  await flow('studio', 'hub → inspiration', async () => {
-    const b = await byText('inspiration');
-    if (!b) return false;
-    await press(b.x + 80, b.y + b.height / 2);
-  }, { wait: 4500, shot: true });
+  const pressText = (t: string, dx?: number) =>
+    pressOn(p.locator('.jetfuel-style-root button, .jetfuel-style-root [data-rx-jf^="chip"]').filter({ hasText: new RegExp(`^\\s*${t}`, 'i') }).first(), dx).catch(() => false);
+  await flow('studio', 'hub → inspiration', () => pressText('inspiration', 80), { wait: 4500, shot: true });
   for (const t of ['last 7d', 'most replies', 'last 24h']) {
-    await flow('studio', `inspiration: ${t}`, async () => {
-      const b = await byText(t);
-      if (!b) return false;
-      await press(b.x + b.width / 2, b.y + b.height / 2);
-    }, { wait: 3500, shot: true, after: async () => p.evaluate((t) => ([...document.querySelectorAll('.jetfuel-style-root [data-rx-jf$=" on"]')].some((e) => (e.textContent ?? '').trim().toLowerCase().startsWith(t)) ? [] : [`"${t}" is not shown as the chosen one after pressing it`]), t) });
+    await flow('studio', `inspiration: ${t}`, () => pressText(t), { wait: 3500, shot: true, after: () => p.evaluate((t) => ([...document.querySelectorAll('.jetfuel-style-root [data-rx-jf$=" on"]')].some((e) => (e.textContent ?? '').trim().toLowerCase().startsWith(t)) ? [] : [`"${t}" is not shown as the chosen one after pressing it`]), t) });
   }
-  await flow('studio', 'back to the hub', async () => {
-    const b = await p.locator('.jetfuel-style-root .jf-nav').first().boundingBox();
-    if (!b) return false;
-    await press(b.x + b.width / 2, b.y + b.height / 2);
-  }, { wait: 3500, shot: true });
+  await flow('studio', 'back to the hub', () => pressOn('.jetfuel-style-root .jf-nav'), { wait: 3500, shot: true });
 }
 
 if (want('scroll')) {
@@ -562,10 +460,10 @@ if (want('scroll')) {
 
 await ctx.close();
 if (stock) {
-  if (existsSync(baseFile)) for (const b of JSON.parse(readFileSync(baseFile, 'utf8')) as string[]) seenRestarts.add(b);
-  writeFileSync(baseFile, JSON.stringify([...seenRestarts].sort(), null, 2));
-  console.log(`\nstock X restarts on its own (saved as the baseline):\n  ${[...seenRestarts].sort().join('\n  ') || '(none)'}`);
-  process.exit(0);
+  const restarts = [...stockRestarts].sort();
+  writeFileSync(baseFile, JSON.stringify(restarts, null, 2));
+  console.log(`\nstock X restarts on its own (saved as the baseline):\n  ${restarts.join('\n  ') || '(none)'}`);
+  process.exit();
 }
 writeFileSync(`${out}/report.json`, JSON.stringify(results, null, 2));
 const failed = results.filter((r) => r.bad.length && !r.bad[0]!.startsWith('(not possible'));

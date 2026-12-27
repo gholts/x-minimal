@@ -1,12 +1,9 @@
 import type { BunPlugin } from 'bun';
 import { basename } from 'node:path';
 import { aliases, compile } from './scripts/css';
-import { devToken } from './scripts/dev-token';
 import { header } from './src/meta';
 
 const e2e = !!process.env.X_MINIMAL_E2E;
-const dev = !!process.env.X_MINIMAL_DEV;
-const receiver = process.env.X_MINIMAL_RECEIVER ?? 'http://localhost:3471';
 
 // Violentmonkey runs this inside `with (proxy)`, where every free global costs a proxy lookup.
 const GLOBALS = [
@@ -89,15 +86,12 @@ const result = await Bun.build({
   define: {
     __ALIASES__: JSON.stringify(aliases),
     __E2E__: JSON.stringify(e2e),
-    __DEV__: JSON.stringify(dev),
-    __RECEIVER__: JSON.stringify(receiver),
-    __RECEIVER_TOKEN__: JSON.stringify(dev ? devToken() : ''),
   },
 });
 const code = await result.outputs[0]!.text();
-const file = `dist/x-minimal${e2e ? '.e2e' : dev ? '.dev' : ''}.user.js`;
+const file = `dist/x-minimal${e2e ? '.e2e' : ''}.user.js`;
 await Bun.write(
   `${import.meta.dir}/${file}`,
-  `${header(dev ? receiver : undefined)}\n(({ ${GLOBALS.join(', ')} }) => {\n${code.replace('{\n', "{\n  'use strict';\n")}})(unsafeWindow);\n`,
+  `${header}\n(({ ${GLOBALS.join(', ')} }) => {\n${code.replace('{\n', "{\n  'use strict';\n")}})(unsafeWindow);\n`,
 );
 console.log(`${file}  ${(Bun.file(`${import.meta.dir}/${file}`).size / 1024).toFixed(0)} KB`);

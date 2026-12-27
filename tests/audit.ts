@@ -2,144 +2,111 @@
 //
 //   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/audit.ts    # every page
 //   bun --install=fallback tests/audit.ts home chat status                    # some pages
-//   SCHEME=light, ANON=1 (signed out: X's newer app), THREAD=0 (skip the chat thread), W=1200 (window width)
+//   SCHEME=light, THREAD=0 (skip the chat thread), W=1200 (window width)
 //
 // Sign-in: .auth/cookies.json {"auth_token":"…","ct0":"…"} (gitignored), or a profile already signed in at
-// .auth/profile. Without either, only the public pages mean anything. Pages to open: see tests/targets.ts.
+// .auth/profile. Signed out, x–minimal leaves every page to X. Pages to open: see tests/targets.ts.
 // Results: tests/audit/<scheme>/*.png, report.json and index.html.
 import type { Page } from 'playwright@1.64.1';
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { launch, signIn } from './browser';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import type { Settings } from '../src/settings';
+import { open, openHome, privateDir, setSettings } from './browser';
 import { COMMUNITY, FOLLOWER, PHOTOS, PROFILE, QUIET, STATUS } from './targets';
 
-const root = resolve(import.meta.dir, '..');
 const scheme = (process.env.SCHEME as 'dark' | 'light') ?? 'dark';
-const out = resolve(root, 'tests/audit', scheme + (process.env.ANON ? '-next' : ''));
-mkdirSync(resolve(root, 'tests/audit'), { recursive: true, mode: 0o700 });
-chmodSync(resolve(root, 'tests/audit'), 0o700);
-mkdirSync(out, { recursive: true });
-mkdirSync(resolve(root, '.auth/profile'), { recursive: true, mode: 0o700 });
-chmodSync(resolve(root, '.auth/profile'), 0o700);
+const out = privateDir(`tests/audit/${scheme}`);
 
-const ME = process.env.ME ?? '';
-
-const PAGES: { name: string; path: string; auth?: boolean; wait?: string; media?: boolean; set?: Record<string, unknown> }[] = [
-  { name: 'home', path: 'home', auth: true },
-  { name: 'explore', path: 'explore', auth: true },
-  { name: 'search', path: 'search?q=typography&src=typed_query', auth: true },
-  { name: 'search-latest', path: 'search?q=typography&src=typed_query&f=live', auth: true },
-  { name: 'search-people', path: 'search?q=typography&src=typed_query&f=user', auth: true },
-  { name: 'notifications', path: 'notifications', auth: true },
-  { name: 'mentions', path: 'notifications/mentions', auth: true },
-  { name: 'chat', path: 'i/chat', auth: true },
-  { name: 'bookmarks', path: 'i/bookmarks', auth: true },
+// An empty path is a target nobody has set.
+const PAGES: { name: string; path: string; media?: boolean; set?: Partial<Settings> }[] = [
+  { name: 'home', path: 'home' },
+  { name: 'explore', path: 'explore' },
+  { name: 'search', path: 'search?q=typography&src=typed_query' },
+  { name: 'search-latest', path: 'search?q=typography&src=typed_query&f=live' },
+  { name: 'search-people', path: 'search?q=typography&src=typed_query&f=user' },
+  { name: 'notifications', path: 'notifications' },
+  { name: 'mentions', path: 'notifications/mentions' },
+  { name: 'chat', path: 'i/chat' },
+  { name: 'bookmarks', path: 'i/bookmarks' },
   { name: 'profile', path: PROFILE },
-  { name: 'profile-replies', path: `${PROFILE}/with_replies`, auth: true },
-  { name: 'profile-media', path: `${PROFILE}/media`, auth: true },
-  { name: 'profile-following', path: `${PROFILE}/following`, auth: true },
-  { name: 'profile-followers', path: `${PROFILE}/followers`, auth: true },
-  ...(FOLLOWER ? [{ name: 'profile-follows', path: FOLLOWER, auth: true }] : []),
-  ...(QUIET ? [{ name: 'profile-quiet', path: QUIET, auth: true }] : []),
-  { name: 'explore-trending', path: 'explore/tabs/trending', auth: true },
-  { name: 'chat-requests', path: 'i/chat/requests', auth: true },
+  { name: 'profile-replies', path: `${PROFILE}/with_replies` },
+  { name: 'profile-media', path: `${PROFILE}/media` },
+  { name: 'profile-following', path: `${PROFILE}/following` },
+  { name: 'profile-followers', path: `${PROFILE}/followers` },
+  { name: 'profile-follows', path: FOLLOWER },
+  { name: 'profile-quiet', path: QUIET },
+  { name: 'explore-trending', path: 'explore/tabs/trending' },
+  { name: 'chat-requests', path: 'i/chat/requests' },
   { name: 'status', path: STATUS },
-  { name: 'status-quotes', path: `${STATUS}/quotes`, auth: true },
-  ...(PHOTOS
-    ? [
-        { name: 'photos', path: PHOTOS, auth: true },
-        { name: 'photo-viewer', path: `${PHOTOS}/photo/1`, auth: true, media: true },
-        { name: 'tagged-people', path: `${PHOTOS}/media_tags`, auth: true },
-      ]
-    : []),
-  { name: 'video-viewer', path: `${STATUS}/video/1`, auth: true, media: true },
-  { name: 'compose', path: 'compose/post', auth: true },
-  { name: 'lists', path: `${ME || PROFILE}/lists`, auth: true },
-  { name: 'communities', path: 'i/communities', auth: true },
-  { name: 'settings', path: 'settings/account', auth: true },
-  { name: 'settings-display', path: 'i/display', auth: true },
-  { name: 'grok', path: 'i/grok', auth: true },
-  { name: 'premium', path: 'i/premium_sign_up', auth: true },
-  { name: 'creator-studio', path: 'i/jf/creators/studio', auth: true },
-  { name: 'creator-inspiration', path: 'i/jf/creators/inspiration/top_posts', auth: true },
-  { name: 'creator-academy', path: 'i/jf/creators/creator_academy', auth: true },
-  { name: 'jobs', path: 'jobs', auth: true },
-  { name: 'history', path: 'i/history', auth: true },
-  { name: 'history-likes', path: 'i/history/likes', auth: true },
-  { name: 'analytics', path: 'i/account_analytics', auth: true },
-  { name: 'search-media', path: 'search?q=typography&src=typed_query&f=media', auth: true },
-  { name: 'search-lists', path: 'search?q=typography&src=typed_query&f=list', auth: true },
-  { name: 'search-empty', path: 'search?q=zzqxjvkwpqzzqx%20qqzzxxjjkk&src=typed_query', auth: true },
-  { name: 'profile-highlights', path: `${PROFILE}/highlights`, auth: true },
-  { name: 'profile-articles', path: `${PROFILE}/articles`, auth: true },
-  { name: 'profile-verified-followers', path: `${PROFILE}/verified_followers`, auth: true },
-  { name: 'profile-known-followers', path: `${PROFILE}/followers_you_follow`, auth: true },
-  { name: 'profile-missing', path: 'zzqxjvkwpq_nouser_x', auth: true },
-  { name: 'status-missing', path: 'x/status/1', auth: true },
-  { name: 'status-likes', path: `${STATUS}/likes`, auth: true },
-  { name: 'status-reposts', path: `${STATUS}/retweets`, auth: true },
-  { name: 'trends', path: 'i/trends', auth: true },
-  { name: 'explore-news', path: 'explore/tabs/news', auth: true },
-  { name: 'explore-sports', path: 'explore/tabs/sports', auth: true },
-  { name: 'connect', path: 'i/connect_people', auth: true },
-  { name: 'follower-requests', path: 'follower_requests', auth: true },
-  { name: 'notifications-verified', path: 'notifications/verified', auth: true },
-  { name: 'spaces', path: 'i/spaces/start', auth: true },
-  { name: 'money', path: 'i/money', auth: true },
-  { name: 'calls', path: 'i/calls', auth: true },
-  { name: 'articles-compose', path: 'compose/articles', auth: true },
-  { name: 'shortcuts', path: 'i/keyboard_shortcuts', auth: true },
-  { name: 'edit-profile', path: 'settings/profile', auth: true },
-  { name: 'settings-root', path: 'settings', auth: true },
-  { name: 'settings-privacy', path: 'settings/privacy_and_safety', auth: true },
-  { name: 'settings-notifications', path: 'settings/notifications', auth: true },
-  { name: 'settings-accessibility', path: 'settings/accessibility_display_and_languages', auth: true },
-  { name: 'settings-muted', path: 'settings/muted/all', auth: true },
-  { name: 'settings-about', path: 'settings/about', auth: true },
-  { name: 'settings-password', path: 'settings/password', auth: true },
-  { name: 'list-create', path: 'i/lists/create', auth: true },
-  ...(COMMUNITY
-    ? [
-        { name: 'community-page', path: `i/communities/${COMMUNITY}`, auth: true },
-        { name: 'community-about', path: `i/communities/${COMMUNITY}/about`, auth: true },
-      ]
-    : []),
-  { name: 'bookmark-folders', path: 'i/bookmarks/all', auth: true },
-  { name: 'topics', path: 'i/topics/picker/home', auth: true },
-  { name: 'verified-orgs', path: 'i/verified-orgs-signup', auth: true },
-  { name: 'feat-translation', path: 'i/bookmarks', auth: true },
-  { name: 'feat-counts-hover', path: 'home', auth: true, set: { counts: 'hover' } },
-  { name: 'feat-mono', path: 'home', auth: true, set: { font: 'mono' } },
-  { name: 'feat-xfont', path: STATUS, auth: true, set: { font: 'x' } },
-  { name: 'feat-case-x', path: 'explore', auth: true, set: { case: 'x' } },
-  { name: 'feat-badges-blue', path: PROFILE, auth: true, set: { badges: 'blue' } },
-  { name: 'feat-compact', path: 'home', auth: true, set: { density: 'compact' } },
-  { name: 'feat-home-tabs-hidden', path: 'home', auth: true, set: { homeTabs: 'hide' } },
-  { name: 'feat-banner', path: PROFILE, auth: true, set: { banner: 'slim' } },
+  { name: 'status-quotes', path: `${STATUS}/quotes` },
+  { name: 'photos', path: PHOTOS },
+  { name: 'photo-viewer', path: PHOTOS && `${PHOTOS}/photo/1`, media: true },
+  { name: 'tagged-people', path: PHOTOS && `${PHOTOS}/media_tags` },
+  { name: 'video-viewer', path: `${STATUS}/video/1`, media: true },
+  { name: 'compose', path: 'compose/post' },
+  { name: 'lists', path: `${process.env.ME || PROFILE}/lists` },
+  { name: 'communities', path: 'i/communities' },
+  { name: 'settings', path: 'settings/account' },
+  { name: 'settings-display', path: 'i/display' },
+  { name: 'grok', path: 'i/grok' },
+  { name: 'premium', path: 'i/premium_sign_up' },
+  { name: 'creator-studio', path: 'i/jf/creators/studio' },
+  { name: 'creator-inspiration', path: 'i/jf/creators/inspiration/top_posts' },
+  { name: 'creator-academy', path: 'i/jf/creators/creator_academy' },
+  { name: 'jobs', path: 'jobs' },
+  { name: 'history', path: 'i/history' },
+  { name: 'history-likes', path: 'i/history/likes' },
+  { name: 'analytics', path: 'i/account_analytics' },
+  { name: 'search-media', path: 'search?q=typography&src=typed_query&f=media' },
+  { name: 'search-lists', path: 'search?q=typography&src=typed_query&f=list' },
+  { name: 'search-empty', path: 'search?q=zzqxjvkwpqzzqx%20qqzzxxjjkk&src=typed_query' },
+  { name: 'profile-highlights', path: `${PROFILE}/highlights` },
+  { name: 'profile-articles', path: `${PROFILE}/articles` },
+  { name: 'profile-verified-followers', path: `${PROFILE}/verified_followers` },
+  { name: 'profile-known-followers', path: `${PROFILE}/followers_you_follow` },
+  { name: 'profile-missing', path: 'zzqxjvkwpq_nouser_x' },
+  { name: 'status-missing', path: 'x/status/1' },
+  { name: 'status-likes', path: `${STATUS}/likes` },
+  { name: 'status-reposts', path: `${STATUS}/retweets` },
+  { name: 'trends', path: 'i/trends' },
+  { name: 'explore-news', path: 'explore/tabs/news' },
+  { name: 'explore-sports', path: 'explore/tabs/sports' },
+  { name: 'connect', path: 'i/connect_people' },
+  { name: 'follower-requests', path: 'follower_requests' },
+  { name: 'notifications-verified', path: 'notifications/verified' },
+  { name: 'spaces', path: 'i/spaces/start' },
+  { name: 'money', path: 'i/money' },
+  { name: 'calls', path: 'i/calls' },
+  { name: 'articles-compose', path: 'compose/articles' },
+  { name: 'shortcuts', path: 'i/keyboard_shortcuts' },
+  { name: 'edit-profile', path: 'settings/profile' },
+  { name: 'settings-root', path: 'settings' },
+  { name: 'settings-privacy', path: 'settings/privacy_and_safety' },
+  { name: 'settings-notifications', path: 'settings/notifications' },
+  { name: 'settings-accessibility', path: 'settings/accessibility_display_and_languages' },
+  { name: 'settings-muted', path: 'settings/muted/all' },
+  { name: 'settings-about', path: 'settings/about' },
+  { name: 'settings-password', path: 'settings/password' },
+  { name: 'list-create', path: 'i/lists/create' },
+  { name: 'community-page', path: COMMUNITY && `i/communities/${COMMUNITY}` },
+  { name: 'community-about', path: COMMUNITY && `i/communities/${COMMUNITY}/about` },
+  { name: 'bookmark-folders', path: 'i/bookmarks/all' },
+  { name: 'topics', path: 'i/topics/picker/home' },
+  { name: 'verified-orgs', path: 'i/verified-orgs-signup' },
+  { name: 'feat-counts-hover', path: 'home', set: { counts: 'hover' } },
+  { name: 'feat-mono', path: 'home', set: { font: 'mono' } },
+  { name: 'feat-xfont', path: STATUS, set: { font: 'x' } },
+  { name: 'feat-case-x', path: 'explore', set: { case: 'x' } },
+  { name: 'feat-badges-blue', path: PROFILE, set: { badges: 'blue' } },
+  { name: 'feat-compact', path: 'home', set: { density: 'compact' } },
+  { name: 'feat-home-tabs-hidden', path: 'home', set: { homeTabs: 'hide' } },
+  { name: 'feat-banner', path: PROFILE, set: { banner: 'slim' } },
 ];
 
 const TABBED = new Set(['bookmarks', 'profile', 'notifications', 'search', 'explore', 'profile-following']);
 const only = process.argv.slice(2);
-const anon = !!process.env.ANON;
-const ctx = await launch(anon ? '' : resolve(root, '.auth/profile'), {
-  viewport: { width: Number(process.env.W ?? 1440), height: 1000 },
-  deviceScaleFactor: 2,
-  colorScheme: scheme,
-});
-
-if (!anon) await signIn(ctx);
-const signedIn = (await ctx.cookies('https://x.com')).some((c) => c.name === 'auth_token');
-console.log(signedIn ? 'signed in' : 'SIGNED OUT: only public pages will be audited');
-
-const p = ctx.pages()[0] ?? (await ctx.newPage());
-if (signedIn) {
-  await p.goto('https://x.com/home', { waitUntil: 'domcontentloaded', timeout: 45000 });
-  await p.evaluate(() => localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 11, enabled: true })));
-  await p.reload({ waitUntil: 'domcontentloaded' });
-  await p.waitForTimeout(6000);
-  const got = await p.evaluate(() => document.documentElement.getAttribute('data-theme'));
-  console.log(`theme: ${got}${got !== scheme ? `  WARNING: asked for ${scheme}` : ''}`);
-}
+const { ctx, p } = await open({ viewport: { width: Number(process.env.W ?? 1440), height: 1000 }, deviceScaleFactor: 2, colorScheme: scheme });
+if (!(await ctx.cookies('https://x.com')).some((c) => c.name === 'auth_token')) throw new Error('Signed out: see the top of tests/audit.ts');
+await openHome(p, scheme);
 const errors: string[] = [];
 p.on('pageerror', (e) => errors.push(e.message));
 
@@ -175,6 +142,8 @@ function measure() {
 
   const main = document.querySelector('[data-testid="primaryColumn"]') ?? document.querySelector('main');
   const mainRect = main?.getBoundingClientRect();
+  const bump = (counts: Map<string, number>, key: string) => counts.set(key, (counts.get(key) ?? 0) + 1);
+  const top = (counts: Map<string, number>) => [...counts].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `${v}× ${k}`);
   const lefts = new Map<number, { n: number; where: string }>();
   const blue = new Map<string, number>();
   const chirp = new Map<string, number>();
@@ -189,9 +158,9 @@ function measure() {
       if (prop === 'color' && !text) continue;
       if (prop === 'border-top-color' && parseFloat(cs.borderTopWidth) === 0) continue;
       if (prop === 'background-color' && cs.backgroundImage !== 'none') continue;
-      if (isBlue(cs.getPropertyValue(prop))) blue.set(`${prop} ${path(el)}`, (blue.get(`${prop} ${path(el)}`) ?? 0) + 1);
+      if (isBlue(cs.getPropertyValue(prop))) bump(blue, `${prop} ${path(el)}`);
     }
-    if (text && /chirp|-apple-system|segoe|helvetica|arial/i.test((cs.fontFamily.split(',')[0] ?? '').trim())) chirp.set(path(el), (chirp.get(path(el)) ?? 0) + 1);
+    if (text && /chirp|-apple-system|segoe|helvetica|arial/i.test((cs.fontFamily.split(',')[0] ?? '').trim())) bump(chirp, path(el));
     if (text && main?.contains(el) && mainRect) {
       const range = document.createRange();
       range.selectNodeContents(el);
@@ -199,7 +168,7 @@ function measure() {
       const tab = el.closest('[role="tab"]');
       const laterTab = !!tab && [...document.querySelectorAll('[role="tab"]')].some((t) => t !== tab && Math.abs(t.getBoundingClientRect().top - tab.getBoundingClientRect().top) < 4 && t.getBoundingClientRect().left < tab.getBoundingClientRect().left);
       const before = rr ? document.elementFromPoint(rr.left - 5, rr.top + rr.height / 2) : null;
-      let midLine = !!before && before !== el && !before.contains(el) && !!ownText(before as HTMLElement);
+      let midLine = !!before && before !== el && !before.contains(el) && ownText(before);
       for (let a: Element | null = el, i = 0; rr && a && i < 5 && !midLine; a = a.parentElement, i++) {
         for (let sib = a.previousElementSibling; sib && !midLine; sib = sib.previousElementSibling) {
           const sr = sib.getBoundingClientRect();
@@ -256,11 +225,6 @@ function measure() {
     const range = document.createRange();
     range.selectNodeContents(el);
     for (const r of range.getClientRects()) if (r.width > 3 && r.height > 3) texts.push({ r, el });
-    if (el instanceof HTMLInputElement && (el.value || el.placeholder)) {
-      const r = el.getBoundingClientRect();
-      const pl = parseFloat(getComputedStyle(el).paddingLeft);
-      texts.push({ r: new DOMRect(r.left + pl, r.top + r.height / 2 - 7, 40, 14), el });
-    }
   }
   for (const el of document.querySelectorAll<HTMLInputElement>('main input, #layers input')) {
     if (!vis(el) || !(el.value || el.placeholder)) continue;
@@ -355,8 +319,8 @@ function measure() {
     overlap: [...new Set(overlap)].slice(0, 12),
     baseline: [...new Set(baseline)].slice(0, 14),
     sizes: [...new Set(sizes)].slice(0, 14),
-    blue: [...blue].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `${v}× ${k}`),
-    chirp: [...chirp].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => `${v}× ${k}`),
+    blue: top(blue),
+    chirp: top(chirp),
   };
 }
 
@@ -468,7 +432,7 @@ async function tabChecks(p: Page): Promise<string[]> {
         const t = (a.effect as KeyframeEffect | null)?.target;
         if (!t || !t.closest('main') || t.closest('[role="tab"], [data-rx-pillbtn]')) continue;
         const n = (a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? '';
-        if (!n || n === 'rx-dots' || n === 'rx-settle') continue;
+        if (!n) continue;
         const where = t.matches('[data-testid="primaryColumn"], main') ? 'the column' : t.closest('article') ? 'posts' : 'page';
         names.set(`${n} on ${where}`, (names.get(`${n} on ${where}`) ?? 0) + 1);
       }
@@ -519,14 +483,25 @@ async function tabChecks(p: Page): Promise<string[]> {
 }
 
 type Row = ReturnType<typeof measure> & { name: string; path: string; shots: string[]; errors: string[]; hover?: string[]; tabs?: string[] };
+const findings = (r: Row): [string, string[]][] => [
+  ['TABS', r.tabs ?? []],
+  ['HOVER', r.hover ?? []],
+  ['BASELINE', r.baseline],
+  ['sizes', r.sizes],
+  ['OVERLAP', r.overlap],
+  ['DOUBLE-LINE', r.doubled],
+  ['drift', r.drift],
+  ['blue', r.blue],
+  ['face', r.chirp],
+];
+const lines = (found: [string, string[]][]) => found.flatMap(([label, list]) => list.map((d) => `${label} ${d}`));
 const rows: Row[] = [];
 
 for (const pg of PAGES) {
-  if (only.length && !only.includes(pg.name)) continue;
-  if (pg.auth && !signedIn) continue;
+  if (!pg.path || (only.length && !only.includes(pg.name))) continue;
   errors.length = 0;
   try {
-    if (p.url().startsWith('https://x.com')) await p.evaluate((set) => localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 11, enabled: true, ...(set as object) })), pg.set ?? {});
+    if (p.url().startsWith('https://x.com')) await setSettings(p, pg.set);
     await p.goto(`https://x.com/${pg.path}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await p.waitForSelector('main article, main [data-testid="cellInnerDiv"], main section, main h2', { timeout: 20000 }).catch(() => {});
     await p.waitForTimeout(Number(process.env.SETTLE ?? 3500));
@@ -541,14 +516,15 @@ for (const pg of PAGES) {
       shots.push(`${pg.name}-2.png`);
     }
     const tabs = TABBED.has(pg.name) ? await tabChecks(p).catch(() => []) : [];
-    rows.push({ name: pg.name, path: pg.path, shots, errors: [...errors], hover, tabs, ...m });
-    const flags = [tabs.length && `TABS ${tabs.length}`, hover.length && `HOVER ${hover.length}`, m.baseline.length && `BASELINE ${m.baseline.length}`, m.sizes.length && `sizes ${m.sizes.length}`, pg.media && m.mediaH < 200 && `MEDIA ${m.mediaH}px tall`, m.overlap.length && `OVERLAP ${m.overlap.length}`, m.doubled?.length && `DOUBLE-LINE ${m.doubled.length}`, m.drift.length && `drift ${m.drift.length}`, m.blue.length && `blue ${m.blue.length}`, m.chirp.length && `face ${m.chirp.length}`, m.overflowX > 0 && `overflow ${m.overflowX}`, m.sidebar && 'sidebar'].filter(Boolean);
+    const row: Row = { name: pg.name, path: pg.path, shots, errors: [...errors], hover, tabs, ...m };
+    rows.push(row);
+    const flags = [...findings(row).map(([label, list]) => list.length && `${label} ${list.length}`), pg.media && m.mediaH < 200 && `MEDIA ${m.mediaH}px tall`, m.overflowX > 0 && `overflow ${m.overflowX}`, m.sidebar && 'sidebar'].filter(Boolean);
     console.log(`${pg.name.padEnd(20)} app=${m.app} route=${m.route} ${m.url}  ${flags.length ? '✗ ' + flags.join(', ') : '✓'}`);
   } catch (e) {
     console.log(`${pg.name.padEnd(20)} FAILED ${(e as Error).message.split('\n')[0]}`);
   }
 }
-if (signedIn && process.env.THREAD !== '0' && (!only.length || only.includes('chat-thread'))) {
+if (process.env.THREAD !== '0' && (!only.length || only.includes('chat-thread'))) {
   try {
     await p.goto('https://x.com/i/chat', { waitUntil: 'domcontentloaded', timeout: 45000 });
     await p.waitForTimeout(7000);
@@ -581,30 +557,25 @@ if (signedIn && process.env.THREAD !== '0' && (!only.length || only.includes('ch
 }
 await ctx.close();
 
-if (existsSync(`${out}/report.json`)) {
-  const before = JSON.parse(readFileSync(`${out}/report.json`, 'utf8')) as Row[];
-  const fresh = new Set(rows.map((r) => r.name));
-  const order = before.map((r) => r.name);
-  const merged = [...before.filter((r) => !fresh.has(r.name)), ...rows];
-  merged.sort((a, b) => (order.indexOf(a.name) + 1 || 999) - (order.indexOf(b.name) + 1 || 999));
-  rows.splice(0, rows.length, ...merged);
-}
-writeFileSync(`${out}/report.json`, JSON.stringify(rows, null, 2));
+const report = `${out}/report.json`;
+const before: Row[] = existsSync(report) ? JSON.parse(readFileSync(report, 'utf8')) : [];
+const all = [...new Map([...before, ...rows].map((r) => [r.name, r])).values()];
+writeFileSync(report, JSON.stringify(all, null, 2));
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
 writeFileSync(
   `${out}/index.html`,
   `<!doctype html><meta charset=utf8><title>x–minimal audit · ${scheme}</title>
 <style>body{font:13px/1.5 ui-monospace,monospace;background:#111;color:#ccc;margin:24px}h2{font-size:14px;color:#fff;margin:40px 0 8px}img{width:48%;border:1px solid #333}pre{white-space:pre-wrap;color:#e88}.ok{color:#8c8}a{color:#ccc}</style>
-<p>${rows.map((r) => `<a href="#${r.name}">${r.name}</a>`).join(' · ')}</p>
-${rows
+<p>${all.map((r) => `<a href="#${r.name}">${r.name}</a>`).join(' · ')}</p>
+${all
   .map((r) => {
-    const bad = [...(r.tabs ?? []).map((d) => `TABS ${d}`), ...(r.hover ?? []).map((d) => `HOVER ${d}`), ...(r.baseline ?? []).map((d) => `BASELINE ${d}`), ...(r.sizes ?? []).map((d) => `sizes  ${d}`), ...(r.overlap ?? []).map((d) => `OVERLAP ${d}`), ...(r.doubled ?? []).map((d) => `DOUBLE-LINE ${d}`), ...r.drift.map((d) => `drift  ${d}`), ...r.blue.map((d) => `blue   ${d}`), ...r.chirp.map((d) => `face   ${d}`), r.overflowX > 0 ? `overflow-x ${r.overflowX}px` : '', r.sidebar ? 'sidebar visible' : '', ...r.errors.map((e) => `error  ${e}`)].filter(Boolean);
+    const bad = [...lines(findings(r)), r.overflowX > 0 ? `overflow-x ${r.overflowX}px` : '', r.sidebar ? 'sidebar visible' : '', ...r.errors.map((e) => `error ${e}`)].filter(Boolean);
     return `<h2 id="${r.name}">${r.name} · /${esc(r.path)} · app=${r.app} route=${r.route} · gutters ${r.gutters.join(', ')}</h2>${r.shots.map((s) => `<a href="${s}"><img src="${s}"></a>`).join(' ')}${bad.length ? `<pre>${esc(bad.join('\n'))}</pre>` : '<p class=ok>✓ clean</p>'}`;
   })
   .join('\n')}`,
 );
-for (const r of rows) {
-  const loud = [...(r.tabs ?? []).map((d) => `TABS ${d}`), ...(r.hover ?? []).map((d) => `HOVER ${d}`), ...(r.baseline ?? []).map((d) => `BASELINE ${d}`), ...(r.overlap ?? []).map((d) => `OVERLAP ${d}`), ...(r.doubled ?? []).map((d) => `DOUBLE-LINE ${d}`)];
+for (const r of all) {
+  const loud = lines(findings(r).filter(([label]) => label === label.toUpperCase()));
   if (loud.length) console.log(`\n${r.name}\n  ${loud.join('\n  ')}`);
 }
-console.log(`\n${rows.length} pages → ${out}/index.html`);
+console.log(`\n${all.length} pages → ${out}/index.html`);

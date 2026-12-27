@@ -2,28 +2,41 @@
 // Name the left side (`h2[role='heading'] + div`), write `:not(:first-child)`, or stamp a mark instead.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-const dir = resolve(import.meta.dir, '../src/x');
-const ALLOW: [RegExp, string][] = [
-  [/\[data-rx-an\]/, 'Analytics sheet: on only on /i/account_analytics'],
-  [/^html\[data-rx-app='next'\]/, 'the newer app: its own sheet'],
-];
-const splitTop = (s: string, sep: string) => { const out: string[] = []; let d = 0, cur = ''; for (const c of s) { if (c === '(' || c === '[') d++; else if (c === ')' || c === ']') d--; if (d === 0 && c === sep) { out.push(cur); cur = ''; } else cur += c; } out.push(cur); return out; };
-const tokens = (sel: string) => { const out: string[] = []; let d = 0, cur = ''; for (const c of sel) { if (c === '(' || c === '[') d++; else if (c === ')' || c === ']') d--; if (d === 0 && ' >+~'.includes(c)) { if (cur) { out.push(cur); cur = ''; } if (c !== ' ') out.push(c); } else cur += c; } if (cur) out.push(cur); return out; };
+
+// The Analytics sheet is on only on /i/account_analytics; the newer app has its own sheet.
+const ALLOW = /\[data-rx-an\]|^html\[data-rx-app='next'\]/;
+
+/** Splits at the top level (outside brackets) and keeps the separators, except spaces. */
+function split(text: string, separators: string) {
+  const out = [''];
+  let depth = 0;
+  for (const c of text) {
+    if (c === '(' || c === '[') depth++;
+    else if (c === ')' || c === ']') depth--;
+    if (depth === 0 && separators.includes(c)) out.push(c, '');
+    else out[out.length - 1] += c;
+  }
+  return out.map((part) => part.trim()).filter(Boolean);
+}
+
 let bad = 0;
 for (const file of ['base.css', 'classic.css', 'next.css']) {
-  const text = readFileSync(resolve(dir, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+  const text = readFileSync(resolve(import.meta.dir, '../src/x', file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
   for (const m of text.matchAll(/([^{}]+)\{/g)) {
-    const prelude = m[1]!.trim();
+    const prelude = m[1]!.trimStart();
     if (prelude.startsWith('@')) continue;
-    const line = text.slice(0, m.index! + m[1]!.length - m[1]!.trimStart().length).split('\n').length;
-    for (const raw of splitTop(prelude, ',')) {
-      const sel = raw.replace(/\s+/g, ' ').trim();
-      if (ALLOW.some(([re]) => re.test(sel))) continue;
-      const t = tokens(sel);
+    const line = text.slice(0, m.index + m[1]!.length - prelude.length).split('\n').length;
+    for (const raw of split(prelude, ',')) {
+      const sel = raw.replace(/\s+/g, ' ');
+      if (ALLOW.test(sel)) continue;
+      const parts = split(sel, ' >+~');
+      const at = parts.findIndex((part, i) => i > 0 && (part === '+' || part === '~') && !/[.#[]/.test(parts[i - 1]!));
       let why = '';
-      for (let i = 1; i < t.length; i++) if ((t[i] === '+' || t[i] === '~') && !/[.#[]/.test(t[i - 1]!)) why = `"${t[i - 1]} ${t[i]}": the left side names no class or attribute`;
-      if (!why && t.some((x) => /^(div|span|\*)?:nth-child\(2\)/.test(x))) why = '":nth-child(2)" is rewritten to ":first-child + …"';
-      if (why) { bad++; console.log(`${file}:${line}  ${why}\n    ${sel.slice(0, 200)}`); }
+      if (at > 0) why = `"${parts[at - 1]} ${parts[at]}": the left side names no class or attribute`;
+      else if (parts.some((part) => /^(div|span|\*)?:nth-child\(2\)/.test(part))) why = '":nth-child(2)" is rewritten to ":first-child + …"';
+      if (!why) continue;
+      bad++;
+      console.log(`${file}:${line}  ${why}\n    ${sel.slice(0, 200)}`);
     }
   }
 }

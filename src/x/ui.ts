@@ -11,11 +11,8 @@ type Deps = {
   search: (q: string) => void;
   people: (q: string) => Promise<Person[]>;
   counts: () => Counts;
-  capture: (mode: 'copy' | 'send' | 'report') => Promise<string>;
-  check: () => Promise<string>;
-  captureNext: (mode: 'copy' | 'send' | 'report') => Promise<string>;
+  copyReport: () => Promise<string>;
   report: (kind: 'page' | 'popup') => Promise<string>;
-  measure: () => Promise<string>;
 };
 export type Ui = {
   hide: (on: boolean) => void;
@@ -23,7 +20,6 @@ export type Ui = {
   route: (path: string, route: string) => void;
   modal: (kind: 'sheet' | 'viewer' | null) => void;
   railRight: () => number;
-  toast: (msg: string, action?: { label: string; run: () => void }) => void;
   scrolling: (on: boolean) => void;
 };
 
@@ -40,29 +36,29 @@ type Cmd = {
   show?: Record<string, string>;
 };
 
-type Tune = { section: string; key: keyof Settings; label: string; options: readonly string[]; note: string; show?: Record<string, string> };
+type Tune = Cmd & { key: keyof Settings };
 const ONOFF = ['on', 'off'] as const;
 const VERIFIED =
   'M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z';
 const TUNE: Tune[] = [
-  { section: 'look', key: 'font', label: 'font', options: CHOICES.font, show: { x: 'x default' }, note: 'your system’s sans, its mono, or x’s own font' },
-  { section: 'look', key: 'readSize', label: 'post text size', options: CHOICES.readSize, note: 'in px' },
-  { section: 'look', key: 'case', label: 'labels', options: CHOICES.case, show: { lower: 'lowercase', x: 'as x writes' }, note: 'menus, tabs and buttons; names and posts never change' },
-  { section: 'look', key: 'density', label: 'spacing', options: CHOICES.density, note: 'room between posts' },
-  { section: 'look', key: 'banner', label: 'profile banners', options: CHOICES.banner, note: 'the photo across the top of a profile' },
+  { group: 'tune', section: 'look', key: 'font', label: 'font', options: CHOICES.font, show: { x: 'x default' }, note: 'your system’s sans, its mono, or x’s own font' },
+  { group: 'tune', section: 'look', key: 'readSize', label: 'post text size', options: CHOICES.readSize, note: 'in px' },
+  { group: 'tune', section: 'look', key: 'case', label: 'labels', options: CHOICES.case, show: { lower: 'lowercase', x: 'as x writes' }, note: 'menus, tabs and buttons; names and posts never change' },
+  { group: 'tune', section: 'look', key: 'density', label: 'spacing', options: CHOICES.density, note: 'room between posts' },
+  { group: 'tune', section: 'look', key: 'banner', label: 'profile banners', options: CHOICES.banner, note: 'the photo across the top of a profile' },
 
-  { section: 'posts', key: 'counts', label: 'counts in the feed', options: CHOICES.counts, show: { hover: 'on hover', on: 'always' }, note: 'reply, repost and like numbers under posts' },
-  { section: 'posts', key: 'views', label: 'view counts', options: CHOICES.views, show: { post: 'opened post' }, note: 'on an opened post’s date line, or nowhere' },
-  { section: 'posts', key: 'avatars', label: 'avatars', options: CHOICES.avatars, show: { color: 'color', mono: 'gray' }, note: 'in color, gray until you point at them, or none' },
-  { section: 'posts', key: 'badges', label: 'verified badges', options: CHOICES.badges, show: { ink: 'plain' }, note: 'the check beside names: text color, x’s blue, or hidden' },
-  { section: 'posts', key: 'links', label: 'link cards', options: CHOICES.links, note: 'links with no picture: an outlined card, or two plain lines' },
-  { section: 'posts', key: 'boosted', label: 'boosted posts', options: CHOICES.boosted, note: 'posts someone paid to push into your feed' },
+  { group: 'tune', section: 'posts', key: 'counts', label: 'counts in the feed', options: CHOICES.counts, show: { hover: 'on hover', on: 'always' }, note: 'reply, repost and like numbers under posts' },
+  { group: 'tune', section: 'posts', key: 'views', label: 'view counts', options: CHOICES.views, show: { post: 'opened post' }, note: 'on an opened post’s date line, or nowhere' },
+  { group: 'tune', section: 'posts', key: 'avatars', label: 'avatars', options: CHOICES.avatars, show: { color: 'color', mono: 'gray' }, note: 'in color, gray until you point at them, or none' },
+  { group: 'tune', section: 'posts', key: 'badges', label: 'verified badges', options: CHOICES.badges, show: { ink: 'plain' }, note: 'the check beside names: text color, x’s blue, or hidden' },
+  { group: 'tune', section: 'posts', key: 'links', label: 'link cards', options: CHOICES.links, note: 'links with no picture: an outlined card, or two plain lines' },
+  { group: 'tune', section: 'posts', key: 'boosted', label: 'boosted posts', options: CHOICES.boosted, note: 'posts someone paid to push into your feed' },
 
-  { section: 'home', key: 'homeTabs', label: 'feed tabs', options: CHOICES.homeTabs, note: 'the for you and following bar at the top of home' },
-  { section: 'home', key: 'marker', label: 'left-off line', options: ONOFF, note: 'in following, a line where you stopped reading last time' },
-  { section: 'home', key: 'railLists', label: 'lists link', options: ONOFF, note: 'lists in the left rail, under bookmarks' },
+  { group: 'tune', section: 'home', key: 'homeTabs', label: 'feed tabs', options: CHOICES.homeTabs, note: 'the for you and following bar at the top of home' },
+  { group: 'tune', section: 'home', key: 'marker', label: 'left-off line', options: ONOFF, note: 'in following, a line where you stopped reading last time' },
+  { group: 'tune', section: 'home', key: 'railLists', label: 'lists link', options: ONOFF, note: 'lists in the left rail, under bookmarks' },
 
-  { section: 'general', key: 'enabled', label: 'kill switch', options: ['off', 'on'], show: { off: 'on', on: 'off' }, note: 'on is stock x (also ⌥⇧r or the violentmonkey menu)' },
+  { group: 'tune', section: 'general', key: 'enabled', label: 'kill switch', options: ['off', 'on'], show: { off: 'on', on: 'off' }, note: 'on is stock x (also ⌥⇧r or the violentmonkey menu)' },
 ];
 
 const X_LOGO =
@@ -109,21 +105,11 @@ export function mountUi(d: Deps): Ui {
   );
   const toastEl = $<HTMLElement>('.toast');
   let toastTimer = 0;
-  function toast(msg: string, action?: { label: string; run: () => void }) {
+  function toast(msg: string) {
     toastEl.textContent = msg;
-    if (action) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = action.label;
-      b.onclick = () => {
-        toastEl.hidden = true;
-        action.run();
-      };
-      toastEl.append(b);
-    }
     toastEl.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => (toastEl.hidden = true), action ? 3200 : 4200);
+    toastTimer = window.setTimeout(() => (toastEl.hidden = true), 4200);
   }
 
   for (const t of ['keydown', 'keyup', 'keypress'] as const) root.addEventListener(t, (e) => e.stopPropagation());
@@ -131,13 +117,12 @@ export function mountUi(d: Deps): Ui {
   let path = location.pathname;
 
   function nav(): { label: string; path: string; count?: string; also?: RegExp }[] {
-    const c = d.counts();
-    const me = /^[A-Za-z0-9_]{1,15}$/.test(c.me) ? c.me : '';
+    const { me, notifications, chat } = d.counts();
     return [
       { label: 'home', path: '/home' },
       { label: 'explore', path: '/explore' },
-      { label: 'notifications', path: '/notifications', count: c.notifications },
-      { label: 'chat', path: '/i/chat', count: c.chat },
+      { label: 'notifications', path: '/notifications', count: notifications },
+      { label: 'chat', path: '/i/chat', count: chat },
       {
         label: 'bookmarks',
         path: '/i/bookmarks',
@@ -172,8 +157,7 @@ export function mountUi(d: Deps): Ui {
     e.preventDefault();
     if (a.dataset.go) d.go(a.dataset.go);
     else if (a.dataset.act === 'write') d.write();
-    else if (a.dataset.act === 'search') open('');
-    else if (a.dataset.act === 'tune') open('', 'tune');
+    else open(a.dataset.act === 'tune');
   });
 
   let sel = 0;
@@ -202,37 +186,21 @@ export function mountUi(d: Deps): Ui {
 
   function commands(q: string): Cmd[] {
     const s = d.settings();
-    const go: Cmd[] = nav().map((n) => ({
-      group: 'go',
-      label: n.label,
-      hint: n.count,
-      run: () => d.go(n.path),
-    }));
+    const go: Cmd[] = nav().map((n) => ({ group: 'go', label: n.label, hint: n.count, run: () => d.go(n.path) }));
     const act: Cmd[] = [
       { group: 'do', label: 'write a post', hint: 'n', run: d.write },
-      { group: 'do', label: 'tune x–minimal', run: () => open('', 'tune') },
+      { group: 'do', label: 'tune x–minimal', run: () => open(true) },
     ];
-    const say = (what: string, job: Promise<string>) => void job.then(toast, (e) => toast(`${what} failed: ${e}`));
+    const say = (job: Promise<string>) => void job.then(toast, (e) => toast(`report failed: ${e}`));
     const debug: Cmd[] = [
-      ...(__DEV__
-        ? ([
-            { group: 'debug', label: 'measure lag (27s)', hint: 'scroll as usual', run: () => { toast('measuring for about 27s. scroll and hover as usual; x will switch looks partway'); say('measure', d.measure()); } },
-            { group: 'debug', label: 'send page structure', hint: 'dev receiver', run: () => say('send', d.capture('send')) },
-            { group: 'debug', label: 'check styles', hint: 'what still looks like x', run: () => say('check', d.check()) },
-            { group: 'debug', label: 'send the next popup', hint: 'hover card, menu…', run: () => { toast('open a hover card or menu: it sends when it appears'); say('send', d.captureNext('send')); } },
-            { group: 'debug', label: 'copy the next popup', hint: 'hover card, menu…', run: () => { toast('open a hover card or menu: it is copied when it appears'); say('copy', d.captureNext('copy')); } },
-            { group: 'debug', label: 'copy page structure', hint: 'clipboard', run: () => say('capture', d.capture('copy')) },
-          ] satisfies Cmd[])
-        : []),
-      { group: 'debug', label: 'report a problem', note: 'copies this page’s outline (names, text and links removed) and opens a github bug report to paste it into', run: () => say('report', d.report('page')) },
-      { group: 'debug', label: 'report a popup', note: 'the same for a menu or hover card: choose this, then open it', run: () => { toast('open the menu or hover card: the report is made as it appears'); say('report', d.report('popup')); } },
-      { group: 'debug', label: 'copy a report', note: 'the same outline, only copied, to send another way', run: () => say('report', d.capture('report')) },
+      { group: 'debug', label: 'report a problem', note: 'copies this page’s outline (names, text and links removed) and opens a github bug report to paste it into', run: () => say(d.report('page')) },
+      { group: 'debug', label: 'report a popup', note: 'the same for a menu or hover card: choose this, then open it', run: () => { toast('open the menu or hover card: the report is made as it appears'); say(d.report('popup')); } },
+      { group: 'debug', label: 'copy a report', note: 'the same outline, only copied, to send another way', run: () => say(d.copyReport()) },
     ];
-    const tune: Cmd[] = TUNE.map((t) => ({ group: 'tune', label: t.label, key: t.key, options: t.options, note: t.note, section: t.section, show: t.show }));
-    const all = [...go, ...act, ...tune, ...debug];
+    const all = [...go, ...act, ...TUNE, ...debug];
     const query = q.trim().toLowerCase();
-    if (!query && tuneOnly) return [...tune, ...debug];
-    if (!query) return [...(s.enabled ? [] : tune.filter((t) => t.key === 'enabled')), ...go, ...act];
+    if (!query && tuneOnly) return [...TUNE, ...debug];
+    if (!query) return [...(s.enabled ? [] : TUNE.filter((t) => t.key === 'enabled')), ...go, ...act];
     const hits = all.filter((c) => c.label.includes(query) || c.group.startsWith(query) || !!c.section?.startsWith(query) || (tuneOnly && !!c.note?.includes(query)) || !!c.options?.some((o) => (c.show?.[o] ?? o) === query));
     if (tuneOnly) return hits.filter((c) => c.group === 'tune' || c.group === 'debug');
     const folk: Cmd[] = (query === 'tune' ? [] : people).map((p) => ({ group: 'people', label: p.name, hint: p.note, person: p, run: () => d.go(`/${p.handle}`) }));
@@ -243,13 +211,8 @@ export function mountUi(d: Deps): Ui {
     return [...named, ...rest.filter((c) => c.group === 'go' || c.group === 'do'), ...folk, ...rest.filter((c) => c.group !== 'go' && c.group !== 'do'), ...find];
   }
 
-  function value(c: Cmd) {
-    const v = d.settings()[c.key!];
-    return typeof v === 'boolean' ? (v ? 'on' : 'off') : String(v);
-  }
-
-  function defVal(c: Cmd) {
-    const v = DEFAULTS[c.key!];
+  function value(c: Cmd, s = d.settings()) {
+    const v = s[c.key!];
     return typeof v === 'boolean' ? (v ? 'on' : 'off') : String(v);
   }
 
@@ -287,7 +250,7 @@ export function mountUi(d: Deps): Ui {
     if (secs.hidden || Date.now() < secHold) return;
     let cur = '';
     for (const g of list.querySelectorAll<HTMLElement>('.g[data-sec]')) if (secTop(g) <= list.scrollTop + 12) cur = g.dataset.sec!;
-    if (list.scrollTop + list.clientHeight >= list.scrollHeight - 2) cur = TUNE[TUNE.length - 1]!.section;
+    if (list.scrollTop + list.clientHeight >= list.scrollHeight - 2) cur = TUNE.at(-1)!.section!;
     if (!cur || cur === litSec) return;
     litSec = cur;
     for (const el of secs.children) el.classList.toggle('on', (el as HTMLElement).dataset.sec === cur);
@@ -320,7 +283,7 @@ export function mountUi(d: Deps): Ui {
         const title = c.section ?? c.group;
         const head = title !== last ? `<div class="g"${c.section ? ` data-sec="${c.section}"` : ''}>${title}</div>` : '';
         last = title;
-        const chg = !!c.options && value(c) !== defVal(c);
+        const chg = !!c.options && value(c) !== value(c, DEFAULTS);
         const right = c.options
           ? `${chg ? '<u class="rs" data-reset>reset</u>' : ''}<span class="seg">${c.options.map((o) => `<span data-opt="${o}" class="${o === value(c) ? 'on' : ''}">${c.show?.[o] ?? o}</span>`).join('')}</span>`
           : `<span class="hint">${esc(String(c.hint ?? ''))}</span>`;
@@ -337,11 +300,11 @@ export function mountUi(d: Deps): Ui {
     list.querySelector('.sel')?.scrollIntoView({ block: 'nearest' });
   }
 
-  function open(q: string, focus?: 'tune') {
+  function open(tune = false) {
     scrim.hidden = false;
-    input.value = q;
-    input.placeholder = focus === 'tune' ? 'tune' : 'search';
-    tuneOnly = focus === 'tune';
+    input.value = '';
+    input.placeholder = tune ? 'tune' : 'search';
+    tuneOnly = tune;
     pal.classList.toggle('tune', tuneOnly);
     armed = false;
     litSec = '';
@@ -388,16 +351,13 @@ export function mountUi(d: Deps): Ui {
   });
   list.addEventListener('click', (e) => {
     const t = e.target as Element;
-    if (t.closest('[data-resetall]')) {
-      resetAll();
-      return;
-    }
+    if (t.closest('[data-resetall]')) return resetAll();
     const it = t.closest<HTMLElement>('.it');
     if (!it) return;
     const c = shown[Number(it.dataset.i)];
     if (!c) return;
     const opt = t.closest<HTMLElement>('[data-opt]')?.dataset.opt;
-    if (c.options && t.closest('[data-reset]')) set(c, defVal(c));
+    if (c.options && t.closest('[data-reset]')) set(c, value(c, DEFAULTS));
     else if (c.options) opt ? set(c, opt) : step(c, 1);
     else {
       close();
@@ -415,11 +375,11 @@ export function mountUi(d: Deps): Ui {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && k === 'k') {
         e.preventDefault();
         e.stopImmediatePropagation();
-        scrim.hidden ? open('') : close();
+        scrim.hidden ? open() : close();
       } else if (k === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !editing(e) && d.settings().enabled) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        open('');
+        open();
       }
     },
     true,
@@ -447,7 +407,6 @@ export function mountUi(d: Deps): Ui {
     railRight() {
       return rail.getBoundingClientRect().right;
     },
-    toast,
     scrolling(on) {
       host.toggleAttribute('data-scrolling', on);
     },

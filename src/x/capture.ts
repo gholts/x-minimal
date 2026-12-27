@@ -1,6 +1,4 @@
-import { send } from './send';
-
-type Ctx = { app: string | null; route: string; settings: unknown };
+type Ctx = { app: string | null; route: string };
 
 const PAGE: Record<string, string> = {
   home: 'home', status: 'a post', profile: 'a profile', explore: 'explore or search', notifications: 'notifications',
@@ -23,73 +21,47 @@ export function issueUrl(ctx: Ctx, kind: 'page' | 'popup'): string {
 }
 
 const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'LINK', 'META', 'TEMPLATE', 'X-MINIMAL-UI']);
-const MAX_ROWS = 8;
 const MAX_LINES = 7000;
-const REPORT_ROWS = 4;
+const MAX_ROWS = 4;
 // A GitHub issue holds 65,536 characters in all.
-const REPORT_CHARS = 50_000;
+const MAX_CHARS = 50_000;
 
-let redact = false;
-
-export async function capture(ctx: Ctx, mode: 'copy' | 'send' | 'report' = 'copy'): Promise<string> {
-  redact = mode === 'report';
-  const lines: string[] = [];
-  const h = document.documentElement;
-  if (redact) {
-    const ua = /(Edg|OPR|Chrome)\/[\d.]+/.exec(navigator.userAgent)?.[0] ?? 'browser';
-    lines.push(`x-minimal report · v${GM_info.script.version} · ${ua} · ${navigator.platform} · names, text and links removed`, `settings ${JSON.stringify(ctx.settings)}`);
-  }
-  lines.push(
-    `x-minimal capture · ${redact ? safePath(location.pathname) : location.pathname.replace(/\d{6,}/g, '#')} · app=${ctx.app} route=${ctx.route} · ${innerWidth}x${innerHeight}`,
-    `html ${attrs(h)}`,
+export async function capture(ctx: Ctx & { settings: unknown }): Promise<string> {
+  const ua = /(Edg|OPR|Chrome)\/[\d.]+/.exec(navigator.userAgent)?.[0] ?? 'browser';
+  const lines = [
+    `x-minimal report · v${GM_info.script.version} · ${ua} · ${navigator.platform} · names, text and links removed`,
+    `settings ${JSON.stringify(ctx.settings)}`,
+    `page ${safePath(location.pathname)} · app=${ctx.app} route=${ctx.route} · ${innerWidth}x${innerHeight}`,
+    `html ${attrs(document.documentElement)}`,
     `body bg=${getComputedStyle(document.body).backgroundColor}`,
     '',
-  );
-
-  const layers: [string, Element | null] = ['layers', document.getElementById('layers')];
-  const roots: [string, Element | null][] = [
-    ...(redact ? [layers] : []),
-    ['nav', document.querySelector('header[role="banner"], [data-rx-navcol]')],
-    ['main', document.querySelector('main')],
-    ['aside', document.querySelector('[data-testid="sidebarColumn"], main ~ aside')],
-    ...(redact ? [] : [layers]),
   ];
-  for (const [name, el] of roots) {
+  const roots = {
+    layers: document.getElementById('layers'),
+    nav: document.querySelector('header[role="banner"], [data-rx-navcol]'),
+    main: document.querySelector('main'),
+    aside: document.querySelector('[data-testid="sidebarColumn"], main ~ aside'),
+  };
+  for (const [name, el] of Object.entries(roots)) {
     if (!el) continue;
     lines.push(`── ${name} ──`);
     walk(el, 0, lines);
     lines.push('');
   }
   let text = lines.slice(0, MAX_LINES).join('\n') + (lines.length > MAX_LINES ? `\n… cut at ${MAX_LINES} lines` : '');
-  if (redact && text.length > REPORT_CHARS) text = text.slice(0, text.lastIndexOf('\n', REPORT_CHARS)) + `\n… cut at ${REPORT_CHARS} characters, to fit a GitHub issue`;
+  if (text.length > MAX_CHARS) text = text.slice(0, text.lastIndexOf('\n', MAX_CHARS)) + `\n… cut at ${MAX_CHARS} characters, to fit a GitHub issue`;
 
   const kb = Math.round(text.length / 1024);
-  if (mode === 'send') {
-    const name = `${ctx.app ?? 'x'}-${ctx.route || 'page'}`;
-    const res = await send(name, text);
-    return res.ok ? `sent ${kb} KB to the receiver as ${name}` : `send failed (${res.error}). is the receiver running?`;
-  }
-  let copied = false;
   try {
     await navigator.clipboard.writeText(text);
-    copied = true;
+    return `copied a ${kb} KB report with names and text left out. paste it into your bug report`;
   } catch {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.cssText = 'position:fixed;opacity:0';
-    document.documentElement.append(ta);
-    ta.select();
-    copied = document.execCommand('copy');
-    ta.remove();
-  }
-  if (!copied) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
     a.download = `x-minimal-capture-${ctx.route || 'page'}.txt`;
     a.click();
+    return `saved a ${kb} KB report as a file, with names and text left out`;
   }
-  if (redact) return copied ? `copied a ${kb} KB report with names and text left out. paste it into your bug report` : `saved a ${kb} KB report as a file, with names and text left out`;
-  return copied ? `copied ${kb} KB of page structure` : `saved ${kb} KB as a file`;
 }
 
 function walk(el: Element, depth: number, out: string[]) {
@@ -123,7 +95,7 @@ function walk(el: Element, depth: number, out: string[]) {
   let skipped = 0;
   for (const c of cur.children) {
     const isRow = c.tagName === 'LI' || c.getAttribute('data-testid') === 'cellInnerDiv' || !!c.querySelector(':scope > [data-inbox-row]');
-    if (isRow && ++rows > (redact ? REPORT_ROWS : MAX_ROWS)) {
+    if (isRow && ++rows > MAX_ROWS) {
       skipped++;
       continue;
     }
@@ -137,24 +109,15 @@ function tag(el: Element) {
   const cls = typeof el.className === 'string' ? el.className.trim() : '';
   if (!cls) return t;
   const parts = cls.split(/\s+/);
-  const keep = parts[0]?.startsWith('css-') ? parts.slice(0, redact ? 3 : 6) : parts.slice(0, redact ? 8 : 14);
+  const keep = parts[0]?.startsWith('css-') ? parts.slice(0, 3) : parts.slice(0, 8);
   return `${t}.${keep.join('.')}${parts.length > keep.length ? '…' : ''}`;
 }
 
 function attrs(el: Element) {
   const out: string[] = [];
-  for (const a of el.attributes) {
-    const n = a.name;
-    if (!/^(id|role|href|type|dir|tabindex|alt|data-.*|aria-.*)$/.test(n)) continue;
-    let v = a.value.replace(/\s+/g, ' ');
-    if (redact) {
-      out.push(v === '' ? n : `${n}=${JSON.stringify(safeValue(n, v))}`);
-      continue;
-    }
-    if (n === 'href') v = v.replace(/^https?:\/\/(x|twitter)\.com/, '').replace(/\d{6,}/g, '#').replace(/\?.*/, '?…');
-    if (n === 'id' && /^(_R_|base-ui|id__)/.test(v)) v = '…';
-    if (v.length > 48) v = v.slice(0, 48) + '…';
-    out.push(v === '' ? n : `${n}=${JSON.stringify(v)}`);
+  for (const { name, value } of el.attributes) {
+    if (!/^(id|role|href|type|dir|tabindex|alt|data-.*|aria-.*)$/.test(name)) continue;
+    out.push(value ? `${name}=${JSON.stringify(safeValue(name, value.replace(/\s+/g, ' ')))}` : name);
   }
   return out.join(' ');
 }
@@ -169,8 +132,7 @@ function ownText(el: Element) {
   let t = '';
   for (const n of el.childNodes) if (n.nodeType === Node.TEXT_NODE) t += n.textContent ?? '';
   t = t.replace(/\s+/g, ' ').trim();
-  if (redact) return t ? `‹${t.length}›` : '';
-  return t.length > 40 ? t.slice(0, 40) + '…' : t;
+  return t ? `‹${t.length}›` : '';
 }
 
 const SAFE = /^(role|type|dir|tabindex|data-slot|data-state|data-theme|data-index|data-side|data-icon|data-active|data-selected|data-send-status|aria-(selected|expanded|hidden|haspopup|disabled|checked|modal|level|live|orientation|current|atomic|relevant))$/;

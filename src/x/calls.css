@@ -1,5 +1,5 @@
 [data-xcalls-root]:not(#rx) {
-  font-family: var(--rx-sys) !important;
+  font-family: var(--rx-sans) !important;
   background: var(--rx-bg) !important;
 }
 :not(#rx) .x-button {

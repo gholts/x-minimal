@@ -698,7 +698,7 @@
   height: 28px !important;
   padding: 0 12px !important;
   border-radius: var(--rx-r-pill) !important;
-  font: 500 var(--rx-text-sm) / var(--rx-lead) var(--rx-sys) !important;
+  font: 500 var(--rx-text-sm) / var(--rx-lead) var(--rx-sans) !important;
   color: var(--rx-ink-3) !important;
   text-transform: var(--rx-case, lowercase);
 }
@@ -761,7 +761,7 @@
   display: none !important;
 }
 :not(#rx) [data-testid='dm-search-messages-empty'] > div {
-  font: 400 var(--rx-text-sm) / var(--rx-lead) var(--rx-sys) !important;
+  font: 400 var(--rx-text-sm) / var(--rx-lead) var(--rx-sans) !important;
   color: var(--rx-ink-3) !important;
   text-transform: var(--rx-case, lowercase);
 }

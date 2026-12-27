@@ -1,13 +1,10 @@
 // The renderer's cost of the same scripted scroll with x–minimal off and on; the last column is on ÷ off.
 //   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/perf.ts [home status …]
 //   ROUNDS=3, STEPS=80
-import type { CDPSession, Page } from 'playwright@1.64.1';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { launch, signIn } from './browser';
+import { writeFileSync } from 'node:fs';
+import { open, privateDir, setSettings } from './browser';
 import { PROFILE, STATUS } from './targets';
 
-const root = resolve(import.meta.dir, '..');
 const ROUNDS = Number(process.env.ROUNDS ?? 2);
 const STEPS = Number(process.env.STEPS ?? 40);
 
@@ -21,59 +18,42 @@ const PAGES: Record<string, string> = {
 const only = process.argv.slice(2);
 const names = only.length ? only : ['home', 'status', 'profile', 'search'];
 
-mkdirSync(resolve(root, '.auth/profile'), { recursive: true });
-const ctx = await launch(resolve(root, '.auth/profile'), {
-  viewport: { width: 1440, height: 1000 },
-  colorScheme: 'dark',
-});
-await signIn(ctx);
-const p = ctx.pages()[0] ?? (await ctx.newPage());
-const cdp: CDPSession = await ctx.newCDPSession(p);
+const { ctx, p } = await open({ colorScheme: 'dark' });
+const cdp = await ctx.newCDPSession(p);
 await cdp.send('Performance.enable');
 
-type M = Record<string, number>;
-async function metrics(): Promise<M> {
+async function metrics(): Promise<Record<string, number>> {
   const { metrics } = await cdp.send('Performance.getMetrics');
   return Object.fromEntries(metrics.map((m) => [m.name, m.value]));
 }
 
-async function setEnabled(page: Page, on: boolean) {
-  await page.evaluate((on) => {
-    const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
-    localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 11, ...s, enabled: on }));
-  }, on);
-}
-
+type Watch = { __frames: number[]; __long: number; __posts: Set<string>; __stop: boolean };
 type Run = { posts: number; style: number; layout: number; script: number; task: number; styles: number; layouts: number; slow: number; worst: number; long: number; nodes: number };
 
 async function run(path: string, on: boolean): Promise<Run> {
   await p.goto(`https://x.com/${path}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
-  await setEnabled(p, on);
+  await setSettings(p, { enabled: on });
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForSelector('main article, main [data-testid="cellInnerDiv"]', { timeout: 25000 }).catch(() => {});
   await p.waitForTimeout(3500);
   const isOn = await p.evaluate(() => document.documentElement.hasAttribute('data-rx'));
   if (isOn !== on) console.log(`  (warning: wanted x–minimal ${on ? 'on' : 'off'}, page says ${isOn ? 'on' : 'off'})`);
   await p.evaluate(() => {
-    const w = window as unknown as { __f: number[]; __l: number; __stop: boolean };
-    w.__f = [];
-    w.__l = 0;
-    w.__stop = false;
+    const w = window as unknown as Watch;
+    Object.assign(w, { __frames: [], __long: 0, __posts: new Set(), __stop: false });
     let last = performance.now();
     const tick = (t: number) => {
-      w.__f.push(t - last);
+      w.__frames.push(t - last);
       last = t;
       if (!w.__stop) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-    const ids = new Set<string>();
-    (window as unknown as { __ids: Set<string> }).__ids = ids;
     const grab = () => {
-      for (const t of document.querySelectorAll('main article a[href*="/status/"] time')) ids.add(t.closest('a')!.getAttribute('href')!);
+      for (const t of document.querySelectorAll('main article a[href*="/status/"] time')) w.__posts.add(t.closest('a')!.getAttribute('href')!);
       if (!w.__stop) setTimeout(grab, 150);
     };
     grab();
-    new PerformanceObserver((list) => (w.__l += list.getEntries().reduce((a, e) => a + e.duration, 0))).observe({ entryTypes: ['longtask'] });
+    new PerformanceObserver((list) => (w.__long += list.getEntries().reduce((a, e) => a + e.duration, 0))).observe({ entryTypes: ['longtask'] });
   });
   const a = await metrics();
   await p.mouse.move(720, 500);
@@ -84,19 +64,20 @@ async function run(path: string, on: boolean): Promise<Run> {
   await p.waitForTimeout(600);
   const b = await metrics();
   const f = await p.evaluate(() => {
-    const w = window as unknown as { __f: number[]; __l: number; __stop: boolean };
+    const w = window as unknown as Watch;
     w.__stop = true;
-    return { frames: w.__f, long: w.__l, nodes: document.querySelectorAll('*').length, posts: (window as unknown as { __ids: Set<string> }).__ids.size };
+    return { frames: w.__frames, long: w.__long, nodes: document.querySelectorAll('*').length, posts: w.__posts.size };
   });
-  const d = (k: string) => ((b[k] ?? 0) - (a[k] ?? 0)) * 1000;
+  const count = (k: string) => (b[k] ?? 0) - (a[k] ?? 0);
+  const ms = (k: string) => count(k) * 1000;
   return {
     posts: f.posts,
-    style: d('RecalcStyleDuration'),
-    layout: d('LayoutDuration'),
-    script: d('ScriptDuration'),
-    task: d('TaskDuration'),
-    styles: (b.RecalcStyleCount ?? 0) - (a.RecalcStyleCount ?? 0),
-    layouts: (b.LayoutCount ?? 0) - (a.LayoutCount ?? 0),
+    style: ms('RecalcStyleDuration'),
+    layout: ms('LayoutDuration'),
+    script: ms('ScriptDuration'),
+    task: ms('TaskDuration'),
+    styles: count('RecalcStyleCount'),
+    layouts: count('LayoutCount'),
     slow: f.frames.filter((x) => x > 34).length,
     worst: Math.max(0, ...f.frames),
     long: f.long,
@@ -124,7 +105,6 @@ for (const name of names) {
     console.log(`${name.padEnd(13)} ${mode.padEnd(4)} ${r.style.toFixed(0).padStart(6)} ${r.layout.toFixed(0).padStart(7)} ${r.script.toFixed(0).padStart(7)} ${r.task.toFixed(0).padStart(6)} ${String(r.styles).padStart(8)} ${String(r.slow).padStart(12)} ${r.worst.toFixed(0).padStart(6)} ${r.long.toFixed(0).padStart(9)} ${String(r.posts).padStart(6)}`);
   console.log(`${''.padEnd(13)} on÷off  style ×${(on.style / off.style).toFixed(2)}  layout ×${(on.layout / off.layout).toFixed(2)}  script ×${(on.script / off.script).toFixed(2)}  task ×${(on.task / off.task).toFixed(2)}   per post: task ×${(on.task / on.posts / (off.task / off.posts)).toFixed(2)}  style ×${(on.style / on.posts / (off.style / off.posts)).toFixed(2)}\n`);
 }
-await setEnabled(p, true);
+await setSettings(p);
 await ctx.close();
-mkdirSync(resolve(root, 'tests/audit'), { recursive: true });
-writeFileSync(resolve(root, 'tests/audit/perf.json'), JSON.stringify(out, null, 2));
+writeFileSync(`${privateDir('tests/audit')}/perf.json`, JSON.stringify(out, null, 2));

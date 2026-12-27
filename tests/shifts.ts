@@ -1,22 +1,17 @@
 // Every layout shift in the everyday flows, with the elements that moved.
 //   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/shifts.ts
-//   EXT=off (stock X)
-import type { Page } from 'playwright@1.64.1';
-import { resolve } from 'node:path';
-import { launch, signIn } from './browser';
+//   OFF=1 (stock X)
+import { open, setSettings } from './browser';
 import { PROFILE } from './targets';
 
-const root = resolve(import.meta.dir, '..');
-const ctx = await launch(resolve(root, '.auth/profile'), {
-  viewport: { width: 1440, height: 1000 },
-  colorScheme: 'dark',
-});
-await signIn(ctx);
-const p: Page = ctx.pages()[0] ?? (await ctx.newPage());
+const stock = !!process.env.OFF;
+const { ctx, p } = await open({ colorScheme: 'dark' }, stock ? { script: null } : {});
+
+type Watch = { __shifts: { v: number; src: string[] }[]; __leaks: Record<string, number>; __frames: number };
 
 await p.addInitScript(() => {
-  const w = window as unknown as { __shifts: { v: number; t: number; src: string[] }[] };
-  w.__shifts = [];
+  const w = window as unknown as Watch;
+  Object.assign(w, { __shifts: [], __leaks: {}, __frames: 0 });
   const name = (n: Node | null) => {
     const el = n instanceof Element ? n : n?.parentElement;
     if (!el) return '?';
@@ -29,20 +24,14 @@ await p.addInitScript(() => {
     return `${bits.join('›')} "${(el.textContent ?? '').trim().slice(0, 24)}"`;
   };
   new PerformanceObserver((list) => {
-    for (const e of list.getEntries() as unknown as { value: number; startTime: number; sources?: { node: Node | null; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly }[] }[]) {
+    for (const e of list.getEntries() as unknown as { value: number; sources?: { node: Node | null; previousRect: DOMRectReadOnly; currentRect: DOMRectReadOnly }[] }[]) {
       w.__shifts.push({
         v: e.value,
-        t: Math.round(e.startTime),
         src: (e.sources ?? []).slice(0, 3).map((s) => `${name(s.node)} ${Math.round(s.previousRect.x)},${Math.round(s.previousRect.y)}→${Math.round(s.currentRect.x)},${Math.round(s.currentRect.y)} ${Math.round(s.currentRect.width)}×${Math.round(s.currentRect.height)}`),
       });
     }
   }).observe({ type: 'layout-shift', buffered: true });
-});
 
-await p.addInitScript(() => {
-  const w = window as unknown as { __leaks: Record<string, number>; __frames: number };
-  w.__leaks = {};
-  w.__frames = 0;
   const vis = (el: Element | null | undefined) => !!el && (el as HTMLElement).checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().height > 0;
   const inView = (el: Element) => {
     const r = el.getBoundingClientRect();
@@ -55,8 +44,7 @@ await p.addInitScript(() => {
     w.__frames++;
     if (vis(document.querySelector('[data-testid="sidebarColumn"]'))) hit('sidebar');
     const arts = [...document.querySelectorAll('main article[data-testid="tweet"]')].filter(inView).slice(0, 4);
-    for (const a of arts) {
-      if (!vis(a)) continue;
+    for (const a of arts.filter(vis)) {
       if (!a.hasAttribute('data-rx-seen')) hit('unread-post');
       const t = a.querySelector('[data-testid="tweetText"]');
       if (t && /chirp/i.test(getComputedStyle(t).fontFamily.split(',')[0] ?? '')) hit('x-typeface');
@@ -75,21 +63,14 @@ await p.addInitScript(() => {
   requestAnimationFrame(tick);
 });
 
-const off = process.env.EXT === 'off';
 await p.goto('https://x.com/home', { waitUntil: 'domcontentloaded', timeout: 45000 });
-await p.evaluate((off) => {
-  const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
-  localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 11, ...s, enabled: !off }));
-}, off);
+await setSettings(p);
 
 let total = 0;
 let leakFrames = 0;
 async function step(label: string, act: () => Promise<unknown>, settle = 2500) {
   await p.evaluate(() => {
-    const w = window as unknown as { __shifts: unknown[]; __leaks: Record<string, number>; __frames: number };
-    w.__shifts.length = 0;
-    w.__leaks = {};
-    w.__frames = 0;
+    Object.assign(window, { __shifts: [], __leaks: {}, __frames: 0 });
   });
   try {
     await act();
@@ -98,16 +79,15 @@ async function step(label: string, act: () => Promise<unknown>, settle = 2500) {
     return;
   }
   await p.waitForTimeout(settle);
-  const shifts = await p.evaluate(() => (window as unknown as { __shifts: { v: number; t: number; src: string[] }[] }).__shifts.slice());
+  const { shifts, leaks, frames } = await p.evaluate(() => {
+    const w = window as unknown as Watch;
+    return { shifts: w.__shifts, leaks: w.__leaks, frames: w.__frames };
+  });
   const sum = shifts.reduce((a, s) => a + s.v, 0);
   total += sum;
-  const leak = await p.evaluate(() => {
-    const w = window as unknown as { __leaks: Record<string, number>; __frames: number };
-    return { leaks: w.__leaks, frames: w.__frames };
-  });
-  const leaks = off ? [] : Object.entries(leak.leaks).map(([k, n]) => `${k}×${n}`);
-  leakFrames += off ? 0 : Object.values(leak.leaks).reduce((a, n) => a + n, 0);
-  console.log(`${label.padEnd(34)} ${sum < 0.0005 ? '·' : `shift ${sum.toFixed(4)} in ${shifts.length}`}${leaks.length ? `   stock showing: ${leaks.join(' ')} (of ${leak.frames} frames)` : ''}`);
+  leakFrames += Object.values(leaks).reduce((a, n) => a + n, 0);
+  const shown = Object.entries(leaks).map(([k, n]) => `${k}×${n}`);
+  console.log(`${label.padEnd(34)} ${sum < 0.0005 ? '·' : `shift ${sum.toFixed(4)} in ${shifts.length}`}${shown.length ? `   stock showing: ${shown.join(' ')} (of ${frames} frames)` : ''}`);
   for (const s of shifts.sort((a, b) => b.v - a.v).slice(0, 3)) if (s.v >= 0.0005) for (const src of s.src) console.log(`    ${s.v.toFixed(4)}  ${src}`);
 }
 const click = (sel: string) => p.locator(sel).first().click({ timeout: 6000 });
@@ -156,9 +136,5 @@ await step('load settings', () => p.goto('https://x.com/settings/account', { wai
 await step('settings → display', () => p.goto('https://x.com/settings/display', { waitUntil: 'domcontentloaded' }), 4500);
 await step('load chat', () => p.goto('https://x.com/i/chat', { waitUntil: 'domcontentloaded' }), 8000);
 await step('load bookmarks', () => p.goto('https://x.com/i/bookmarks', { waitUntil: 'domcontentloaded' }), 5000);
-console.log(`\ntotal shift ${total.toFixed(4)}, stock-showing frame hits ${leakFrames} (${off ? 'stock X' : 'x–minimal on'})`);
-await p.evaluate(() => {
-  const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
-  localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 11, ...s, enabled: true }));
-});
+console.log(`\ntotal shift ${total.toFixed(4)}, stock-showing frame hits ${leakFrames} (${stock ? 'stock X' : 'x–minimal on'})`);
 await ctx.close();

@@ -26,7 +26,7 @@ html[data-rx-app='next'] main [role='tablist'] > [role='tab'] {
   flex: none !important;
   padding-block: 15px !important;
   padding-inline: 0 !important;
-  font-family: var(--rx-sys) !important;
+  font-family: var(--rx-sans) !important;
   font-size: var(--rx-meta) !important;
   text-transform: var(--rx-case, lowercase);
   color: var(--rx-ink-3) !important;
@@ -152,11 +152,11 @@ article[data-rx-op] .x-middot-group > :first-child::after {
   border-radius: var(--rx-r-xs);
   background: var(--rx-fill-2);
   color: var(--rx-ink-2);
-  font: 500 10px / 12px var(--rx-sys);
+  font: 500 10px / 12px var(--rx-sans);
   text-transform: var(--rx-case, lowercase);
 }
 article > .text-subtext2.text-secondary:first-child {
-  font-family: var(--rx-sys) !important;
+  font-family: var(--rx-sans) !important;
   font-size: var(--rx-meta) !important;
   font-weight: 400 !important;
   color: var(--rx-ink-3) !important;
@@ -167,7 +167,7 @@ html[data-rx-avatars='off'] article > .text-subtext2.text-secondary:first-child 
   display: none;
 }
 article [dir='auto'].whitespace-pre-wrap {
-  font-family: var(--rx-read);
+  font-family: var(--rx-sans);
   font-size: var(--rx-read-size) !important;
   line-height: var(--rx-read-lh) !important;
   letter-spacing: var(--rx-read-track);
@@ -242,7 +242,7 @@ article .x-engagement-button[aria-expanded='true'] {
 .x-engagement-pill {
   height: auto !important;
   padding: 0 !important;
-  font-family: var(--rx-sys);
+  font-family: var(--rx-sans);
   font-size: var(--rx-meta);
   line-height: var(--rx-lead-sm);
   letter-spacing: 0;
@@ -277,7 +277,7 @@ html[data-rx-counts='hover'] article:not([data-rx-focal]):hover .x-engagement-pi
   opacity: 1 !important;
 }
 [data-rx-focal] [dir='auto'].whitespace-pre-wrap {
-  font-family: var(--rx-read);
+  font-family: var(--rx-sans);
   font-size: var(--rx-text-lg) !important;
   line-height: var(--rx-lead-lg) !important;
   letter-spacing: var(--rx-track);
@@ -366,7 +366,7 @@ main [class*='[--profile-avatar-size:'] [data-slot='xds-button']:not([aria-label
 }
 [data-rx-pill],
 [data-rx-pill] * {
-  font-family: var(--rx-sys) !important;
+  font-family: var(--rx-sans) !important;
   font-size: var(--rx-meta) !important;
   font-weight: 400 !important;
   color: var(--rx-ink-2) !important;
@@ -401,12 +401,12 @@ html[data-rx-route='notifications'] main section svg[data-icon] {
   transform: scale(0.8);
 }
 [data-rx-focal] a[href*='/status/'] > .font-bold.text-primary {
-  font-family: var(--rx-sys) !important;
+  font-family: var(--rx-sans) !important;
   font-size: var(--rx-meta) !important;
   font-weight: 500 !important;
 }
 [data-rx-focal] a[href*='/status/'] > .font-normal.text-secondary {
-  font-family: var(--rx-sys) !important;
+  font-family: var(--rx-sans) !important;
   font-size: var(--rx-meta) !important;
   text-transform: var(--rx-case, lowercase);
   color: var(--rx-ink-3) !important;
@@ -414,7 +414,6 @@ html[data-rx-route='notifications'] main section svg[data-icon] {
 main [class*='bg-primary/80'] {
   background: var(--rx-bg) !important;
   backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
 }
 html[data-rx-badges='ink'] svg[aria-label='Verified account'].shrink-0 {
   filter: grayscale(1) brightness(1.35);

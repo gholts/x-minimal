@@ -3,12 +3,10 @@ singleQuote = true
 printWidth = 120
 ignorePatterns = [
   "src/x/",
-  "!src/x/send.ts",
   "src/settings.ts",
   "src/stamp.ts",
   "scripts/",
   "tests/",
-  "!tests/browser.ts",
   "*.md",
   ".github/ISSUE_TEMPLATE/",
   ".github/workflows/label-reports.yml",

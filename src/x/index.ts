@@ -7,9 +7,6 @@ import { DEFAULTS, KEY, sanitize, type Settings } from '../settings';
 import { ALIAS_NAMES, aliasesOf } from '../stamp';
 import { mountUi, type Person, type Ui } from './ui';
 import { capture, issueUrl } from './capture';
-import { send } from './send';
-import { measure, timed } from './perf';
-import { checkStyles } from './check';
 
 type App = 'next' | 'classic';
 const GAP = '\u2003';
@@ -27,8 +24,8 @@ export default {
     let route = '';
     let landed = 0;
     const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-    const ground = () => (systemDark.matches ? 'ink' : 'paper');
-    systemDark.addEventListener('change', () => applyGround());
+    const theme = () => (systemDark.matches ? 'dark' : 'light');
+    systemDark.addEventListener('change', () => applyTheme());
     let hoverEl: Element | null = null;
     let xTheme: string | null = null;
 
@@ -113,24 +110,18 @@ export default {
       Object.assign(html.dataset, { rxFont: s.font, rxHometabs: s.homeTabs, rxCounts: s.counts, rxAvatars: s.avatars, rxBanner: s.banner, rxDensity: s.density, rxBadges: s.badges, rxLinks: s.links });
       chatSheets();
       html.style.setProperty('--rx-case', s.case === 'x' ? 'none' : 'lowercase');
-      applyGround();
+      applyTheme();
       ui?.update(s);
     }
 
-    function groundWanted() {
-      if (!s.enabled || app === 'classic') return null;
-      return ground() === 'ink' ? 'dark' : 'light';
-    }
-
-    function applyGround() {
+    function applyTheme() {
       if (app === 'classic') {
         themeDirty = true;
         return classicTheme();
       }
-      const want = groundWanted();
-      if (want) {
+      if (s.enabled) {
         if (xTheme === null) xTheme = html.getAttribute('data-theme') ?? 'light';
-        html.setAttribute('data-theme', want);
+        html.setAttribute('data-theme', theme());
       } else if (xTheme !== null) {
         html.setAttribute('data-theme', xTheme);
         xTheme = null;
@@ -142,12 +133,12 @@ export default {
     let bodyWatched = false;
     let offSince = 0;
     function nightCookie() {
-      const v = `night_mode=${ground() === 'ink' ? 2 : 0}`;
+      const v = `night_mode=${systemDark.matches ? 2 : 0}`;
       if (!document.cookie.split('; ').includes(v)) document.cookie = `${v}; domain=.${location.hostname.replace(/^(www|pro)\./, '')}; path=/; max-age=31536000; secure; samesite=lax`;
     }
     function classicTheme() {
       if (!document.body) return;
-      if (s.enabled && document.getElementById('placeholder')) return html.setAttribute('data-theme', ground() === 'ink' ? 'dark' : 'light');
+      if (s.enabled && document.getElementById('placeholder')) return html.setAttribute('data-theme', theme());
       if (!bodyWatched) {
         bodyWatched = true;
         new MutationObserver(() => (themeDirty = true)).observe(document.body, { attributes: true, attributeFilter: ['style', 'class'] });
@@ -165,21 +156,21 @@ export default {
           else st.removeProperty(p);
       };
       if (!dark || document.body.style.getPropertyValue('--rx-bg') !== bg) lend(document.body.style);
-      const want = ground();
-      if (!s.enabled || dark === (want === 'ink')) offSince = 0;
+      const want = theme();
+      if (!s.enabled || dark === systemDark.matches) offSince = 0;
       else if (!offSince) {
         offSince = performance.now();
         themeDirty = true;
-        window.setTimeout(applyGround, 1000);
+        window.setTimeout(applyTheme, 1000);
       } else if (performance.now() - offSince < 900) themeDirty = true;
       else {
         const ae = document.activeElement as HTMLElement | null;
         const typing = !!ae && (ae.isContentEditable || /^(INPUT|TEXTAREA)$/.test(ae.tagName));
         try {
-          if (sessionStorage.getItem('rx:ground') !== want) {
+          if (sessionStorage.getItem('rx:theme') !== want) {
             if (typing) themeDirty = true;
             else {
-              sessionStorage.setItem('rx:ground', want);
+              sessionStorage.setItem('rx:theme', want);
               nightCookie();
               location.reload();
               return;
@@ -194,11 +185,10 @@ export default {
     }
 
     new MutationObserver(() => {
-      const want = groundWanted();
       const now = html.getAttribute('data-theme');
-      if (want && now !== want) {
+      if (s.enabled && app !== 'classic' && now !== theme()) {
         xTheme = now;
-        applyGround();
+        applyTheme();
       }
       adopt();
     }).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
@@ -211,26 +201,21 @@ export default {
       html.dataset.rxApp = app;
       if (route) syncSheets();
       else checkRoute();
-      applyGround();
+      applyTheme();
     }
 
-    const ctx = () => ({ app, route, settings: s });
-    const captureNext = (mode: 'copy' | 'send' | 'report') =>
-      new Promise<string>((resolve) => {
-        const SEL = '#layers :is([data-testid="HoverCard"], [role="menu"], [data-rx-popover], [role="dialog"])';
-        const before = new Set(document.querySelectorAll(SEL));
-        const t0 = performance.now();
-        const tick = () => {
-          const fresh = [...document.querySelectorAll(SEL)].find((el) => !before.has(el) && el.getBoundingClientRect().width > 0);
-          if (fresh) {
-            window.setTimeout(() => void capture(ctx(), mode).then(resolve, (e) => resolve(`${mode} failed: ${e}`)), 600);
-            return;
-          }
-          if (performance.now() - t0 > 60000) return resolve('no popup opened within a minute');
-          window.setTimeout(tick, 150);
-        };
-        tick();
-      });
+    const copyReport = () => capture({ app, route, settings: s });
+    const POPUP = '#layers :is([data-testid="HoverCard"], [role="menu"], [data-rx-popover], [role="dialog"])';
+    async function copyPopup() {
+      const before = new Set(document.querySelectorAll(POPUP));
+      for (let i = 0; i < 400; i++) {
+        await wait(150);
+        if (![...document.querySelectorAll(POPUP)].some((el) => !before.has(el) && el.getBoundingClientRect().width > 0)) continue;
+        await wait(600);
+        return copyReport();
+      }
+      return 'no popup opened within a minute';
+    }
     const startUi = () => {
       if (ui || !document.body) return;
       ui = mountUi({
@@ -241,32 +226,15 @@ export default {
         search,
         people: findPeople,
         counts: () => counts,
-        capture: (mode) => capture(ctx(), mode),
-        captureNext,
+        copyReport,
         report: async (kind) => {
-          const done = kind === 'popup' ? await captureNext('report') : await capture(ctx(), 'report');
+          const done = await (kind === 'popup' ? copyPopup() : copyReport());
           if (!/^(copied|saved)/.test(done)) return done;
-          GM_openInTab(issueUrl(ctx(), kind), { active: true, insert: true });
+          GM_openInTab(issueUrl({ app, route }, kind), { active: true, insert: true });
           const paste = navigator.platform.includes('Mac') ? '⌘v' : 'ctrl v';
           return done.startsWith('copied')
             ? `report copied, and a github issue is open in a new tab: write a line, add a screenshot, and paste (${paste}) into "page outline"`
             : `${done}. a github issue is open in a new tab: attach the file there`;
-        },
-        check: async () => {
-          const text = checkStyles(ctx());
-          const bad = (text.match(/✗/g) ?? []).length;
-          const res = await send(`check-${route || 'page'}`, text);
-          return res.ok ? `style check sent (${bad} part${bad === 1 ? '' : 's'} off)` : `send failed (${res.error})`;
-        },
-        measure: async () => {
-          const on = await measure(6);
-          sheet.disabled = true;
-          ui?.toast('now 6s of stock x, keep scrolling');
-          await new Promise((r) => setTimeout(r, 800));
-          const off = await measure(6);
-          syncSheets();
-          const res = await send(`lag-${route || 'page'}`, `── WITH x-minimal ──\n${on}\n\n── WITHOUT x-minimal ──\n${off}`);
-          return res.ok ? 'lag report sent' : `send failed (${res.error}). is the receiver running?`;
         },
       });
       ui.hide(bare);
@@ -464,7 +432,7 @@ export default {
             if (!t || !s.enabled) return;
             seenOpen = performance.now() + 400;
             const at = { bubbles: true, composed: true, clientX: (e as MouseEvent).clientX, clientY: (e as MouseEvent).clientY, pointerType: 'mouse' };
-            const inner = (e.target as Element);
+            const inner = e.target as Element;
             inner.dispatchEvent(new PointerEvent('pointerover', at));
             inner.dispatchEvent(new PointerEvent('pointerenter', { ...at, bubbles: false }));
             inner.dispatchEvent(new MouseEvent('mouseover', at));
@@ -576,28 +544,26 @@ export default {
         said.set(art, now);
         return true;
       });
-      timed('scan.markPosts', () => markPosts(posts));
+      markPosts(posts);
       for (const art of posts) if (!art.hasAttribute('data-rx-meta-done')) dirty.add(art);
       if (html.hasAttribute('data-rx-layer')) markViewer();
       if (route === 'explore') hideTrendAds(roots);
 
-      timed('scan.metaLines', () => metaLines(true));
-      timed('scan.watchTranslations', () => watchTranslations(posts));
+      metaLines(true);
+      watchTranslations(posts);
       if (app !== 'classic') pills();
       else if (route === 'home') newPostsRow();
-      timed('scan.markHeader', markHeader);
+      markHeader();
       if (app === 'classic') {
-        timed('scan.classicMarks', () => {
-          if (all) frameMarks();
-          if (route === 'profile') profileHead();
-          if (route === 'home') hideHomeComposer();
-          classicMarks([...roots, ...document.querySelectorAll('[data-rx-emptycell]')]);
-          rowMarks(roots, posts);
-        });
-        timed('scan.tombstones', tombstones);
-        timed('scan.ledger', () => ledger(posts));
+        if (all) frameMarks();
+        if (route === 'profile') profileHead();
+        if (route === 'home') hideHomeComposer();
+        classicMarks([...roots, ...document.querySelectorAll('[data-rx-emptycell]')]);
+        rowMarks(roots, posts);
+        tombstones();
+        ledger(posts);
       }
-      timed('scan.code', () => codeText(posts));
+      codeText(posts);
       moreMarks(posts);
       if (reading()) replyingRows(roots);
       markNotifications(roots);
@@ -620,10 +586,7 @@ export default {
       for (const t of find(roots, '[data-testid="userFollowIndicator"]:not([data-rx-follows])')) t.setAttribute('data-rx-follows', '');
       const modal = layers.querySelector('[aria-modal="true"]');
       ui?.modal(modal && (layers.querySelector('[data-testid="swipe-to-dismiss"]') ? 'viewer' : 'sheet'));
-      timed('scan.hoverCards', () => {
-        hoverCards();
-        hoverCardParts();
-      });
+      hoverCards();
       nudge();
       for (const menu of layers.querySelectorAll<HTMLElement>('[role="menu"]')) {
         for (const it of menu.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([data-rx-danger])')) {
@@ -955,7 +918,6 @@ export default {
       for (const n of find(roots, 'article[data-testid="notification"]:not([data-rx-kind])')) {
         const t = n.textContent ?? '';
         if (!t.trim()) continue;
-        n.querySelector('ul[role="list"]')?.parentElement?.setAttribute('data-rx-faces', '');
         const nrow = n.firstElementChild;
         if (nrow && nrow.childElementCount === 3) nrow.lastElementChild!.setAttribute('data-rx-nthumb', '');
         n.dataset.rxKind = /\bliked\b/.test(t) ? 'like' : /\bfollowed you\b/.test(t) ? 'follow' : /\breposted\b/.test(t) ? 'repost' : 'other';
@@ -1016,7 +978,7 @@ export default {
         soonQueued = false;
         const fns = [...soon];
         soon.clear();
-        for (const f of fns) timed(`pre.${f.name}`, f);
+        for (const f of fns) f();
       });
     }
     const strips = new Set<Element>();
@@ -1264,7 +1226,24 @@ export default {
       }
     }
 
-    function hoverCardParts() {
+    function hoverCards() {
+      for (const card of over().querySelectorAll<HTMLElement>('[data-testid="HoverCard"]:not([data-rx-card])')) {
+        const texts = leaves(card, 'span, div');
+        const at = texts.findIndex((e) => /^@\w{1,15}$/.test(words(e)));
+        if (at < 0) continue;
+        card.setAttribute('data-rx-card', '');
+        texts[at]!.setAttribute('data-rx-handle', '');
+        texts[at - 1]?.setAttribute('data-rx-name', '');
+        for (const b of card.querySelectorAll('button, [role="button"], a')) {
+          const t = words(b);
+          if (/^(profile summary|explain this profile)$/i.test(t)) b.setAttribute('data-rx-hide', 'grok');
+          else if (!t && b.querySelector('svg') && !b.querySelector('img')) b.setAttribute('data-rx-hide', 'money');
+        }
+        for (const el of texts) {
+          if (/^Not followed by anyone you/.test(words(el))) (el.closest('a') ?? el).setAttribute('data-rx-hide', 'not-followed');
+          else if (/^Followed by /.test(words(el))) el.setAttribute('data-rx-meta', '');
+        }
+      }
       for (const card of over().querySelectorAll<HTMLElement>('[data-testid="HoverCard"][data-rx-card]')) {
         const handle = card.querySelector('[data-rx-handle]');
         const av = card.querySelector('[data-testid^="UserAvatar-Container"]');
@@ -1292,26 +1271,6 @@ export default {
                   ? 'data-rx-hc-bio'
                   : '';
           for (const a of ['data-rx-hc-name', 'data-rx-hc-counts', 'data-rx-hc-known', 'data-rx-hc-bio']) c.toggleAttribute(a, a === want);
-        }
-      }
-    }
-
-    function hoverCards() {
-      for (const card of over().querySelectorAll<HTMLElement>('[data-testid="HoverCard"]:not([data-rx-card])')) {
-        const texts = leaves(card, 'span, div');
-        const at = texts.findIndex((e) => /^@\w{1,15}$/.test(words(e)));
-        if (at < 0) continue;
-        card.setAttribute('data-rx-card', '');
-        texts[at]!.setAttribute('data-rx-handle', '');
-        texts[at - 1]?.setAttribute('data-rx-name', '');
-        for (const b of card.querySelectorAll('button, [role="button"], a')) {
-          const t = words(b);
-          if (/^(profile summary|explain this profile)$/i.test(t)) b.setAttribute('data-rx-hide', 'grok');
-          else if (!t && b.querySelector('svg') && !b.querySelector('img')) b.setAttribute('data-rx-hide', 'money');
-        }
-        for (const el of texts) {
-          if (/^Not followed by anyone you/.test(words(el))) (el.closest('a') ?? el).setAttribute('data-rx-hide', 'not-followed');
-          else if (/^Followed by /.test(words(el))) el.setAttribute('data-rx-meta', '');
         }
       }
     }
@@ -1656,7 +1615,6 @@ export default {
     addEventListener('keydown', stopFly);
     const ease = (t: number) => 1 - (1 - t) ** 4;
     const frame = () => new Promise<number>((r) => requestAnimationFrame(r));
-    const wait = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
     async function glideTop() {
       flying = true;
       abortFly = false;
@@ -2025,7 +1983,7 @@ export default {
       if (!document.body) return;
       startUi();
       if (active()) {
-        timed('scan (all)', scan);
+        scan();
       } else {
         detectApp();
         checkRoute();
@@ -2063,7 +2021,7 @@ export default {
       unmark(document, 'data-rx-meta-done');
       beforePaint(run);
     }
-    new MutationObserver((records) => timed('observer', () => onMutations(records))).observe(html, { childList: true, subtree: true });
+    new MutationObserver(onMutations).observe(html, { childList: true, subtree: true });
 
     const ACCENT = ['29, 155, 240', '255, 212, 0', '249, 24, 128', '120, 86, 255', '255, 122, 0', '0, 186, 124'].map((c) => `[style*="background-color: rgb(${c})"]`).join(',');
     const PILL = ':is(button, [role="button"]):is([style*="background-color: rgb(239, 243, 244)"], [style*="background-color: rgb(215, 219, 220)"], [style*="background-color: rgb(15, 20, 25)"], [style*="background-color: rgb(39, 44, 48)"])';
@@ -2266,7 +2224,7 @@ export default {
         if (frame) {
           frameMarks();
           const name = route === 'profile' && document.querySelector('[data-testid="primaryColumn"] [data-testid="UserName"]');
-          if (name && !name.parentElement?.hasAttribute('data-rx-profile-head')) timed('obs.profile', scan);
+          if (name && !name.parentElement?.hasAttribute('data-rx-profile-head')) scan();
         }
         if (newRow) newPostsRow();
         if (rowCell?.querySelector('[data-rx-newposts]') && !rowCell.previousElementSibling && rowCell.nextElementSibling && !added.has(rowCell.nextElementSibling) && window.scrollY < 600 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -2283,23 +2241,22 @@ export default {
         composerOn = true;
         syncSheets();
       }
-      const news = timed('obs.markPosts', () => markPosts(posts));
+      const news = markPosts(posts);
       for (const f of news) dirty.add(f);
-      if (news.length || composer) timed('obs.metaLines', () => metaLines(composer || inLayers));
+      if (news.length || composer) metaLines(composer || inLayers);
       if (posts.size) {
         for (const a of posts) fillNames(a.querySelectorAll('[data-testid="User-Name"]'));
-        if (classic) timed('obs.ledger', () => ledger(posts));
-        timed('obs.code', () => codeText(posts));
+        if (classic) ledger(posts);
+        codeText(posts);
         moreMarks(posts);
       }
       if (wide) {
-        timed('obs.modules', () => modules(touched));
-        if (classic)
-          timed('obs.classicMarks', () => {
-            if (frame && route === 'profile') profileHead();
-            if (newComposer && route === 'home') hideHomeComposer();
-            classicMarks(touched);
-          });
+        modules(touched);
+        if (classic) {
+          if (frame && route === 'profile') profileHead();
+          if (newComposer && route === 'home') hideHomeComposer();
+          classicMarks(touched);
+        }
       }
       if (classic) rowMarks(both, both);
       if (wide && route === 'profile') profileMeta(records);
@@ -2312,10 +2269,7 @@ export default {
           beforePaint(focalLines);
         }
       }
-      if (inLayers) {
-        hoverCards();
-        hoverCardParts();
-      }
+      if (inLayers) hoverCards();
       if (newLayer || ((posts.size || frame) && performance.now() - landed < 5000)) beforePaint(run);
       else schedule();
     }
@@ -2342,6 +2296,7 @@ function stampTree(root: Element) {
   if (root.firstElementChild) for (const el of root.querySelectorAll(ALIASED)) stamp(el);
 }
 
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const words = (el?: Element | null) => el?.textContent?.trim() ?? '';
 const leaves = (root: ParentNode, sel: string) => [...root.querySelectorAll<HTMLElement>(sel)].filter((e) => !e.childElementCount && words(e));
 const has = (el: Element, sel: string) => el.matches(sel) || !!el.querySelector(sel);
