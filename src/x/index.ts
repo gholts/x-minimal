@@ -1,6 +1,5 @@
 import css from './base.css';
 import classicCss from './classic.css';
-import nextCss from './next.css';
 import chatCss from './chat.css';
 import callsCss from './calls.css';
 import { DEFAULTS, KEY, sanitize, type Settings } from '../settings';
@@ -8,7 +7,6 @@ import { ALIAS_NAMES, aliasesOf } from '../stamp';
 import { mountUi, type Person, type Ui } from './ui';
 import { capture, issueUrl } from './capture';
 
-type App = 'next' | 'classic';
 const GAP = '\u2003';
 const MAP = css.slice(css.indexOf('--rx-map-start'), css.indexOf('--rx-map-end'));
 const SHADOWED = '[data-testid="xchatEmbedRoute"], [data-testid="xchatEmbedShare"], [data-testid="xcallsRemoteHost"]';
@@ -19,24 +17,25 @@ export default {
     let s: Settings = readSettings();
     let wasOn = s.enabled;
     let ui: Ui | null = null;
-    let app: App | null = null;
     let href = '';
     let route = '';
     let landed = 0;
     const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
     const theme = () => (systemDark.matches ? 'dark' : 'light');
     systemDark.addEventListener('change', () => applyTheme());
+    let classicBg = '';
+    let themeDirty = true;
+    let bodyWatched = false;
+    let offSince = 0;
     let hoverEl: Element | null = null;
-    let xTheme: string | null = null;
 
-    const [BASE = '', GATED = ''] = css.split(/rx-gate\s*\{[^}]*\}/);
     const base = new CSSStyleSheet();
     const sheet = new CSSStyleSheet();
     let shown = '';
-    base.replaceSync(BASE);
+    base.replaceSync(css);
     let composerOn = false;
-    const signedOut = () => !/(?:^|;\s*)twid=/.test(document.cookie);
-    let bare = signedOut();
+    const notOurs = () => !/(?:^|;\s*)twid=/.test(document.cookie) || html.hasAttribute('data-app-language');
+    let bare = notOurs();
     const chatRuns = new Map<string, 'first' | 'cont'>();
     let chatTries = 0;
     let composerGone = 0;
@@ -56,10 +55,9 @@ export default {
       if (sheet.disabled || !document.body) return;
       const lists = /\/lists\b|\/i\/communities|\/communities\b/.test(location.pathname) || /[?&]f=list\b/.test(location.search);
       const groups = `${route}|${lists && 'lists'}`;
-      if (shown === `${app} ${groups}`) return;
-      shown = `${app} ${groups}`;
-      const rules = app === 'classic' ? classicCss : app ? nextCss : GATED;
-      sheet.replaceSync(rules.replace(new RegExp(`^/\\*(?!(${groups})\\*/).*\\n`, 'gm'), ''));
+      if (shown === groups) return;
+      shown = groups;
+      sheet.replaceSync(classicCss.replace(new RegExp(`^/\\*(?!(${groups})\\*/).*\\n`, 'gm'), ''));
     }
     function adopt() {
       const now = document.adoptedStyleSheets;
@@ -71,6 +69,7 @@ export default {
       for (const r of records) stamp(r.target as Element, r.attributeName, r.oldValue);
     }).observe(html, { attributes: true, attributeFilter: ALIAS_NAMES, attributeOldValue: true, subtree: true });
     if (s.enabled) nightCookie();
+    if (active()) html.setAttribute('data-theme', theme());
     apply();
 
     GM_addValueChangeListener<Settings>(KEY, (_key, _old, value, remote) => {
@@ -115,29 +114,16 @@ export default {
     }
 
     function applyTheme() {
-      if (app === 'classic') {
-        themeDirty = true;
-        return classicTheme();
-      }
-      if (s.enabled) {
-        if (xTheme === null) xTheme = html.getAttribute('data-theme') ?? 'light';
-        html.setAttribute('data-theme', theme());
-      } else if (xTheme !== null) {
-        html.setAttribute('data-theme', xTheme);
-        xTheme = null;
-      }
+      themeDirty = true;
+      classicTheme();
     }
 
-    let classicBg = '';
-    let themeDirty = true;
-    let bodyWatched = false;
-    let offSince = 0;
     function nightCookie() {
       const v = `night_mode=${systemDark.matches ? 2 : 0}`;
       if (!document.cookie.split('; ').includes(v)) document.cookie = `${v}; domain=.${location.hostname.replace(/^(www|pro)\./, '')}; path=/; max-age=31536000; secure; samesite=lax`;
     }
     function classicTheme() {
-      if (!document.body) return;
+      if (!document.body || bare) return;
       if (s.enabled && document.getElementById('placeholder')) return html.setAttribute('data-theme', theme());
       if (!bodyWatched) {
         bodyWatched = true;
@@ -184,27 +170,7 @@ export default {
       lend(html.style);
     }
 
-    new MutationObserver(() => {
-      const now = html.getAttribute('data-theme');
-      if (s.enabled && app !== 'classic' && now !== theme()) {
-        xTheme = now;
-        applyTheme();
-      }
-      adopt();
-    }).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
-
-    function detectApp() {
-      if (app) return;
-      if (document.getElementById('react-root') || document.querySelector('[data-testid="primaryColumn"]')) app = 'classic';
-      else if (html.hasAttribute('data-app-env') || document.querySelector('[data-engagement-action], [data-navigation-stop]')) app = 'next';
-      if (!app) return;
-      html.dataset.rxApp = app;
-      if (route) syncSheets();
-      else checkRoute();
-      applyTheme();
-    }
-
-    const copyReport = () => capture({ app, route, settings: s });
+    const copyReport = () => capture(route, s);
     const POPUP = '#layers :is([data-testid="HoverCard"], [role="menu"], [data-rx-popover], [role="dialog"])';
     async function copyPopup() {
       const before = new Set(document.querySelectorAll(POPUP));
@@ -230,7 +196,7 @@ export default {
         report: async (kind) => {
           const done = await (kind === 'popup' ? copyPopup() : copyReport());
           if (!/^(copied|saved)/.test(done)) return done;
-          GM_openInTab(issueUrl({ app, route }, kind), { active: true, insert: true });
+          GM_openInTab(issueUrl(route, kind), { active: true, insert: true });
           const paste = navigator.platform.includes('Mac') ? '⌘v' : 'ctrl v';
           return done.startsWith('copied')
             ? `report copied, and a github issue is open in a new tab: write a line, add a screenshot, and paste (${paste}) into "page outline"`
@@ -277,7 +243,7 @@ export default {
     function checkRoute() {
       if (location.href === href) return;
       const next = routeOf(location.pathname);
-      const nowBare = signedOut() || /^\/i\/(broadcasts|spaces)\/(?!start\b)/.test(location.pathname);
+      const nowBare = notOurs() || /^\/i\/(broadcasts|spaces)\/(?!start\b)/.test(location.pathname);
       if (nowBare !== bare) {
         bare = nowBare;
         ui?.hide(bare);
@@ -323,7 +289,6 @@ export default {
       syncSheets();
       unmark(document, 'data-rx-seen');
       fresh.add(document);
-      markedId = null;
       document.querySelector('[data-rx-header]')?.removeAttribute('data-rx-header');
       html.dataset.rxScroll = 'up';
       ui?.route(location.pathname, route);
@@ -358,10 +323,7 @@ export default {
       const col = document.querySelector('[data-rx-navcol]');
       if (!col) return;
       const badge = (a: Element | null) => a?.textContent?.match(/\d+\+?/)?.[0] ?? '';
-      const me = [...col.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')]
-        .find((a) => a.dataset.testid === 'AppTabBar_Profile_Link' || /^profile$/i.test((a.getAttribute('aria-label') ?? a.textContent ?? '').trim()))
-        ?.getAttribute('href')
-        ?.slice(1);
+      const me = col.querySelector('[data-testid="AppTabBar_Profile_Link"]')?.getAttribute('href')?.slice(1);
       const chat = badge(col.querySelector('a[href^="/i/chat"], a[href^="/messages"]'));
       const next = {
         notifications: badge(col.querySelector('a[href="/notifications"]')),
@@ -375,15 +337,8 @@ export default {
     }
 
     function markShell() {
-      if (app === 'classic' && !document.querySelector('[data-rx-colwrap]')) document.querySelector('[data-testid="primaryColumn"]')?.parentElement?.setAttribute('data-rx-colwrap', '');
-      if (document.querySelector('[data-rx-navcol]')) return;
-      if (app === 'classic') return document.querySelector('header[role="banner"]')?.setAttribute('data-rx-navcol', '');
-      const main = document.querySelector('main');
-      const wrap = main?.parentElement;
-      if (!wrap) return;
-      wrap.setAttribute('data-rx-wrap', '');
-      const col = wrap.previousElementSibling;
-      if (col && !col.contains(main)) col.setAttribute('data-rx-navcol', '');
+      if (!document.querySelector('[data-rx-colwrap]')) document.querySelector('[data-testid="primaryColumn"]')?.parentElement?.setAttribute('data-rx-colwrap', '');
+      if (!document.querySelector('[data-rx-navcol]')) document.querySelector('header[role="banner"]')?.setAttribute('data-rx-navcol', '');
     }
 
     function shadowSheet(root: ShadowRoot, name: 'chat' | 'calls', rules: string) {
@@ -506,26 +461,20 @@ export default {
 
     const dirty = new Set<Element>();
     const CELL = '[data-testid="cellInnerDiv"]';
-    const ROW = `li, ${CELL}`;
-    const TEXT = '[dir="auto"].whitespace-pre-wrap, [data-testid="tweetText"]';
+    const TEXT = '[data-testid="tweetText"]';
     const NOISE =
       /^(who to follow|you might like|relevant people|creators for you|topics to follow|trending( now)?|what[’']s happening|subscribe to premium|get verified|discover more|more posts|related posts|spaces)$/i;
     const META = /^(show translation|translate post|show original|translated from .+|replying to|made with ai|show more|show this thread|show replies|show more replies|show probable spam|relevant|recent|most liked|view quotes|view activity|view post activity)$/i;
-    const SHOWROW = /^show (replies|more replies|probable spam|additional replies.*|\d+ more repl(y|ies))$/i;
 
-    const over = (): ParentNode => (app === 'classic' && document.getElementById('layers')) || document;
+    const over = (): ParentNode => document.getElementById('layers') ?? document;
     const find = (roots: Iterable<ParentNode>, sel: string) => [...roots].flatMap((r) => [...(r instanceof Element && r.matches(sel) ? [r as HTMLElement] : []), ...r.querySelectorAll<HTMLElement>(sel)]);
     const outline = (el: Element) => `${el.getElementsByTagName('*').length} ${el.textContent}`;
     function scan() {
       adopt();
-      detectApp();
       checkRoute();
       markShell();
       readNav();
-      if (app === 'classic') {
-        classicTheme();
-        markAccent();
-      }
+      markAccent();
       chatSheets();
       const comp = html.hasAttribute('data-rx-layer') || !!document.querySelector('[data-testid="toolBar"]:not([data-rx-hide] *)');
       if (html.hasAttribute('data-rx-compose')) composeMarks();
@@ -551,18 +500,15 @@ export default {
 
       metaLines(true);
       watchTranslations(posts);
-      if (app !== 'classic') pills();
-      else if (route === 'home') newPostsRow();
+      if (route === 'home') newPostsRow();
       markHeader();
-      if (app === 'classic') {
-        if (all) frameMarks();
-        if (route === 'profile') profileHead();
-        if (route === 'home') hideHomeComposer();
-        classicMarks([...roots, ...document.querySelectorAll('[data-rx-emptycell]')]);
-        rowMarks(roots, posts);
-        tombstones();
-        ledger(posts);
-      }
+      if (all) frameMarks();
+      if (route === 'profile') profileHead();
+      if (route === 'home') hideHomeComposer();
+      classicMarks([...roots, ...document.querySelectorAll('[data-rx-emptycell]')]);
+      rowMarks(roots, posts);
+      tombstones();
+      ledger(posts);
       codeText(posts);
       moreMarks(posts);
       if (reading()) replyingRows(roots);
@@ -615,7 +561,6 @@ export default {
 
       modules(roots);
 
-      if (route === 'home' && app !== 'classic') home();
       if (route === 'profile') profileMeta();
       if (all || route === 'profile') highlightsTab();
       fresh.clear();
@@ -640,7 +585,6 @@ export default {
         if (m.closest('[data-rx-qbox]')) continue;
         const box = climb(m, (p) => p === q || p.querySelector(':scope > * [data-testid="User-Name"], :scope > * [data-testid="tweetText"]'));
         box.setAttribute('data-rx-qbox', '');
-        if (!box.nextElementSibling) q.setAttribute('data-rx-qmedia', '');
       }
     }
 
@@ -671,7 +615,7 @@ export default {
         }
         art.dataset.rxPid = pid;
         art.closest('[data-rx-focalcell]')?.removeAttribute('data-rx-focalcell');
-        const row = art.closest(ROW);
+        const row = art.closest(CELL);
         if (row?.getAttribute('data-rx-hide') === 'ad') row.removeAttribute('data-rx-hide');
         art.setAttribute('data-rx-seen', '');
         fresh.push(art);
@@ -681,7 +625,6 @@ export default {
           if (qt && !qt.hasAttribute('data-rx-longq') && (qt.textContent?.length ?? 0) >= 200) markLong(qt);
           const av = q.querySelector('[data-testid^="UserAvatar-Container"]');
           if (av) climb(av, (p) => p === q || words(p)).setAttribute('data-rx-qav', '');
-          q.removeAttribute('data-rx-qmedia');
           unmark(q, 'data-rx-qbox');
           boxMedia(q);
         }
@@ -695,14 +638,8 @@ export default {
           un2?.nextElementSibling?.setAttribute('data-rx-caret', '');
           un.querySelector('a > time')?.parentElement?.parentElement?.setAttribute('data-rx-time', '');
         }
-        const mg = art.querySelector('.x-middot-group');
-        if (mg) {
-          mg.parentElement?.setAttribute('data-rx-un3', '');
-          mg.nextElementSibling?.setAttribute('data-rx-caret', '');
-          mg.querySelector(':scope > span:last-child')?.setAttribute('data-rx-time', '');
-        }
-        const ctx = art.querySelector('[data-testid="socialContext"], article > .text-subtext2');
-        if (ctx?.matches('[data-testid="socialContext"]')) {
+        const ctx = art.querySelector('[data-testid="socialContext"]');
+        if (ctx) {
           ctx.toggleAttribute('data-rx-rp', /\breposted$/i.test(words(ctx)));
           for (let i = 0, up = ctx.parentElement; up && up !== art && i < 6; i++, up = up.parentElement) {
             const first = up.firstElementChild;
@@ -720,9 +657,8 @@ export default {
         }
         if (!focalId || !(route === 'status' || art.closest('#layers'))) continue;
 
-        if (isFocal(art, focalId)) {
+        if (art.querySelector(`a:is([href$="/status/${focalId}"], [href$="/status/${focalId}/history"]) time`)) {
           art.setAttribute('data-rx-focal', '');
-          art.closest('[data-navigation-stop]')?.setAttribute('data-rx-focal-row', '');
           const box = art.querySelector('[role="group"]')?.parentElement?.parentElement;
           const actbox = box && !box.querySelector('[data-testid="twitterArticleRichTextView"], [data-testid="tweetText"]') ? box : undefined;
           actbox?.setAttribute('data-rx-actbox', '');
@@ -758,25 +694,13 @@ export default {
       }
     }
 
-    function isFocal(art: HTMLElement, id: string) {
-      if (app === 'classic') return !!art.querySelector(`a:is([href$="/status/${id}"], [href$="/status/${id}/history"]) time`);
-      const row = art.closest('[data-navigation-stop]');
-      return !!row && !row.matches('[role="link"]') && !!art.querySelector(`a[href$="/status/${id}"]`);
-    }
-
     function fullDate(art: HTMLElement) {
-      const time = art.querySelector<HTMLElement>('a[href*="/status/"] time[datetime]');
-      let when: Date | null = time ? new Date(time.getAttribute('datetime')!) : null;
-      let el: HTMLElement | null = time;
-      if (!when) {
-        el = [...art.querySelectorAll<HTMLElement>('a[href*="/status/"]')].find((a) => /\d{4}$/.test(words(a))) ?? null;
-        const parsed = el ? new Date((el.textContent ?? '').replace('·', '')) : null;
-        when = parsed && !isNaN(+parsed) ? parsed : null;
-      }
-      if (!el || !when || isNaN(+when)) return;
+      const time = art.querySelector('a[href*="/status/"] time[datetime]');
+      const when = new Date(time?.getAttribute('datetime') ?? '');
+      if (!time || isNaN(+when)) return;
       const t = when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       const d = when.toLocaleDateString([], { month: 'short', day: 'numeric', year: when.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
-      el.setAttribute('data-rx-date', t + GAP + d);
+      time.setAttribute('data-rx-date', t + GAP + d);
     }
 
     function collapseCell(cell: HTMLElement, why: string) {
@@ -940,7 +864,7 @@ export default {
       if (box && box !== headWrap) box.setAttribute('data-rx-hide', 'upsell');
     }
     function isAd(art: HTMLElement) {
-      if (art.querySelector('[data-ad-disclosure], [data-testid="placementTracking"] [data-testid="top-impression-pixel"]')) return true;
+      if (art.querySelector('[data-testid="placementTracking"] [data-testid="top-impression-pixel"]')) return true;
       if (!/Ad|Promoted|Boosted/.test(art.textContent ?? '')) return false;
       for (const el of leaves(art, 'span, a, div')) {
         const t = words(el);
@@ -954,7 +878,7 @@ export default {
     }
 
     function authorOf(art: HTMLElement) {
-      const a = art.querySelector('[data-post-avatar] a[href^="/"], [data-testid="Tweet-User-Avatar"] a[href^="/"], [data-testid="User-Name"] a[href^="/"]');
+      const a = art.querySelector('[data-testid="Tweet-User-Avatar"] a[href^="/"], [data-testid="User-Name"] a[href^="/"]');
       return a?.getAttribute('href')?.slice(1).split('/')[0]?.toLowerCase();
     }
 
@@ -1275,17 +1199,6 @@ export default {
       }
     }
 
-    function pills() {
-      for (const b of document.querySelectorAll('main :is(button, [role="button"]):not([data-rx-pill])'))
-        if (/^show [\d,.]+[km]? (new )?posts?$/i.test(words(b))) b.setAttribute('data-rx-pill', '');
-      for (const row of document.querySelectorAll(`main :is(${ROW}):not([data-rx-showrow])`)) {
-        if (row.querySelector('article') || !words(row)) continue;
-        row.setAttribute('data-rx-showrow', '');
-        const el = leaves(row, 'span, div').find((e) => SHOWROW.test(words(e)));
-        (el?.closest('button, [role="button"], a') ?? el)?.setAttribute('data-rx-meta', '');
-      }
-    }
-
     function newPostsRow() {
       for (const b of document.querySelectorAll<HTMLElement>('main [data-testid="cellInnerDiv"] button[role="button"]:not([data-testid])')) {
         if (b.closest('article')) continue;
@@ -1323,10 +1236,7 @@ export default {
     }
 
     function profileMeta(records?: MutationRecord[]) {
-      const head =
-        app === 'classic'
-          ? document.querySelector('[data-testid="UserProfileHeader_Items"]')?.parentElement?.parentElement
-          : document.querySelector('main [class*="[--profile-avatar-size:"]');
+      const head = document.querySelector('[data-testid="UserProfileHeader_Items"]')?.parentElement?.parentElement;
       if (!head || (records && !records.some((r) => head.contains(r.target) || r.target.contains(head)))) return;
       for (const a of head.querySelectorAll('a[href*="/creator-subscriptions"]:not([data-rx-subs])')) {
         a.setAttribute('data-rx-subs', '');
@@ -1350,79 +1260,10 @@ export default {
       }
     }
 
-    let markedId: string | null = null;
-    const seenStart = readSeen();
-    let seenMax = seenStart;
-    let seenTimer = 0;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!followingActive()) return;
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const id = postId(e.target as HTMLElement);
-          if (id && !isRepost(e.target as HTMLElement) && (!seenMax || BigInt(id) > BigInt(seenMax.id))) {
-            seenMax = { id, at: Date.now() };
-            clearTimeout(seenTimer);
-            seenTimer = window.setTimeout(() => GM_setValue('rx:seen', seenMax), 1500);
-          }
-        }
-      },
-      { threshold: 0.6 },
-    );
-
-    const homeTab = (which: 'for you' | 'following') =>
-      document.querySelector<HTMLElement>(`[data-pinned-timeline="${which.replace(' ', '-')}"]`) ?? [...document.querySelectorAll<HTMLElement>('main [role="tab"]')].find((t) => words(t).toLowerCase() === which);
-    const followingActive = () => homeTab('following')?.getAttribute('aria-selected') === 'true';
-
     function postId(el: HTMLElement) {
-      const href =
-        el.querySelector<HTMLElement>('[data-href*="/status/"]')?.dataset.href ??
-        (el.matches('[data-href]') ? el.dataset.href : undefined) ??
-        el.querySelector('a[href*="/status/"] time')?.closest('a')?.getAttribute('href') ??
-        el.dataset.rxPid ??
-        undefined;
+      const href = el.querySelector('a[href*="/status/"] time')?.closest('a')?.getAttribute('href') ?? el.dataset.rxPid;
       return href?.match(/\/status\/(\d+)/)?.[1];
     }
-    function isRepost(el: HTMLElement) {
-      const ctx = el.querySelector('[data-testid="socialContext"], article > .text-subtext2');
-      return /repost/i.test(ctx?.textContent ?? '');
-    }
-
-    function home() {
-      hideComposer();
-      if (!followingActive()) return;
-
-      const rows = [...document.querySelectorAll<HTMLElement>(`main :is(${ROW}):has(article)`)];
-      rows.forEach((row, i) => {
-        const id = postId(row);
-        if (!id) return;
-        if (row.dataset.rxObserved !== id) {
-          row.dataset.rxObserved = id;
-          io.observe(row);
-        }
-        if (!markedId && s.marker && seenStart && i > 0 && !isRepost(row) && BigInt(id) <= BigInt(seenStart.id)) markedId = id;
-        if (markedId === id) row.setAttribute('data-rx-mark', `you were here${GAP}${clock(seenStart!.at)}`);
-        else row.removeAttribute('data-rx-mark');
-      });
-    }
-
-    function hideComposer() {
-      const main = document.querySelector('main');
-      if (!main || main.querySelector('[data-rx-hide="composer"]')) return;
-      const box = main.querySelector('[contenteditable="true"], textarea');
-      if (!box || box.closest('[role="dialog"]')) return;
-      const el = climb(box, (p) => p === main || [...p.children].some((c) => !c.contains(box) && c.querySelector(`section, article, [role="tablist"], ${ROW}`)));
-      if (!el.querySelector('article, [role="tablist"]')) el.setAttribute('data-rx-hide', 'composer');
-    }
-
-    function readSeen(): { id: string; at: number } | null {
-      const v = GM_getValue<{ id: string; at: number }>('rx:seen');
-      return v && /^\d+$/.test(v.id) ? v : null;
-    }
-    addEventListener('pagehide', () => {
-      if (seenMax) GM_setValue('rx:seen', seenMax);
-    });
-
     const trIo = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
@@ -1446,9 +1287,9 @@ export default {
     const HEADING = ':is(h2, h3, [role="heading"])';
     let discover = false;
     function modules(roots: Iterable<ParentNode>) {
-      for (const h of find(roots, `main :is(${ROW}) ${HEADING}:not([data-rx-seen])`)) {
+      for (const h of find(roots, `main ${CELL} ${HEADING}:not([data-rx-seen])`)) {
         h.setAttribute('data-rx-seen', '');
-        const row = h.closest(ROW);
+        const row = h.closest(CELL);
         const t = words(h);
         if (!row || row.querySelector('article') || !NOISE.test(t)) continue;
         row.setAttribute('data-rx-hide', 'module');
@@ -1674,7 +1515,7 @@ export default {
       (e) => {
         if (!s.enabled) return;
         const t = e.target as Element;
-        const text = t.closest?.('[data-testid="tweetText"], [dir="auto"].whitespace-pre-wrap');
+        const text = t.closest?.(TEXT);
         if (!text || text.closest('[role="link"]') || t.closest('a')) return;
         const more = text.closest('article')?.querySelector<HTMLElement>('[data-testid="tweet-text-show-more-link"], [data-rx-more]');
         if (!more) return;
@@ -1691,7 +1532,7 @@ export default {
         if (!s.enabled) return;
         const more = (e.target as Element).closest?.('[data-rx-more], [data-testid="tweet-text-show-more-link"]');
         const art = more?.closest('article');
-        const text = art?.querySelector<HTMLElement>('[data-testid="tweetText"], [dir="auto"].whitespace-pre-wrap');
+        const text = art?.querySelector<HTMLElement>(TEXT);
         if (!art || !text) return;
         art.style.setProperty('--rx-h0', `${Math.round(text.getBoundingClientRect().height)}px`);
         art.removeAttribute('data-rx-unveil');
@@ -1982,12 +1823,9 @@ export default {
       last = performance.now();
       if (!document.body) return;
       startUi();
-      if (active()) {
-        scan();
-      } else {
-        detectApp();
-        checkRoute();
-      }
+      classicTheme();
+      if (active()) scan();
+      else checkRoute();
     }
     function undot(cell: HTMLElement) {
       const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
@@ -2132,12 +1970,9 @@ export default {
       move();
     }
     function onMutations(records: MutationRecord[]) {
-      if (location.href !== href && document.body) {
-        detectApp();
-        checkRoute();
-      }
+      if (location.href !== href && document.body) checkRoute();
       if (!active()) {
-        if (!ui || !app) schedule();
+        if (!ui) schedule();
         return;
       }
       sheetMotion(records);
@@ -2210,30 +2045,26 @@ export default {
       for (const a of both) said.delete(a);
       for (const el of touched) fresh.add(el);
       if (!relevant) return;
-      if (!app) return schedule();
-      const classic = app === 'classic';
-      if (classic) {
-        if (inLayers || route === 'settings') markAccent();
-        if (wide) {
-          beforePaint(tombstones);
-          markNotifications(touched);
-          if (location.pathname.startsWith('/i/jf/')) jfMarks();
-          if (route === 'explore') hideTrendAds(touched);
-          markHeader();
-        }
-        if (frame) {
-          frameMarks();
-          const name = route === 'profile' && document.querySelector('[data-testid="primaryColumn"] [data-testid="UserName"]');
-          if (name && !name.parentElement?.hasAttribute('data-rx-profile-head')) scan();
-        }
-        if (newRow) newPostsRow();
-        if (rowCell?.querySelector('[data-rx-newposts]') && !rowCell.previousElementSibling && rowCell.nextElementSibling && !added.has(rowCell.nextElementSibling) && window.scrollY < 600 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          const h = rowCell.getBoundingClientRect().height;
-          if (h > 0 && h < 120) {
-            const timing = { duration: 220, easing: EASE };
-            for (let c: Element | null = rowCell.nextElementSibling; c; c = c.nextElementSibling) c.animate({ translate: [`0 ${-h}px`, '0 0'] }, timing);
-            rowCell.animate({ opacity: [0, 0, 1], offset: [0, 0.5, 1] }, timing);
-          }
+      if (inLayers || route === 'settings') markAccent();
+      if (wide) {
+        beforePaint(tombstones);
+        markNotifications(touched);
+        if (location.pathname.startsWith('/i/jf/')) jfMarks();
+        if (route === 'explore') hideTrendAds(touched);
+        markHeader();
+      }
+      if (frame) {
+        frameMarks();
+        const name = route === 'profile' && document.querySelector('[data-testid="primaryColumn"] [data-testid="UserName"]');
+        if (name && !name.parentElement?.hasAttribute('data-rx-profile-head')) scan();
+      }
+      if (newRow) newPostsRow();
+      if (rowCell?.querySelector('[data-rx-newposts]') && !rowCell.previousElementSibling && rowCell.nextElementSibling && !added.has(rowCell.nextElementSibling) && window.scrollY < 600 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const h = rowCell.getBoundingClientRect().height;
+        if (h > 0 && h < 120) {
+          const timing = { duration: 220, easing: EASE };
+          for (let c: Element | null = rowCell.nextElementSibling; c; c = c.nextElementSibling) c.animate({ translate: [`0 ${-h}px`, '0 0'] }, timing);
+          rowCell.animate({ opacity: [0, 0, 1], offset: [0, 0.5, 1] }, timing);
         }
       }
       const composer = newComposer && (reading() || !!document.querySelector('[data-testid="toolBar"]'));
@@ -2246,19 +2077,17 @@ export default {
       if (news.length || composer) metaLines(composer || inLayers);
       if (posts.size) {
         for (const a of posts) fillNames(a.querySelectorAll('[data-testid="User-Name"]'));
-        if (classic) ledger(posts);
+        ledger(posts);
         codeText(posts);
         moreMarks(posts);
       }
       if (wide) {
         modules(touched);
-        if (classic) {
-          if (frame && route === 'profile') profileHead();
-          if (newComposer && route === 'home') hideHomeComposer();
-          classicMarks(touched);
-        }
+        if (frame && route === 'profile') profileHead();
+        if (newComposer && route === 'home') hideHomeComposer();
+        classicMarks(touched);
       }
-      if (classic) rowMarks(both, both);
+      rowMarks(both, both);
       if (wide && route === 'profile') profileMeta(records);
       if (reading()) replyingRows(touched);
       if (route === 'status') {
@@ -2318,11 +2147,4 @@ function readSettings(): Settings {
   const s = { ...sanitize(copy ?? DEFAULTS), enabled: true };
   GM_setValue(KEY, s);
   return s;
-}
-
-function clock(at: number) {
-  const d = new Date(at);
-  const today = new Date().toDateString() === d.toDateString();
-  const hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-  return today ? hm : `${d.toLocaleDateString([], { weekday: 'short' }).toLowerCase()} ${hm}`;
 }

@@ -303,7 +303,6 @@ function measure() {
   const aside = document.querySelector('[data-testid="sidebarColumn"], main ~ aside');
   return {
     rx: html.hasAttribute('data-rx'),
-    app: html.dataset.rxApp ?? null,
     route: html.dataset.rxRoute ?? null,
     url: location.pathname,
     title: document.title,
@@ -519,7 +518,7 @@ for (const pg of PAGES) {
     const row: Row = { name: pg.name, path: pg.path, shots, errors: [...errors], hover, tabs, ...m };
     rows.push(row);
     const flags = [...findings(row).map(([label, list]) => list.length && `${label} ${list.length}`), pg.media && m.mediaH < 200 && `MEDIA ${m.mediaH}px tall`, m.overflowX > 0 && `overflow ${m.overflowX}`, m.sidebar && 'sidebar'].filter(Boolean);
-    console.log(`${pg.name.padEnd(20)} app=${m.app} route=${m.route} ${m.url}  ${flags.length ? '✗ ' + flags.join(', ') : '✓'}`);
+    console.log(`${pg.name.padEnd(20)} route=${m.route} ${m.url}  ${flags.length ? '✗ ' + flags.join(', ') : '✓'}`);
   } catch (e) {
     console.log(`${pg.name.padEnd(20)} FAILED ${(e as Error).message.split('\n')[0]}`);
   }
@@ -570,7 +569,7 @@ writeFileSync(
 ${all
   .map((r) => {
     const bad = [...lines(findings(r)), r.overflowX > 0 ? `overflow-x ${r.overflowX}px` : '', r.sidebar ? 'sidebar visible' : '', ...r.errors.map((e) => `error ${e}`)].filter(Boolean);
-    return `<h2 id="${r.name}">${r.name} · /${esc(r.path)} · app=${r.app} route=${r.route} · gutters ${r.gutters.join(', ')}</h2>${r.shots.map((s) => `<a href="${s}"><img src="${s}"></a>`).join(' ')}${bad.length ? `<pre>${esc(bad.join('\n'))}</pre>` : '<p class=ok>✓ clean</p>'}`;
+    return `<h2 id="${r.name}">${r.name} · /${esc(r.path)} · route=${r.route} · gutters ${r.gutters.join(', ')}</h2>${r.shots.map((s) => `<a href="${s}"><img src="${s}"></a>`).join(' ')}${bad.length ? `<pre>${esc(bad.join('\n'))}</pre>` : '<p class=ok>✓ clean</p>'}`;
   })
   .join('\n')}`,
 );

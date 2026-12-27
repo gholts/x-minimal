@@ -1,3 +1,409 @@
+html[data-rx]::selection {
+  background: var(--rx-select, color-mix(in srgb, var(--rx-accent) 26%, transparent));
+}
+html[data-rx] main a:is([href$='/following'], [href$='/followers'], [href$='/verified_followers']) {
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-meta) !important;
+  line-height: var(--rx-lead-xs);
+  letter-spacing: 0 !important;
+}
+html[data-rx] main a:is([href$='/following'], [href$='/followers'], [href$='/verified_followers']) > span,
+html[data-rx] main a:is([href$='/following'], [href$='/followers'], [href$='/verified_followers']) > span > span {
+  font-size: inherit !important;
+  font-weight: 400 !important;
+}
+@media (min-width: 1000px) {
+  html:not([data-rx-route='chat']) [data-rx-navcol] {
+    display: none !important;
+  }
+}
+:is([role='tablist'] > [role='presentation']:has([data-testid='grokImgGen']), a[aria-label*='Grok'], button[aria-label*='Grok'], a[href='/i/grok'], a[href^='https://grok.com'], [aria-label='Send money'], [data-rx-hide]),
+html[data-rx-badges='hide'] [aria-label^='Verified'],
+html:not(#rx) [data-rx-meta] svg {
+  display: none !important;
+}
+html:not(#rx) [data-rx-meta] {
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-meta) !important;
+  color: var(--rx-ink-3) !important;
+  margin-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+  column-gap: 8px;
+}
+html:not(#rx) [data-rx-meta] * {
+  font-size: inherit !important;
+}
+html:not(#rx) [data-rx-meta] :is(a, span, button, div) {
+  color: inherit !important;
+  font-family: inherit !important;
+  font-weight: 400 !important;
+}
+html:not(#rx) [data-rx-meta] a,
+html:not(#rx) [data-rx-meta] [role='button'],
+html:not(#rx) button[data-rx-meta] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rx-line-2);
+}
+:is(button, [role='button'], a):is([aria-label='Previous'], [aria-label='Next'], [aria-label^='Previous slide'], [aria-label^='Next slide']) {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  border: 0 !important;
+  background-color: var(--rx-material) !important;
+  box-shadow: var(--rx-edge) !important;
+  border-radius: var(--rx-r-pill) !important;
+  color: var(--rx-ink) !important;
+  transition: background-color var(--rx-fast) var(--rx-ease), opacity var(--rx-fast) var(--rx-ease);
+}
+:is(button, [role='button'], a):is([aria-label='Previous'], [aria-label='Next'], [aria-label^='Previous slide'], [aria-label^='Next slide']):hover {
+  background-color: var(--rx-elev) !important;
+}
+:is(button, [role='button'], a):is([aria-label='Previous'], [aria-label='Next'], [aria-label^='Previous slide'], [aria-label^='Next slide']) > div,
+:is(button, [role='button'], a):is([aria-label='Previous'], [aria-label='Next'], [aria-label^='Previous slide'], [aria-label^='Next slide']) > div > div,
+:is(button, [role='button'], a):is([aria-label='Previous'], [aria-label='Next'], [aria-label^='Previous slide'], [aria-label^='Next slide']) > div > span {
+  background-color: transparent !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+:is(button, [role='button'], a):is([aria-label='Previous'], [aria-label='Next'], [aria-label^='Previous slide'], [aria-label^='Next slide']) svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--rx-ink) !important;
+  fill: currentColor;
+}
+html:not(#rx) [data-testid='HoverCard'] [data-rx-name] {
+  font-family: var(--rx-sans) !important;
+}
+html:not(#rx) [data-testid='HoverCard'] [data-rx-handle],
+html:not(#rx) [data-testid='HoverCard'] a:is([href$='/following'], [href$='/followers'], [href$='/verified_followers']) span {
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-meta) !important;
+  font-weight: 400 !important;
+}
+html:not(#rx) [data-testid='HoverCard'] a:is([href$='/following'], [href$='/followers'], [href$='/verified_followers']) > span:first-child span {
+  color: var(--rx-ink) !important;
+  font-weight: 500 !important;
+}
+html:not(#rx) [data-testid='HoverCard'] :is([data-testid$='-follow'], [data-testid$='-unfollow'], button[role='button']:not([aria-label])) {
+  border-radius: var(--rx-r-pill) !important;
+  min-height: 32px !important;
+}
+html:not(#rx) [data-testid='HoverCard'] :is([data-testid$='-follow'], [data-testid$='-unfollow']) span {
+  font-size: var(--rx-text-sm) !important;
+}
+html[data-rx-avatars='mono']:not(#rx) [data-testid='HoverCard'] img {
+  filter: grayscale(1) contrast(1.04);
+}
+[role='tooltip'] [dir] {
+  background-color: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  font-family: var(--rx-sans) !important;
+  font-size: calc(var(--rx-meta) - 1px) !important;
+  line-height: var(--rx-lead-xs) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  color: var(--rx-bg) !important;
+}
+[data-rx-header] {
+  transition: transform var(--rx-slow) var(--rx-ease), opacity var(--rx-slow) var(--rx-ease) !important;
+  will-change: transform;
+}
+html[data-rx-scroll='down']:not([data-rx-route='chat']) [data-rx-header] {
+  transform: translateY(-110%);
+  opacity: 0;
+  pointer-events: none;
+}
+:is([role='group'] :is(button, a)[data-testid], [data-testid$='-follow'], [data-testid$='-unfollow'], [data-testid='tweetButtonInline'], [data-testid='tweetButton']) {
+  transition: transform var(--rx-fast) var(--rx-ease), color var(--rx-fast) var(--rx-ease), background-color var(--rx-fast) var(--rx-ease), opacity var(--rx-fast) var(--rx-ease);
+}
+:is([role='group'] :is(button, a)[data-testid], [data-testid$='-follow'], [data-testid$='-unfollow'], [data-testid='tweetButtonInline'], [data-testid='tweetButton']):active {
+  transform: scale(0.96);
+}
+[data-testid='tweetText'] {
+  text-wrap: pretty;
+}
+:is(main h1, main h2, [data-testid='primaryColumn'] h2) {
+  text-wrap: balance;
+}
+.r-o7ynqc {
+  transition-duration: var(--rx-fast);
+  transition-timing-function: var(--rx-ease);
+}
+[role='menu'] [role^='menuitem'] {
+  background-color: transparent !important;
+  transition: background-color var(--rx-fast) var(--rx-ease);
+  min-height: 0 !important;
+  padding: 7px 12px !important;
+  border-radius: var(--rx-r-sm) !important;
+  gap: 0 !important;
+}
+[role='menu'] [role^='menuitem']:hover {
+  background-color: var(--rx-hover) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+[role='menu'] [role^='menuitem'] [dir] {
+  letter-spacing: var(--rx-track);
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+[role='menu'] [role^='menuitem'] svg {
+  width: 17px !important;
+  height: 17px !important;
+  color: var(--rx-ink-2) !important;
+}
+[role='menu'] [role^='menuitem']:hover svg,
+[role='menu'] [role^='menuitem'][aria-checked='true'] svg,
+[role='menu'] [role^='menuitem'] [aria-checked='true'] svg,
+[data-testid='tweetText'] a:is([href^='/hashtag'], [href^='/search']):hover,
+html:not(#rx) [data-rx-sort]:hover span,
+html:not(#rx) [data-rx-sort]:hover svg {
+  color: var(--rx-ink) !important;
+}
+[data-rx-popover] :is(span, div) {
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-text-sm) !important;
+  line-height: var(--rx-lead) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-2) !important;
+  text-transform: var(--rx-case, lowercase);
+}
+[data-rx-popover] [data-rx-pop-title] {
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-text-xs) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0;
+  color: var(--rx-ink-3) !important;
+}
+[data-rx-popover] svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+[role='progressbar']:not([aria-valuenow]):has(svg circle) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 26px;
+}
+[role='progressbar']:not([aria-valuenow]) svg {
+  animation: rx-late 1ms 400ms both;
+}
+@keyframes rx-late {
+  from { visibility: hidden; }
+}
+#placeholder {
+  background-color: var(--rx-bg) !important;
+}
+#placeholder svg {
+  display: none !important;
+}
+[role='progressbar']:not([aria-valuenow]) svg circle {
+  stroke: var(--rx-ink-3) !important;
+}
+[role='progressbar']:not([aria-valuenow]) svg circle:first-of-type {
+  stroke: var(--rx-line) !important;
+}
+[role='progressbar']:not([aria-valuenow]) svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+:is([data-rx-more], [data-testid='tweet-text-show-more-link']),
+html[data-rx] article[data-rx-pinned] > div > div > div:first-child,
+[role='menu'] [role='menuitem'] > div:first-child:has(> svg),
+html:not(#rx) :is(nav, [role='tablist']) [role='progressbar'],
+[data-rx-popover] a[href*='premium_sign_up'] {
+  display: none !important;
+}
+html:not(#rx)[data-theme='light'] {
+  --rx-elev: var(--rx-surface);
+  --rx-material: color-mix(in srgb, var(--rx-surface) 76%, transparent);
+}
+html:not(#rx) [data-rx-popover] {
+  background-color: var(--rx-elev) !important;
+  backdrop-filter: none !important;
+  box-shadow: var(--rx-edge), var(--rx-shadow) !important;
+  border: 0 !important;
+  border-radius: var(--rx-r-lg) !important;
+}
+[role='menu'] [role='separator'],
+[role='menu'] hr {
+  background-color: var(--rx-line) !important;
+  border-color: var(--rx-line) !important;
+}
+html:not(#rx) [data-testid='tweetText'] a[href^='https://t.co'] {
+  color: var(--rx-ink) !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rx-ink-3) !important;
+  transition: text-decoration-color var(--rx-fast) var(--rx-ease);
+}
+[data-testid='tweetText'] a[href^='https://t.co']::after {
+  content: '↗';
+  display: inline-block;
+  margin-inline-start: 3px;
+  font-size: 0.9em;
+  line-height: 1;
+  color: var(--rx-ink-3);
+  text-decoration: none;
+  transition: color var(--rx-fast) var(--rx-ease), transform var(--rx-slow) var(--rx-ease);
+}
+[data-testid='tweetText'] a[href^='https://t.co']:hover::after {
+  color: var(--rx-ink);
+  transform: translate(1px, -1px);
+}
+[data-testid='tweetText'] a[href^='/']:not([href^='/hashtag']):not([href^='/search']) {
+  color: var(--rx-ink) !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+}
+[data-testid='tweetText'] a[href^='/']:not([href^='/hashtag']):not([href^='/search']):hover {
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--rx-line-2) !important;
+}
+[data-testid='tweetText'] a:is([href^='/hashtag'], [href^='/search']) {
+  text-decoration: none !important;
+  font-weight: inherit !important;
+}
+article:not([data-rx-focal]) [data-rx-un3] {
+  position: relative;
+}
+article:not([data-rx-focal]) [data-rx-caret] {
+  position: absolute !important;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0 !important;
+}
+[data-rx-menu-head],
+[data-rx-menu-head] * {
+  background-color: transparent !important;
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-text-xs) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-3) !important;
+}
+[data-rx-menu-head] {
+  border-bottom: 1px solid var(--rx-line) !important;
+  padding-block: 6px 8px !important;
+  min-height: 0 !important;
+}
+html:not(#rx) [data-rx-sort] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px;
+  text-decoration: none !important;
+  background: transparent !important;
+}
+html:not(#rx) [data-rx-sort] span {
+  font-family: var(--rx-sans) !important;
+  font-size: var(--rx-meta) !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-2) !important;
+  text-transform: var(--rx-case, lowercase);
+  text-decoration: none !important;
+}
+html:not(#rx) [data-rx-sort] svg {
+  display: inline-block !important;
+  width: 12px !important;
+  height: 12px !important;
+  color: var(--rx-ink-3) !important;
+}
+html:not(#rx) article[data-rx-hasmore] [data-testid='tweetText']:not([role='link'] *)::after {
+  content: '\2009…\00a0more';
+  white-space: nowrap;
+  color: var(--rx-ink-2);
+  cursor: pointer;
+  transition: color var(--rx-fast) var(--rx-ease);
+}
+html:not(#rx) article[data-rx-hasmore] [data-testid='tweetText']:not([role='link'] *):hover::after {
+  color: var(--rx-ink);
+}
+html:not(#rx) [data-rx-date],
+html:not(#rx) [data-rx-date] * {
+  font-size: 0 !important;
+}
+html:not(#rx) [data-rx-date]::after {
+  content: attr(data-rx-date);
+  font-family: var(--rx-sans);
+  color: var(--rx-ink-3);
+}
+html:not(#rx) article[data-rx-pinned] [data-rx-time]::before {
+  content: 'pinned' !important;
+  display: inline-block;
+  margin-inline-start: 6px;
+  margin-inline-end: 10px;
+  font-family: var(--rx-sans);
+  vertical-align: baseline !important;
+  line-height: 1 !important;
+  font-weight: 400 !important;
+  color: var(--rx-ink-3) !important;
+}
+article[data-rx-unveil] [data-testid='tweetText'] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 3em), transparent) !important;
+  mask-repeat: no-repeat;
+  animation: rx-unveil 300ms var(--rx-ease) both;
+}
+@keyframes rx-unveil {
+  from { mask-size: 100% calc(var(--rx-h0, 0px) + 2.6em); }
+  to { mask-size: 100% calc(100% + 3em); }
+}
+[role='menu'] {
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: 280px !important;
+}
+[role='menu'] [role='menuitem']:has(> div:first-child > svg) > div:not(:first-child) {
+  margin-inline-start: 0 !important;
+  padding-inline-start: 0 !important;
+}
+[role='menu'] [data-rx-danger-list] {
+  display: flex !important;
+  flex-direction: column !important;
+}
+[role='menu'] [data-rx-danger] {
+  order: 99;
+  margin-top: 6px !important;
+  position: relative;
+}
+[role='menu'] [data-rx-danger]::before {
+  content: '';
+  position: absolute;
+  inset: -4px 6px auto;
+  height: 1px;
+  background: var(--rx-line);
+}
+[role='menu'] [data-rx-danger] [dir] {
+  color: var(--rx-danger) !important;
+}
+[role='menu'] [data-rx-danger] ~ [data-rx-danger] {
+  margin-top: 0 !important;
+}
+[role='menu'] [data-rx-danger] ~ [data-rx-danger]::before {
+  content: none;
+}
+[data-rx-popover] svg[data-testid='icon-verified'],
+[data-rx-popover] svg {
+  color: var(--rx-ink-3) !important;
+  fill: currentColor;
+}
+[data-rx-popover] a,
+[data-rx-popover] a span {
+  color: var(--rx-ink) !important;
+}
 .r-37j5jr,
 [dir],
 input,
@@ -326,14 +732,6 @@ button[aria-label='Everyone can reply'] svg {
   min-height: 30px !important;
   min-width: 30px !important;
 }
-[data-testid='cellInnerDiv'][data-rx-mark]::before {
-  content: attr(data-rx-mark);
-  display: block;
-  padding: 16px var(--rx-row-px);
-  font: 400 var(--rx-meta) / var(--rx-lead-xs) var(--rx-sans);
-  color: var(--rx-ink);
-  background: linear-gradient(var(--rx-line-2), var(--rx-line-2)) right var(--rx-row-px) top 50% / calc(100% - var(--rx-row-px) * 2 - 180px) 1px no-repeat;
-}
 #layers [role='dialog'][aria-labelledby='modal-header'],
 #layers [aria-modal='true'] [aria-labelledby='modal-header'] {
   border-radius: var(--rx-r-xl) !important;
@@ -595,7 +993,6 @@ article[data-rx-pinned] [data-testid='socialContext'] * {
 article[data-rx-pinned] > div > div > div:first-child svg,
 html[data-rx-banner='off'] [data-testid='primaryColumn'] a[href$='/header_photo'],
 :is([data-testid='ownProfilePaymentsButton'], [data-testid$='PaymentsButton']),
-html[data-rx-on-actions] [role='tooltip'],
 html[data-rx-route='home'][data-rx-hometabs='hide'] [aria-label='Home timeline'] > [data-rx-header] > div:first-child,
 :is([data-testid$='-subscribe'], [data-testid='subscribeButton'], button[aria-label^='Subscribe']),
 [data-testid='inline_reply_offscreen'] .r-18kxxzh.r-1wron08.r-onrtq4,
@@ -1169,16 +1566,6 @@ article [data-testid='card.layoutSmall.detail'] > *:not(:first-child) [dir] {
   color: var(--rx-ink) !important;
   -webkit-line-clamp: 2 !important;
 }
-html:not(#rx) article [data-rx-quote]::before {
-  position: absolute;
-  left: 0;
-  top: 12px;
-  bottom: 12px;
-  width: 1px;
-  background: var(--rx-line-2);
-  pointer-events: none;
-  z-index: 1;
-}
 html:not(#rx) article [data-rx-quote] :is([data-testid='tweetPhoto'], [data-testid='videoPlayer']) {
   border-radius: var(--rx-r-sm) !important;
   overflow: hidden;
@@ -1388,14 +1775,6 @@ article[data-testid='notification'] [data-testid='icon-verified'] {
 }
 main article:not([data-rx-focal]) [data-testid='tweetText'] {
   max-width: 31em;
-}
-html:not(#rx) article [data-rx-qbox] {
-  margin-inline: 12px 12px !important;
-  max-width: calc(100% - 24px);
-  border-radius: var(--rx-r-md) !important;
-}
-html:not(#rx) article [data-rx-qmedia]::before {
-  bottom: 0;
 }
 html:not(#rx) article [data-rx-quote] [data-testid='User-Name'] [dir],
 html:not(#rx) article [data-rx-quote] [data-testid='User-Name'] span {
@@ -2686,17 +3065,10 @@ html:not(#rx) [data-testid='inlinePrompt'] > div span {
   margin: 0 !important;
 }
 html:not(#rx) #layers [role='tooltip'] {
-  background-color: var(--rx-ink) !important;
-  border-radius: var(--rx-r-xs) !important;
-  padding: 3px 6px !important;
-  box-shadow: none !important;
   opacity: 1 !important;
 }
 html:not(#rx) #layers [role='tooltip'],
 html:not(#rx) #layers [role='tooltip'] span {
-  color: var(--rx-bg) !important;
-  font-size: var(--rx-text-xs) !important;
-  line-height: var(--rx-lead-xs) !important;
   font-weight: 400 !important;
   text-transform: var(--rx-case, lowercase);
 }
@@ -3045,7 +3417,7 @@ html:not(#rx) #layers form[role='search'] > div > div {
 }
 html:not(#rx) [data-rx-boosted] svg,
 html:not(#rx) article a[href$='/media_tags'] svg,
-html:not(#rx):not(#q) article [data-rx-quote] > div > [data-rx-qbox] :is(span, [dir], svg, button, [role='button']),
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox] :is(span, [dir], svg, button, [role='button']),
 html:not(#rx):not(#q):not(#z) #layers [role='tooltip'][data-rx-hide],
 html:not(#rx):not(#q):not(#z)[data-rx-on-actions] #layers [role='tooltip'],
 html[data-rx-route='grok']:not(#rx) main canvas,
@@ -3154,9 +3526,6 @@ html:not(#rx):not(#q) article [data-rx-quote] {
 html:not(#rx):not(#q) article [data-rx-quote]:hover {
   border-color: var(--rx-line-2) !important;
 }
-html:not(#rx):not(#q) article [data-rx-quote]::before {
-  content: none !important;
-}
 html:not(#rx):not(#q) article [data-rx-quote] > div {
   display: grid !important;
   grid-template: minmax(min-content, 18px) auto / minmax(0, 1fr) auto;
@@ -3169,6 +3538,17 @@ html:not(#rx):not(#q) article [data-rx-quote] > div {
 html:not(#rx):not(#q) article [data-rx-quote] > div > * {
   grid-column: 1;
   margin: 0 !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] > div > div:has(> .r-1q4bek2),
+html:not(#rx):not(#q) article [data-rx-quote] .r-1q4bek2 {
+  display: contents !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] .r-1q4bek2 > div {
+  grid-column: 1;
+  margin: 0 !important;
+}
+html:not(#rx):not(#q) article [data-rx-quote] .r-1q4bek2 [data-testid='tweetText'] {
+  margin-top: 4px !important;
 }
 html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qav] {
   display: flex !important;
@@ -3196,8 +3576,9 @@ html:not(#rx):not(#q) article [data-rx-quote] [data-testid='tweetText'] {
   line-height: var(--rx-lead) !important;
   color: var(--rx-ink) !important;
 }
-html:not(#rx):not(#q) article [data-rx-quote] > div > [data-rx-qbox] {
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox] {
   grid-column: 2;
+  margin: 0 !important;
   grid-row: 1 / span 2;
   width: 72px !important;
   height: 72px !important;
@@ -3205,7 +3586,7 @@ html:not(#rx):not(#q) article [data-rx-quote] > div > [data-rx-qbox] {
   border-radius: var(--rx-r-sm) !important;
   overflow: hidden;
 }
-html:not(#rx):not(#q) article [data-rx-quote] > div > [data-rx-qbox]::after {
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox]::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -3214,13 +3595,13 @@ html:not(#rx):not(#q) article [data-rx-quote] > div > [data-rx-qbox]::after {
   box-shadow: var(--rx-edge);
   pointer-events: none;
 }
-html:not(#rx):not(#q) article [data-rx-quote] > div > [data-rx-qbox]:hover {
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox]:hover {
   filter: brightness(1.2);
 }
-html:not(#rx):not(#q) article [data-rx-quote] > div > [data-rx-qbox]:has([data-testid='videoPlayer']) {
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox]:has([data-testid='videoPlayer']) {
   pointer-events: none;
 }
-html:not(#rx):not(#q) article [data-rx-quote] > div > [data-rx-qbox] :is(div, a, nav) {
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox] :is(div, a, nav) {
   width: 72px !important;
   height: 72px !important;
   min-width: 72px !important;
@@ -3232,7 +3613,7 @@ html:not(#rx):not(#q) article [data-rx-quote] > div > [data-rx-qbox] :is(div, a,
   border-radius: 0 !important;
   background-color: transparent !important;
 }
-html:not(#rx):not(#q) article [data-rx-quote] > div > [data-rx-qbox] :is(img, video) {
+html:not(#rx):not(#q) article [data-rx-quote] [data-rx-qbox] :is(img, video) {
   object-fit: cover !important;
   width: 72px !important;
   height: 72px !important;

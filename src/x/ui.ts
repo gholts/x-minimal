@@ -55,7 +55,6 @@ const TUNE: Tune[] = [
   { group: 'tune', section: 'posts', key: 'boosted', label: 'boosted posts', options: CHOICES.boosted, note: 'posts someone paid to push into your feed' },
 
   { group: 'tune', section: 'home', key: 'homeTabs', label: 'feed tabs', options: CHOICES.homeTabs, note: 'the for you and following bar at the top of home' },
-  { group: 'tune', section: 'home', key: 'marker', label: 'left-off line', options: ONOFF, note: 'in following, a line where you stopped reading last time' },
   { group: 'tune', section: 'home', key: 'railLists', label: 'lists link', options: ONOFF, note: 'lists in the left rail, under bookmarks' },
 
   { group: 'tune', section: 'general', key: 'enabled', label: 'kill switch', options: ['off', 'on'], show: { off: 'on', on: 'off' }, note: 'on is stock x (also ⌥⇧r or the violentmonkey menu)' },

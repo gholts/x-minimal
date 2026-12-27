@@ -61,19 +61,13 @@ async function read(name: string) {
       `${rule};corner-shape:${/pill|%/.test(radius) ? 'round' : 'var(--rx-corner)'}${important}`,
   );
 }
-const base = await read('base');
-const gated = base.split(/rx-gate\s*\{[^}]*\}/)[1]!;
-const sheets: Record<string, string> = {
-  base: compile(base, null),
-  classic: compile(gated + (await read('classic')), 'classic'),
-  next: compile(gated + (await read('next')), 'next'),
-};
+const classic = compile(await read('classic'));
 const css: BunPlugin = {
   name: 'css-text',
   setup(build) {
     build.onLoad({ filter: /\.css$/ }, async ({ path }) => {
       const name = basename(path, '.css');
-      return { contents: sheets[name] ?? (await read(name)), loader: 'text' };
+      return { contents: name === 'classic' ? classic : await read(name), loader: 'text' };
     });
   },
 };

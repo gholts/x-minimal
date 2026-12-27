@@ -1,8 +1,5 @@
-type App = 'next' | 'classic';
 type Alias = { name: string; op: string; v: string; attr: string };
 export const aliases: Alias[] = [];
-const NEXT = /\.x-[a-z]|\[data-engagement|\[data-slot|\[data-post-avatar|\[data-navigation-stop|\[data-pinned-timeline|\.text-(secondary|tertiary|primary|subtext|headline|body)|\[data-who-to-follow|\[data-ad-disclosure|\.sticky\b|\[data-icon|\.whitespace-pre|\[data-grok-composer|\[data-subscription|\[data-claim|\[data-spaces-dock|\.shadow-popup/;
-const CLASSIC = /data-testid|aria-label|role=|#layers|\.r-[a-z0-9]{5,}|data-rx-(?!route|app)|href|#react-root|\[dir/;
 const COMPOSER = /inline_reply|DraftEditor|toolBar|tweetTextarea|tweetButton|attachments|Add photos|Add a GIF/;
 const NOT_ONLY_COMPOSER = /\barticle\b|#layers :not|primaryColumn\] \[role='tab/;
 function groupOfSelector(sel: string): string {
@@ -14,7 +11,6 @@ function groupOfSelector(sel: string): string {
   if (/data-testid=['"]?(listCell|inlinePrompt|cellThumbnail)/.test(sel)) return 'lists';
   if (/data-testid=['"]?notification/.test(sel)) return 'notifications';
   if (/UserProfileHeader|data-rx-profile|data-rx-banner|data-rx-affil|data-rx-ptitle|data-testid=['"]?(UserName|UserJoinDate|UserUrl|UserLocation|userActions|editProfileButton)/.test(sel) && !/HoverCard|data-rx-hc/.test(sel)) return 'profile';
-  if (NEXT.test(sel) && !CLASSIC.test(sel)) return 'next';
   return 'base';
 }
 function splitTop(text: string, sep: string): string[] {
@@ -54,19 +50,8 @@ function firstTopIs(sel: string): [number, number] | null {
   }
   return null;
 }
-function rewrite(sel: string, app: App | null): string[] {
+function rewrite(sel: string): string[] {
   let out = [sel.trim()];
-  if (app === 'classic') {
-    out = out.flatMap((x) => {
-      if (!NEXT.test(x) || x.includes('[data-rx-an]') || /:not\([^)]*(\.x-|\.text-|data-slot|data-engagement)/.test(x)) return [x];
-      const at = firstTopIs(x);
-      if (!at) return [];
-      const args = splitTop(x.slice(at[0] + 4, at[1]), ',').map((a) => a.trim()).filter((a) => !NEXT.test(a));
-      if (!args.length) return [];
-      const y = `${x.slice(0, at[0])}:is(${args.join(',')})${x.slice(at[1] + 1)}`;
-      return NEXT.test(y.replace(`:is(${args.join(',')})`, '')) ? [] : [y];
-    });
-  }
   out = out.flatMap((x) => {
     const at = firstTopIs(x);
     if (!at) return [x];
@@ -116,7 +101,7 @@ function near(sel: string): string {
     x.split('(').length !== x.split(')').length ? all : `${x}${open}${splitTop(y, ',').map((a) => `${a}:where(${x} *)`).join(',')}${close}`,
   );
 }
-export function compile(css: string, app: App | null): string {
+export function compile(css: string): string {
   let out = '';
   let depth = 0;
   let start = 0;
@@ -131,11 +116,10 @@ export function compile(css: string, app: App | null): string {
         continue;
       }
       const by = new Map<string, string[]>();
-      for (const sel of splitTop(rule.slice(0, brace), ',').flatMap((x) => rewrite(x, app))) {
+      for (const sel of splitTop(rule.slice(0, brace), ',').flatMap((x) => rewrite(x))) {
         const group = groupOfSelector(sel);
-        if (app === 'classic' && group === 'next') continue;
         const gated = group !== 'composer' ? sel : /^html\b/.test(sel) ? sel.replace('html', 'html:where([rx-composer])') : `:where(html[rx-composer]) ${sel}`;
-        const tag = /base|next|composer/.test(group) ? '' : `/*${group}*/`;
+        const tag = /base|composer/.test(group) ? '' : `/*${group}*/`;
         by.set(tag, [...(by.get(tag) ?? []), aliasTestids(near(gated))]);
       }
       for (const [tag, sels] of by) out += `${tag}${sels.join(',')}${rule.slice(brace)}\n`;

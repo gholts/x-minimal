@@ -1,19 +1,16 @@
-type Ctx = { app: string | null; route: string };
-
 const PAGE: Record<string, string> = {
   home: 'home', status: 'a post', profile: 'a profile', explore: 'explore or search', notifications: 'notifications',
   chat: 'chat', bookmarks: 'bookmarks', settings: 'settings', grok: 'grok', media: 'the photo or video viewer', modal: 'a dialog',
 };
 
-export function issueUrl(ctx: Ctx, kind: 'page' | 'popup'): string {
-  const page = kind === 'popup' ? 'a menu, hover card or popup' : (PAGE[ctx.route] ?? 'another page');
-  const where = `${page} (${ctx.app === 'classic' ? "X's classic app" : ctx.app === 'next' ? "X's new app" : "X's app not detected"})`;
+export function issueUrl(route: string, kind: 'page' | 'popup'): string {
+  const page = kind === 'popup' ? 'a menu, hover card or popup' : (PAGE[route] ?? 'another page');
   const browserName = /(Edg|OPR|Chrome)\/(\d+)/.exec(navigator.userAgent);
   const os = /Mac/.test(navigator.platform) ? 'macOS' : /Win/.test(navigator.platform) ? 'Windows' : /Linux/.test(navigator.platform) ? 'Linux' : navigator.platform;
   const q = new URLSearchParams({
     template: 'bug.yml',
     title: `[${page}] `,
-    page: where,
+    page,
     version: GM_info.script.version,
     browser: `${browserName ? `${{ Edg: 'Edge', OPR: 'Opera', Chrome: 'Chrome' }[browserName[1]!]} ${browserName[2]}` : 'unknown'} on ${os}`,
   });
@@ -26,21 +23,21 @@ const MAX_ROWS = 4;
 // A GitHub issue holds 65,536 characters in all.
 const MAX_CHARS = 50_000;
 
-export async function capture(ctx: Ctx & { settings: unknown }): Promise<string> {
+export async function capture(route: string, settings: unknown): Promise<string> {
   const ua = /(Edg|OPR|Chrome)\/[\d.]+/.exec(navigator.userAgent)?.[0] ?? 'browser';
   const lines = [
     `x-minimal report · v${GM_info.script.version} · ${ua} · ${navigator.platform} · names, text and links removed`,
-    `settings ${JSON.stringify(ctx.settings)}`,
-    `page ${safePath(location.pathname)} · app=${ctx.app} route=${ctx.route} · ${innerWidth}x${innerHeight}`,
+    `settings ${JSON.stringify(settings)}`,
+    `page ${safePath(location.pathname)} · route=${route} · ${innerWidth}x${innerHeight}`,
     `html ${attrs(document.documentElement)}`,
     `body bg=${getComputedStyle(document.body).backgroundColor}`,
     '',
   ];
   const roots = {
     layers: document.getElementById('layers'),
-    nav: document.querySelector('header[role="banner"], [data-rx-navcol]'),
+    nav: document.querySelector('header[role="banner"]'),
     main: document.querySelector('main'),
-    aside: document.querySelector('[data-testid="sidebarColumn"], main ~ aside'),
+    aside: document.querySelector('[data-testid="sidebarColumn"]'),
   };
   for (const [name, el] of Object.entries(roots)) {
     if (!el) continue;
@@ -58,7 +55,7 @@ export async function capture(ctx: Ctx & { settings: unknown }): Promise<string>
   } catch {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-    a.download = `x-minimal-capture-${ctx.route || 'page'}.txt`;
+    a.download = `x-minimal-capture-${route || 'page'}.txt`;
     a.click();
     return `saved a ${kb} KB report as a file, with names and text left out`;
   }
@@ -139,7 +136,7 @@ const SAFE = /^(role|type|dir|tabindex|data-slot|data-state|data-theme|data-inde
 // X's own pages: any other first segment is somebody's handle.
 const SYSTEM = new Set(['home', 'explore', 'search', 'notifications', 'messages', 'i', 'settings', 'compose', 'jobs', 'tos', 'privacy', 'hashtag', 'intent', 'login', 'logout', 'follower_requests']);
 // Marks that only ever hold one of our own fixed words; every other mark, and any added later, is reported as its length.
-const SAFE_RX = new Set(['data-rx-app', 'data-rx-route', 'data-rx-scroll', 'data-rx-run', 'data-rx-kind', 'data-rx-hide', 'data-rx-jf', 'data-rx-phrow', 'data-rx-layer', 'data-rx-sys', 'data-rx-font', 'data-rx-density', 'data-rx-badges', 'data-rx-links', 'data-rx-hometabs', 'data-rx-counts', 'data-rx-banner', 'data-rx-avatars']);
+const SAFE_RX = new Set(['data-rx-route', 'data-rx-scroll', 'data-rx-run', 'data-rx-kind', 'data-rx-hide', 'data-rx-jf', 'data-rx-phrow', 'data-rx-layer', 'data-rx-sys', 'data-rx-font', 'data-rx-density', 'data-rx-badges', 'data-rx-links', 'data-rx-hometabs', 'data-rx-counts', 'data-rx-banner', 'data-rx-avatars']);
 const ids = (v: string) => v.replace(/[0-9a-f]{8}-[0-9a-f-]{20,}/gi, '#').replace(/\d{5,}/g, '#');
 
 function safePath(path: string) {

@@ -1,4 +1,4 @@
-# Labels each "Something looks wrong" report from its own answers: the page, X's app, whether stock X does it too,
+# Labels each "Something looks wrong" report from its own answers: the page, whether stock X does it too,
 # and "needs outline" until a page outline is pasted. Labels come from a fixed list, so no report can make up new
 # ones. Reads the issue text in JavaScript only (nothing from it reaches a shell); the action is pinned to a commit.
 name: Label reports
@@ -33,14 +33,12 @@ jobs:
             const PAGES = [['popup', 'popup'], ['menu', 'popup'], ['hover card', 'popup'], ['photo or video', 'viewer'], ['dialog', 'dialog'], ['post', 'post'], ['profile', 'profile'], ['home', 'home'], ['explore', 'explore'], ['search', 'explore'], ['notification', 'notifications'], ['chat', 'chat'], ['bookmark', 'bookmarks'], ['setting', 'settings'], ['grok', 'grok']];
             const hit = PAGES.find(([k]) => page.includes(k));
             if (hit) want.add(`page: ${hit[1]}`);
-            if (page.includes('classic app')) want.add("x: classic app");
-            if (page.includes('new app')) want.add("x: new app");
             if (field('Does it happen with X–Minimal turned off?').startsWith('Yes')) want.add('stock x too');
             const outline = field('Page outline').replace(/```\w*/g, '').trim();
             const { owner, repo } = context.repo;
             const issue_number = issue.number;
             if (!outline) want.add('needs outline');
             else if (current.has('needs outline')) await github.rest.issues.removeLabel({ owner, repo, issue_number, name: 'needs outline' }).catch(() => {});
-            const ALLOWED = new Set([...PAGES.map(([, v]) => `page: ${v}`), 'x: classic app', 'x: new app', 'stock x too', 'needs outline']);
+            const ALLOWED = new Set([...PAGES.map(([, v]) => `page: ${v}`), 'stock x too', 'needs outline']);
             const add = [...want].filter((l) => ALLOWED.has(l) && !current.has(l));
             if (add.length) await github.rest.issues.addLabels({ owner, repo, issue_number, labels: add });

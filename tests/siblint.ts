@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-// The Analytics sheet is on only on /i/account_analytics; the newer app has its own sheet.
-const ALLOW = /\[data-rx-an\]|^html\[data-rx-app='next'\]/;
+// The Analytics sheet is on only on /i/account_analytics.
+const ALLOW = /\[data-rx-an\]/;
 
 /** Splits at the top level (outside brackets) and keeps the separators, except spaces. */
 function split(text: string, separators: string) {
@@ -20,7 +20,7 @@ function split(text: string, separators: string) {
 }
 
 let bad = 0;
-for (const file of ['base.css', 'classic.css', 'next.css']) {
+for (const file of ['base.css', 'classic.css']) {
   const text = readFileSync(resolve(import.meta.dir, '../src/x', file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
   for (const m of text.matchAll(/([^{}]+)\{/g)) {
     const prelude = m[1]!.trimStart();

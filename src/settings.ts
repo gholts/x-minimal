@@ -2,7 +2,6 @@ export type Settings = { -readonly [K in keyof typeof CHOICES]: (typeof CHOICES)
   v: number;
   enabled: boolean;
   railLists: boolean;
-  marker: boolean;
 };
 
 export const DEFAULTS: Settings = {
@@ -21,7 +20,6 @@ export const DEFAULTS: Settings = {
   railLists: false,
   homeTabs: 'show',
   views: 'post',
-  marker: true,
 };
 
 export const KEY = 'rx:settings';
