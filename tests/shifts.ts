@@ -1,28 +1,17 @@
-// What moves when it shouldn't: walks the everyday flows on x.com (open a
-// post, go back, switch tabs, open and close the viewers and the composer)
-// and reports every layout shift the browser saw, with the elements that
-// moved. A page where nothing moves reports nothing. Read-only: it only navigates and clicks
-// links, tabs and close buttons.
-//
+// Every layout shift in the everyday flows, with the elements that moved.
 //   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/shifts.ts
-//   EXT=off bun --install=fallback tests/shifts.ts        # stock X, for comparison
+//   EXT=off (stock X)
 import type { Page } from 'playwright@1.64.1';
-import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { launch } from './browser';
+import { launch, signIn } from './browser';
 import { PROFILE } from './targets';
 
 const root = resolve(import.meta.dir, '..');
 const ctx = await launch(resolve(root, '.auth/profile'), {
   viewport: { width: 1440, height: 1000 },
   colorScheme: 'dark',
-  userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
 });
-const cookieFile = resolve(root, '.auth/cookies.json');
-if (existsSync(cookieFile)) {
-  const c = JSON.parse(readFileSync(cookieFile, 'utf8')) as Record<string, string>;
-  await ctx.addCookies(Object.entries(c).map(([name, value]) => ({ name, value, domain: '.x.com', path: '/', secure: true, httpOnly: name === 'auth_token', sameSite: (name === 'auth_token' ? 'None' : 'Lax') as 'None' | 'Lax' })));
-}
+await signIn(ctx);
 const p: Page = ctx.pages()[0] ?? (await ctx.newPage());
 
 await p.addInitScript(() => {
@@ -50,9 +39,6 @@ await p.addInitScript(() => {
   }).observe({ type: 'layout-shift', buffered: true });
 });
 
-// Stock X showing through: on every painted frame, a few cheap signs that a
-// part of the page is still as X drew it (its typeface, its action icons, its
-// 40px faces, the right sidebar, a post not yet read by x–minimal).
 await p.addInitScript(() => {
   const w = window as unknown as { __leaks: Record<string, number>; __frames: number };
   w.__leaks = {};
@@ -93,7 +79,7 @@ const off = process.env.EXT === 'off';
 await p.goto('https://x.com/home', { waitUntil: 'domcontentloaded', timeout: 45000 });
 await p.evaluate((off) => {
   const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
-  localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 9, ...s, ground: 'auto', enabled: !off }));
+  localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 11, ...s, enabled: !off }));
 }, off);
 
 let total = 0;
@@ -173,6 +159,6 @@ await step('load bookmarks', () => p.goto('https://x.com/i/bookmarks', { waitUnt
 console.log(`\ntotal shift ${total.toFixed(4)}, stock-showing frame hits ${leakFrames} (${off ? 'stock X' : 'x–minimal on'})`);
 await p.evaluate(() => {
   const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
-  localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 9, ...s, ground: 'auto', enabled: true }));
+  localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 11, ...s, enabled: true }));
 });
 await ctx.close();

@@ -1,7 +1,6 @@
 [fmt]
 singleQuote = true
 printWidth = 120
-# These still follow os6/x-minimal line for line, so its fixes merge cleanly.
 ignorePatterns = [
   "src/x/",
   "!src/x/send.ts",

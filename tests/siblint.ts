@@ -1,15 +1,8 @@
-// A guard for one expensive pattern. A rule with a sibling combinator whose LEFT side names no class, id or
-// attribute (`nav ~ div …`, `:first-child + div`, `div + div`, and `div:nth-child(2)`, which the loader turns into
-// `:first-child + div`) is filed by the browser under one catch-all set. Whenever a child is added to or removed
-// from any parent, every div/span under that parent is then re-checked. X adds and removes a post on each scroll
-// step, so one such rule in a sheet that is on while a timeline is on screen restyles the whole timeline over and
-// over: measured on a media-heavy profile, 13 whole-page restyles in a 40-step scroll against none on stock X.
-// Write `:not(:first-child)`, name the left side (`h2[role='heading'] + div`), or stamp a mark instead.
-//   bun tests/siblint.ts          exits 1 and lists offenders
+// `div + *`, with no class, id or attribute on the left side, makes Chrome re-check a whole timeline for every post X adds or removes.
+// Name the left side (`h2[role='heading'] + div`), write `:not(:first-child)`, or stamp a mark instead.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 const dir = resolve(import.meta.dir, '../src/x');
-// Allowed: sheets that are off wherever a timeline scrolls.
 const ALLOW: [RegExp, string][] = [
   [/\[data-rx-an\]/, 'Analytics sheet: on only on /i/account_analytics'],
   [/^html\[data-rx-app='next'\]/, 'the newer app: its own sheet'],
@@ -29,7 +22,6 @@ for (const file of ['base.css', 'classic.css', 'next.css']) {
       const t = tokens(sel);
       let why = '';
       for (let i = 1; i < t.length; i++) if ((t[i] === '+' || t[i] === '~') && !/[.#[]/.test(t[i - 1]!)) why = `"${t[i - 1]} ${t[i]}": the left side names no class or attribute`;
-      // the loader's own rewrite (index.ts, rewrite()): a top-level div/span/*:nth-child(2) becomes `:first-child + …`
       if (!why && t.some((x) => /^(div|span|\*)?:nth-child\(2\)/.test(x))) why = '":nth-child(2)" is rewritten to ":first-child + …"';
       if (why) { bad++; console.log(`${file}:${line}  ${why}\n    ${sel.slice(0, 200)}`); }
     }

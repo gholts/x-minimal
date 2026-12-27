@@ -1,5 +1,5 @@
-// Drives the built userscript on live (logged-out) x.com pages in Chromium and
-// writes screenshots to tests/screenshots. Run: X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/shots.ts
+// Signed-out screenshots of a profile and a post, in tests/screenshots.
+//   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/shots.ts
 import type { Page } from 'playwright@1.64.1';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -13,7 +13,6 @@ const ctx = await launch('', {
   viewport: { width: 1440, height: 1000 },
   deviceScaleFactor: 2,
   colorScheme: (process.env.SCHEME as 'dark' | 'light') ?? 'dark',
-  userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
 });
 
 async function settle(p: Page) {
@@ -30,7 +29,6 @@ async function report(p: Page, name: string) {
     focal: document.querySelectorAll('[data-rx-focal]').length,
     op: document.querySelectorAll('[data-rx-op]').length,
     hidden: document.querySelectorAll('[data-rx-hide]').length,
-    aside: document.querySelectorAll('[data-rx-aside]').length,
     bodyFont: getComputedStyle(document.querySelector('article [dir="auto"]') ?? document.body).fontFamily.slice(0, 40),
   }));
   console.log(name, JSON.stringify(r));
@@ -56,11 +54,7 @@ for (const [name, path] of [
   if (await head.count()) await head.screenshot({ path: `${out}/${name}-header-zoom.png` }).catch(() => {});
 }
 
-// Paper, set the way the palette would.
-await p.evaluate(() => {
-  const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
-  localStorage.setItem('gm:rx:settings', JSON.stringify({ ...s, ground: 'paper' }));
-});
+await p.emulateMedia({ colorScheme: 'light' });
 await p.reload({ waitUntil: 'domcontentloaded' });
 await settle(p);
 await report(p, 'status-paper');
@@ -89,10 +83,9 @@ await p.waitForTimeout(400);
 await p.screenshot({ path: `${out}/palette.png` });
 await p.keyboard.press('Escape');
 
-// x–minimal off, for the before/after.
 await p.evaluate(() => {
   const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
-  localStorage.setItem('gm:rx:settings', JSON.stringify({ ...s, enabled: false, ground: 'auto' }));
+  localStorage.setItem('gm:rx:settings', JSON.stringify({ ...s, enabled: false }));
 });
 await p.goto(`https://x.com/${STATUS}`, { waitUntil: 'domcontentloaded' });
 await settle(p);

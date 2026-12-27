@@ -1,15 +1,5 @@
-// ⌘K → "check styles" (dev builds): x–minimal checks itself in your own browser.
-// Two kinds of finding, sent to the maintainer's receiver like a capture:
-//  · leaks: anything on screen still in X's blue or X's own face (Chirp),
-//    which is what "this still looks like X" almost always comes down to;
-//  · parts: each designed piece (tags, toasts, pills, cards, the counts line,
-//    code, translation notes) measured against what it should compute to.
-// It reads computed styles only; it never clicks, types or changes anything.
-
 type Part = { name: string; sel: string; want: Record<string, string> };
 
-// Values are CSS; tokens (var(--rx-…)) are resolved on a probe element so
-// the comparison is in the same units the browser reports.
 const PARTS: Part[] = [
   { name: 'follows-you tag', sel: '[data-rx-follows]', want: { color: 'var(--rx-ink)', 'font-size': '12px' } },
   { name: 'toast', sel: '[data-testid="toast"]', want: { 'background-color': 'var(--rx-elev)' } },
@@ -29,7 +19,6 @@ const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'LINK', 'META', 'TEMPLATE',
 export function checkStyles(ctx: { app: string | null; route: string }): string {
   const out: string[] = [`x-minimal style check · ${location.pathname.replace(/\d{6,}/g, '#')} · app=${ctx.app} route=${ctx.route}`, ''];
 
-  // ── Parts ──
   const probe = document.createElement('div');
   probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
   document.body.append(probe);
@@ -58,58 +47,46 @@ export function checkStyles(ctx: { app: string | null; route: string }): string 
   }
   probe.remove();
 
-  // ── Leaks ──
-  const blue = new Map<string, { n: number; where: string; props: Set<string> }>();
-  const chirp = new Map<string, { n: number; where: string }>();
-  const roots = [document.querySelector('main'), document.getElementById('layers'), document.querySelector('header[role="banner"]')].filter(Boolean) as Element[];
+  type Found = { n: number; where: string; props: Set<string> };
+  const blue = new Map<string, Found>();
+  const chirp = new Map<string, Found>();
+  const lines = new Map<string, Found>();
+  const count = (into: Map<string, Found>, key: string, el: Element, prop = '') => {
+    const f = into.get(key) ?? { n: 0, where: path(el), props: new Set<string>() };
+    f.n++;
+    f.props.add(prop);
+    into.set(key, f);
+  };
   let seen = 0;
-  for (const root of roots) {
-    for (const el of root.querySelectorAll<HTMLElement>('*')) {
-      if (SKIP.has(el.tagName) || ++seen > 6000) continue;
-      if (el.closest('[data-testid="icon-verified"]') || el.matches('[data-testid="icon-verified"] *')) continue; // badges are X blue on purpose
-      if (!visible(el)) continue;
+  for (const root of [document.querySelector('main'), document.getElementById('layers'), document.querySelector('header[role="banner"]')]) {
+    for (const el of root?.querySelectorAll('*') ?? []) {
+      if (SKIP.has(el.tagName) || ++seen > 6000 || el.closest('[data-testid="icon-verified"]') || !visible(el)) continue;
       const cs = getComputedStyle(el);
       const key = sig(el);
       for (const prop of ['color', 'background-color', 'border-top-color', 'border-bottom-color'] as const) {
         if (prop === 'color' && !ownText(el)) continue;
         if (prop.startsWith('border') && parseFloat(cs.getPropertyValue(prop.replace('color', 'width'))) === 0) continue;
-        if (isXBlue(cs.getPropertyValue(prop))) {
-          const b = blue.get(key) ?? { n: 0, where: path(el), props: new Set<string>() };
-          b.n++;
-          b.props.add(prop);
-          blue.set(key, b);
-        }
+        if (isXBlue(cs.getPropertyValue(prop))) count(blue, key, el, prop);
       }
-      if (ownText(el) && /chirp/i.test(first(cs.fontFamily))) {
-        const c = chirp.get(key) ?? { n: 0, where: path(el) };
-        c.n++;
-        chirp.set(key, c);
-      }
+      if (ownText(el) && /chirp/i.test(first(cs.fontFamily))) count(chirp, key, el);
     }
   }
-  // ── Lines: every visible horizontal border in the column, by who draws it ──
-  const lines = new Map<string, { n: number; where: string; side: string }>();
-  for (const el of document.querySelectorAll<HTMLElement>('[data-testid="primaryColumn"] *, #layers *')) {
+  for (const el of document.querySelectorAll('[data-testid="primaryColumn"] *, #layers *')) {
     if (SKIP.has(el.tagName) || !visible(el)) continue;
     const cs = getComputedStyle(el);
     for (const side of ['top', 'bottom'] as const) {
       const w = parseFloat(cs.getPropertyValue(`border-${side}-width`));
       const c = cs.getPropertyValue(`border-${side}-color`);
-      if (w > 0 && cs.getPropertyValue(`border-${side}-style`) !== 'none' && !/rgba\(.*,\s*0\)|transparent/.test(c) && el.getBoundingClientRect().width > 120) {
-        const key = `${sig(el)} [${side}]`;
-        const l = lines.get(key) ?? { n: 0, where: path(el), side };
-        l.n++;
-        lines.set(key, l);
-      }
+      if (w > 0 && cs.getPropertyValue(`border-${side}-style`) !== 'none' && !/rgba\(.*,\s*0\)|transparent/.test(c) && el.getBoundingClientRect().width > 120) count(lines, `${sig(el)} [${side}]`, el);
     }
   }
-  out.push('', `── lines drawn (${lines.size}) ──`);
-  for (const [k, v] of [...lines].sort((a, b) => b[1].n - a[1].n).slice(0, 30)) out.push(`  ${v.n}× ${k}\n       at ${v.where}`);
-
-  out.push('', `── X blue still showing (${blue.size}) ──`);
-  for (const [k, v] of [...blue].sort((a, b) => b[1].n - a[1].n).slice(0, 25)) out.push(`  ${v.n}× ${k} [${[...v.props].join(', ')}]\n       at ${v.where}`);
-  out.push('', `── X's face (Chirp) still showing (${chirp.size}) ──`);
-  for (const [k, v] of [...chirp].sort((a, b) => b[1].n - a[1].n).slice(0, 25)) out.push(`  ${v.n}× ${k}\n       at ${v.where}`);
+  const list = (title: string, found: Map<string, Found>, max: number) => {
+    out.push('', `── ${title} (${found.size}) ──`);
+    for (const [k, v] of [...found].sort((a, b) => b[1].n - a[1].n).slice(0, max)) out.push(`  ${v.n}× ${k}${found === blue ? ` [${[...v.props].join(', ')}]` : ''}\n       at ${v.where}`);
+  };
+  list('lines drawn', lines, 30);
+  list('X blue still showing', blue, 25);
+  list("X's face (Chirp) still showing", chirp, 25);
   return out.join('\n');
 }
 
@@ -127,15 +104,12 @@ function norm(v: string) {
 function first(fam: string) {
   return (fam.split(',')[0] ?? '').trim().replace(/['"]/g, '').toLowerCase();
 }
-// X's brand blue and its tints: rgb(29,155,240), (29,161,242), (26,140,216)…
 function isXBlue(v: string) {
   const m = v.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);
   if (!m) return false;
   const [r, g, b, a] = [+m[1]!, +m[2]!, +m[3]!, m[4] === undefined ? 1 : +m[4]];
   return a > 0.05 && r < 70 && g > 120 && g < 180 && b > 200;
 }
-// A short, stable description: tag, testid, role, our marks, and the nearest
-// ancestor with a testid, so repeats group together.
 function sig(el: Element) {
   const own = desc(el);
   const anc = el.parentElement?.closest('[data-testid]');

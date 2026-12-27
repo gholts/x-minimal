@@ -1,35 +1,29 @@
-// The whole-site audit: drives the built userscript through every x.com page in
-// a signed-in Chromium, screenshots each one, and measures what the eye would
-// otherwise have to: gutter drift, X-blue and Chirp leaks, sideways overflow,
-// leftover sidebars. Read-only: it navigates and scrolls, never clicks an action.
+// Opens every x.com page in a signed-in Chromium with the built userscript, screenshots it and measures what the eye would. It never clicks an action.
 //
-//   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/audit.ts            # every page
-//   bun --install=fallback tests/audit.ts home chat status                         # some pages
-//   SCHEME=light bun --install=fallback tests/audit.ts                             # X's light theme
+//   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/audit.ts    # every page
+//   bun --install=fallback tests/audit.ts home chat status                    # some pages
+//   SCHEME=light, ANON=1 (signed out: X's newer app), THREAD=0 (skip the chat thread), W=1200 (window width)
 //
-// Sign-in: .auth/cookies.json  {"auth_token":"…","ct0":"…"}  (gitignored), or a
-// profile already signed in at .auth/profile. Without either it runs signed out
-// and only the public pages mean anything.
-// Results: tests/audit/<scheme>/*.png, report.json and index.html (a contact sheet).
+// Sign-in: .auth/cookies.json {"auth_token":"…","ct0":"…"} (gitignored), or a profile already signed in at
+// .auth/profile. Without either, only the public pages mean anything. Pages to open: see tests/targets.ts.
+// Results: tests/audit/<scheme>/*.png, report.json and index.html.
 import type { Page } from 'playwright@1.64.1';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { launch } from './browser';
+import { launch, signIn } from './browser';
 import { COMMUNITY, FOLLOWER, PHOTOS, PROFILE, QUIET, STATUS } from './targets';
 
 const root = resolve(import.meta.dir, '..');
 const scheme = (process.env.SCHEME as 'dark' | 'light') ?? 'dark';
 const out = resolve(root, 'tests/audit', scheme + (process.env.ANON ? '-next' : ''));
-// Signed-in screenshots, chat threads included: a folder only you can read.
 mkdirSync(resolve(root, 'tests/audit'), { recursive: true, mode: 0o700 });
 chmodSync(resolve(root, 'tests/audit'), 0o700);
 mkdirSync(out, { recursive: true });
 mkdirSync(resolve(root, '.auth/profile'), { recursive: true, mode: 0o700 });
-chmodSync(resolve(root, '.auth/profile'), 0o700); // a signed-in browser profile: yours alone
+chmodSync(resolve(root, '.auth/profile'), 0o700);
 
 const ME = process.env.ME ?? '';
 
-// name → path. `auth` pages are skipped when signed out.
 const PAGES: { name: string; path: string; auth?: boolean; wait?: string; media?: boolean; set?: Record<string, unknown> }[] = [
   { name: 'home', path: 'home', auth: true },
   { name: 'explore', path: 'explore', auth: true },
@@ -45,14 +39,12 @@ const PAGES: { name: string; path: string; auth?: boolean; wait?: string; media?
   { name: 'profile-media', path: `${PROFILE}/media`, auth: true },
   { name: 'profile-following', path: `${PROFILE}/following`, auth: true },
   { name: 'profile-followers', path: `${PROFILE}/followers`, auth: true },
-  // A profile that follows the signed-in account ("follows you" beside the handle). Skipped when not configured.
   ...(FOLLOWER ? [{ name: 'profile-follows', path: FOLLOWER, auth: true }] : []),
   ...(QUIET ? [{ name: 'profile-quiet', path: QUIET, auth: true }] : []),
   { name: 'explore-trending', path: 'explore/tabs/trending', auth: true },
   { name: 'chat-requests', path: 'i/chat/requests', auth: true },
   { name: 'status', path: STATUS },
   { name: 'status-quotes', path: `${STATUS}/quotes`, auth: true },
-  // The full-screen viewers. `media` makes the run fail the page if the photo or video is drawn smaller than 200px.
   ...(PHOTOS
     ? [
         { name: 'photos', path: PHOTOS, auth: true },
@@ -68,12 +60,10 @@ const PAGES: { name: string; path: string; auth?: boolean; wait?: string; media?
   { name: 'settings-display', path: 'i/display', auth: true },
   { name: 'grok', path: 'i/grok', auth: true },
   { name: 'premium', path: 'i/premium_sign_up', auth: true },
-  // Creator Studio (X's "jetfuel" pages: no test ids, scrambled classes).
   { name: 'creator-studio', path: 'i/jf/creators/studio', auth: true },
   { name: 'creator-inspiration', path: 'i/jf/creators/inspiration/top_posts', auth: true },
   { name: 'creator-academy', path: 'i/jf/creators/creator_academy', auth: true },
   { name: 'jobs', path: 'jobs', auth: true },
-  // Edge pages: less visited, each drawn by its own bit of X.
   { name: 'history', path: 'i/history', auth: true },
   { name: 'history-likes', path: 'i/history/likes', auth: true },
   { name: 'analytics', path: 'i/account_analytics', auth: true },
@@ -117,51 +107,34 @@ const PAGES: { name: string; path: string; auth?: boolean; wait?: string; media?
   { name: 'bookmark-folders', path: 'i/bookmarks/all', auth: true },
   { name: 'topics', path: 'i/topics/picker/home', auth: true },
   { name: 'verified-orgs', path: 'i/verified-orgs-signup', auth: true },
-  // Tune options, one page each with that option changed (`set` is merged
-  // into the stored settings for that page only).
   { name: 'feat-translation', path: 'i/bookmarks', auth: true },
-  { name: 'feat-keep-on', path: STATUS, auth: true, set: { keep: true } },
   { name: 'feat-counts-hover', path: 'home', auth: true, set: { counts: 'hover' } },
-  { name: 'feat-mono', path: 'home', auth: true, set: { face: 'mono', system: 'mono' } },
-  { name: 'feat-xfont', path: STATUS, auth: true, set: { face: 'x' } },
+  { name: 'feat-mono', path: 'home', auth: true, set: { font: 'mono' } },
+  { name: 'feat-xfont', path: STATUS, auth: true, set: { font: 'x' } },
   { name: 'feat-case-x', path: 'explore', auth: true, set: { case: 'x' } },
   { name: 'feat-badges-blue', path: PROFILE, auth: true, set: { badges: 'blue' } },
   { name: 'feat-compact', path: 'home', auth: true, set: { density: 'compact' } },
-  { name: 'feat-grok-hidden', path: 'home', auth: true, set: { grok: 'hide' } },
-  { name: 'feat-home-tabs', path: 'home', auth: true, set: { homeTabs: 'show' } },
+  { name: 'feat-home-tabs-hidden', path: 'home', auth: true, set: { homeTabs: 'hide' } },
   { name: 'feat-banner', path: PROFILE, auth: true, set: { banner: 'slim' } },
 ];
 
-// Pages whose tabs are pressed once at the end (see tabChecks).
 const TABBED = new Set(['bookmarks', 'profile', 'notifications', 'search', 'explore', 'profile-following']);
 const only = process.argv.slice(2);
-// ANON=1: signed out, which is how to audit X's newer app (results go to tests/audit/<scheme>-next).
 const anon = !!process.env.ANON;
 const ctx = await launch(anon ? '' : resolve(root, '.auth/profile'), {
   viewport: { width: Number(process.env.W ?? 1440), height: 1000 },
   deviceScaleFactor: 2,
   colorScheme: scheme,
-  userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
 });
 
-const cookieFile = resolve(root, '.auth/cookies.json');
-if (!anon && existsSync(cookieFile)) {
-  const c = JSON.parse(readFileSync(cookieFile, 'utf8')) as Record<string, string>;
-  await ctx.addCookies(
-    Object.entries(c).map(([name, value]) => ({ name, value, domain: '.x.com', path: '/', secure: true, httpOnly: name === 'auth_token', sameSite: (name === 'auth_token' ? 'None' : 'Lax') as 'None' | 'Lax' })),
-  );
-}
+if (!anon) await signIn(ctx);
 const signedIn = (await ctx.cookies('https://x.com')).some((c) => c.name === 'auth_token');
 console.log(signedIn ? 'signed in' : 'SIGNED OUT: only public pages will be audited');
 
 const p = ctx.pages()[0] ?? (await ctx.newPage());
-// The theme under test is set before the first page, and waited for: switching
-// it reloads the page once, and the first screenshot used to be taken mid-switch.
 if (signedIn) {
   await p.goto('https://x.com/home', { waitUntil: 'domcontentloaded', timeout: 45000 });
-  await p.evaluate((ground) => {
-    localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 10, enabled: true, ground }));
-  }, scheme === 'light' ? 'paper' : 'ink');
+  await p.evaluate(() => localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 11, enabled: true })));
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(6000);
   const got = await p.evaluate(() => document.documentElement.getAttribute('data-theme'));
@@ -170,14 +143,12 @@ if (signedIn) {
 const errors: string[] = [];
 p.on('pageerror', (e) => errors.push(e.message));
 
-// Runs in the page. Everything it reports is something a person would see.
 function measure() {
   const html = document.documentElement;
   const vis = (el: Element) => {
     const r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1 || r.bottom < 0 || r.top > innerHeight) return false;
     const cs = getComputedStyle(el);
-    // (checkVisibility also sees an ancestor at opacity 0: a header title not yet revealed.)
     return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   };
   const ownText = (el: Element) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim().length > 0);
@@ -217,23 +188,18 @@ function measure() {
     for (const prop of ['color', 'background-color', 'border-top-color'] as const) {
       if (prop === 'color' && !text) continue;
       if (prop === 'border-top-color' && parseFloat(cs.borderTopWidth) === 0) continue;
-      // (A fill that is painted over by a layer of x–minimal's own is not seen: Creator Studio's chips keep X's fill underneath so the script can read which one is chosen.)
       if (prop === 'background-color' && cs.backgroundImage !== 'none') continue;
       if (isBlue(cs.getPropertyValue(prop))) blue.set(`${prop} ${path(el)}`, (blue.get(`${prop} ${path(el)}`) ?? 0) + 1);
     }
     if (text && /chirp|-apple-system|segoe|helvetica|arial/i.test((cs.fontFamily.split(',')[0] ?? '').trim())) chirp.set(path(el), (chirp.get(path(el)) ?? 0) + 1);
-    // Left edges of text that starts a line inside the column.
     if (text && main?.contains(el) && mainRect) {
       const range = document.createRange();
       range.selectNodeContents(el);
       const rr = range.getClientRects()[0];
-      // Only text that starts a line: not the second tab of a row, and not a
-      // link or mention with words to its left.
       const tab = el.closest('[role="tab"]');
       const laterTab = !!tab && [...document.querySelectorAll('[role="tab"]')].some((t) => t !== tab && Math.abs(t.getBoundingClientRect().top - tab.getBoundingClientRect().top) < 4 && t.getBoundingClientRect().left < tab.getBoundingClientRect().left);
       const before = rr ? document.elementFromPoint(rr.left - 5, rr.top + rr.height / 2) : null;
       let midLine = !!before && before !== el && !before.contains(el) && !!ownText(before as HTMLElement);
-      // …or an earlier sibling (of it or of a near ancestor) on the same line.
       for (let a: Element | null = el, i = 0; rr && a && i < 5 && !midLine; a = a.parentElement, i++) {
         for (let sib = a.previousElementSibling; sib && !midLine; sib = sib.previousElementSibling) {
           const sr = sib.getBoundingClientRect();
@@ -250,8 +216,6 @@ function measure() {
       }
     }
   }
-  // Two hairlines a few pixels apart: a divider drawn twice (X's own
-  // separator next to x–minimal's, a border next to a rule).
   const rules: [number, string][] = [];
   for (const el of document.querySelectorAll<HTMLElement>('main [data-testid="cellInnerDiv"], main [data-testid="cellInnerDiv"] *')) {
     const r = el.getBoundingClientRect();
@@ -273,13 +237,10 @@ function measure() {
     if (gap >= 2 && gap <= 14) doubled.push(`${gap}px apart at y=${rules[i]![0]}: ${rules[i - 1]![1]} | ${rules[i]![1]}`);
   }
 
-  // Gutters: the edges most text sits on. Drift: an edge 0.5–5px off a gutter.
   const edges = [...lefts].sort((a, b) => b[1].n - a[1].n);
   const gutters = edges.filter(([, v]) => v.n >= 3).slice(0, 4).map(([x]) => x);
   const drift = edges.filter(([x]) => !gutters.includes(x) && gutters.some((g) => Math.abs(g - x) > 0 && Math.abs(g - x) <= 5)).map(([x, v]) => `${x}px ×${v.n} ${v.where}`);
 
-  // Collisions: an icon drawn on top of text, or two pieces of text on top of
-  // each other. This is what a person sees first and the measurements above miss.
   const texts: { r: DOMRect; el: Element }[] = [];
   const icons: { r: DOMRect; el: Element }[] = [];
   let m = 0;
@@ -307,8 +268,6 @@ function measure() {
     const pl = parseFloat(getComputedStyle(el).paddingLeft);
     texts.push({ r: new DOMRect(r.left + pl, r.top + r.height / 2 - 7, 40, 14), el });
   }
-  // Only what is really on top at its own center counts: text cut off by a
-  // clamp, or lying behind a dialog, is not something anyone sees.
   const shown = (x: { r: DOMRect; el: Element }) => {
     const at = document.elementFromPoint(x.r.left + x.r.width / 2, x.r.top + x.r.height / 2);
     return !!at && (at === x.el || x.el.contains(at) || at.contains(x.el));
@@ -325,17 +284,11 @@ function measure() {
       if (hit(A.r, B.r) > 30) overlap.push(`text over text ${path(A.el)} / ${path(B.el)}`);
     }
 
-  // Baselines: two pieces of text side by side on one line should sit on the
-  // same baseline. Each visible text leaf gets a zero-size probe at its end
-  // (the probe's top is the baseline); neighbors whose baselines differ by
-  // 0.4–5px are reported (half a pixel is one device pixel on a 2x screen). This is the name-sags-below-the-handle defect.
   const leaves: { el: Element; r: DOMRect; base: number }[] = [];
   for (const t of texts) {
     if (t.el instanceof HTMLInputElement || leaves.some((l) => l.el === t.el) || leaves.length > 700) continue;
     const probe = document.createElement('span');
     probe.style.cssText = 'display:inline-block;width:0;height:0;padding:0;margin:0;border:0';
-    // Placed right after the text itself (not appended to the element, which
-    // in a flex container would make the probe a flex item, not inline).
     const tn = [...t.el.childNodes].reverse().find((n) => n.nodeType === 3 && n.textContent!.trim());
     if (!tn) continue;
     const at = document.createRange();
@@ -348,8 +301,6 @@ function measure() {
     leaves.push({ el: t.el, r: t.r, base });
   }
   const baseline: string[] = [];
-  // Text cut off at the side by a clipping ancestor (an action row wider than
-  // its column, say) and not on purpose (no ellipsis anywhere on the way up).
   for (const t of texts) {
     if (overlap.length >= 20 || t.r.width < 8) continue;
     let ell = false;
@@ -371,18 +322,16 @@ function measure() {
       const B = leaves[b]!;
       if (A.el.contains(B.el) || B.el.contains(A.el)) continue;
       const overlapY = Math.min(A.r.bottom, B.r.bottom) - Math.max(A.r.top, B.r.top);
-      if (overlapY < Math.min(A.r.height, B.r.height) * 0.6) continue; // not the same line
+      if (overlapY < Math.min(A.r.height, B.r.height) * 0.6) continue;
       const gap = Math.max(A.r.left, B.r.left) - Math.min(A.r.right, B.r.right);
-      if (gap < -2 || gap > 28) continue; // not neighbors
+      if (gap < -2 || gap > 28) continue;
       let anc: Element | null = A.el;
       for (let i = 0; i < 6 && anc && !anc.contains(B.el); i++) anc = anc.parentElement;
-      if (!anc || !anc.contains(B.el)) continue; // not one group
+      if (!anc || !anc.contains(B.el)) continue;
       const d = Math.abs(A.base - B.base);
       if (d >= 0.4 && d <= 5) baseline.push(`${d.toFixed(1)}px  ${path(A.el)}  |  ${path(B.el)}`);
-      // Same baseline but different sizes reads as a sag: reported separately.
       const fa = parseFloat(getComputedStyle(A.el).fontSize);
       const fb = parseFloat(getComputedStyle(B.el).fontSize);
-      // (A page title beside its @handle is a name-and-handle pair, as on a post: two sizes by design.)
       const pair = !!A.el.closest('[data-rx-ptitle]') && !!B.el.closest('[data-rx-ptitle]');
       if (!pair && d < 0.4 && Math.abs(fa - fb) >= 0.75 && Math.abs(fa - fb) <= 3) sizes.push(`${fa}px vs ${fb}px  ${path(A.el)}  |  ${path(B.el)}`);
     }
@@ -411,10 +360,6 @@ function measure() {
   };
 }
 
-// What only shows under the pointer. Hovers the first few posts in view and
-// checks that the verbs (reply, repost, like …) come up inside the post, on
-// top, and clear of its text; then that no tooltip merely repeats a verb.
-// Hover only: nothing is clicked.
 async function hoverChecks(p: Page): Promise<string[]> {
   const bad: string[] = [];
   const n = await p.evaluate(() => {
@@ -439,7 +384,6 @@ async function hoverChecks(p: Page): Promise<string[]> {
       const ar = a.getBoundingClientRect();
       const what = `"${(a.querySelector('[data-testid="tweetText"]')?.textContent ?? a.textContent ?? '').trim().slice(0, 30)}"`;
       const out: string[] = [];
-      // Something else is under the pointer (a dialog over the page, a sticky bar): nothing to judge.
       if (!a.matches(':hover')) return [];
       const verbs = [...g.querySelectorAll<HTMLElement>('button, a[role="link"], [role="button"]')].filter((b) => b.getBoundingClientRect().width > 4);
       if (!verbs.length) return [`no verbs drawn on hover ${what}`];
@@ -484,12 +428,7 @@ async function hoverChecks(p: Page): Promise<string[]> {
   return bad;
 }
 
-// Changing tabs: a real, slow press on the tab that is not current, with every
-// frame recorded. Reported: a tab label that moves, a background that shows
-// in the tab bar for a few frames, and animations that start again on the
-// column or on many posts at once (each reads as the page twitching).
 async function tabChecks(p: Page): Promise<string[]> {
-  // From the top of the page: the hover checks before this may have scrolled it.
   await p.evaluate(() => scrollTo(0, 0));
   await p.mouse.move(2, 2);
   await p.waitForTimeout(900);
@@ -529,7 +468,7 @@ async function tabChecks(p: Page): Promise<string[]> {
         const t = (a.effect as KeyframeEffect | null)?.target;
         if (!t || !t.closest('main') || t.closest('[role="tab"], [data-rx-pillbtn]')) continue;
         const n = (a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? '';
-        if (!n || n === 'rx-dots' || n === 'rx-settle') continue; // loaders, and explore's rows easing in as they arrive (by design)
+        if (!n || n === 'rx-dots' || n === 'rx-settle') continue;
         const where = t.matches('[data-testid="primaryColumn"], main') ? 'the column' : t.closest('article') ? 'posts' : 'page';
         names.set(`${n} on ${where}`, (names.get(`${n} on ${where}`) ?? 0) + 1);
       }
@@ -550,7 +489,6 @@ async function tabChecks(p: Page): Promise<string[]> {
     w.__tabStop = true;
     const f = w.__tabs;
     const out: string[] = [];
-    // A check that did not press anything must not pass silently.
     const now = [...document.querySelectorAll('main [role="tab"][aria-selected="true"]')].map((t) => (t.textContent ?? '').trim());
     if (!now.includes(wanted)) out.push(`the press did not change the tab to "${wanted.slice(0, 20)}" (check not run)`);
     const label = (pos: string) => new Map(pos.split(' ').map((x) => x.split('@') as [string, string]));
@@ -563,7 +501,6 @@ async function tabChecks(p: Page): Promise<string[]> {
         if (a && (Math.abs(a[0]! - b[0]!) > 0.4 || Math.abs(a[1]! - b[1]!) > 0.4)) moved.add(`tab "${k}" moved ${(b[0]! - a[0]!).toFixed(1)},${(b[1]! - a[1]!).toFixed(1)}px`);
       }
     out.push(...moved);
-    // A background seen in some frames but neither at the start nor at the end: a flash.
     const steady = new Set([...(f[0]?.bg ?? '').split(', '), ...(f[f.length - 1]?.bg ?? '').split(', ')]);
     const flash = new Set<string>();
     for (const fr of f) for (const b of fr.bg.split(', ')) if (b && !steady.has(b)) flash.add(b);
@@ -589,10 +526,7 @@ for (const pg of PAGES) {
   if (pg.auth && !signedIn) continue;
   errors.length = 0;
   try {
-    // Settings for this page: the defaults, plus whatever the page asks for.
-    if (p.url().startsWith('https://x.com')) await p.evaluate(([set, ground]) => {
-      localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 10, enabled: true, ground, ...(set as object) }));
-    }, [pg.set ?? {}, scheme === 'light' ? 'paper' : 'ink'] as const);
+    if (p.url().startsWith('https://x.com')) await p.evaluate((set) => localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 11, enabled: true, ...(set as object) })), pg.set ?? {});
     await p.goto(`https://x.com/${pg.path}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
     await p.waitForSelector('main article, main [data-testid="cellInnerDiv"], main section, main h2', { timeout: 20000 }).catch(() => {});
     await p.waitForTimeout(Number(process.env.SETTLE ?? 3500));
@@ -614,9 +548,6 @@ for (const pg of PAGES) {
     console.log(`${pg.name.padEnd(20)} FAILED ${(e as Error).message.split('\n')[0]}`);
   }
 }
-// Chat thread states: the open conversation, a hovered message's actions, the
-// reaction picker, the message menu and the reply bar. Opens popups only;
-// nothing is sent or reacted to. THREAD=0 skips it.
 if (signedIn && process.env.THREAD !== '0' && (!only.length || only.includes('chat-thread'))) {
   try {
     await p.goto('https://x.com/i/chat', { waitUntil: 'domcontentloaded', timeout: 45000 });
@@ -650,7 +581,6 @@ if (signedIn && process.env.THREAD !== '0' && (!only.length || only.includes('ch
 }
 await ctx.close();
 
-// A partial run updates its pages and keeps the rest of the last report.
 if (existsSync(`${out}/report.json`)) {
   const before = JSON.parse(readFileSync(`${out}/report.json`, 'utf8')) as Row[];
   const fresh = new Set(rows.map((r) => r.name));
@@ -673,7 +603,6 @@ ${rows
   })
   .join('\n')}`,
 );
-// The defects a person sees first, spelled out, so a run cannot be skimmed past.
 for (const r of rows) {
   const loud = [...(r.tabs ?? []).map((d) => `TABS ${d}`), ...(r.hover ?? []).map((d) => `HOVER ${d}`), ...(r.baseline ?? []).map((d) => `BASELINE ${d}`), ...(r.overlap ?? []).map((d) => `OVERLAP ${d}`), ...(r.doubled ?? []).map((d) => `DOUBLE-LINE ${d}`)];
   if (loud.length) console.log(`\n${r.name}\n  ${loud.join('\n  ')}`);

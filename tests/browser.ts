@@ -1,8 +1,9 @@
-// Chromium with the built userscript in it, standing in for Violentmonkey: the script runs in the page before X's own
-// code, and its storage is kept in x.com's localStorage under "gm:", where the tests set what they need.
+// Chromium with the built userscript in it; its storage is x.com's localStorage under "gm:".
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { chromium } from 'playwright@1.64.1';
+import { chromium, type BrowserContext } from 'playwright@1.64.1';
+
+const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36';
 
 type Options = NonNullable<Parameters<typeof chromium.launchPersistentContext>[1]>;
 
@@ -16,11 +17,17 @@ const GM_registerMenuCommand = () => {};
 const GM_openInTab = (url) => window.open(url, '_blank', 'noopener');
 `;
 
-/** `script` is the build to run, from the repo's root; none is stock X. */
 export async function launch(profile: string, options: Options, script: string | null = 'dist/x-minimal.e2e.user.js') {
   const file = script && resolve(import.meta.dir, '..', script);
   if (file && !existsSync(file)) throw new Error(`${script} is not built: X_MINIMAL_E2E=1 bun run build`);
-  const ctx = await chromium.launchPersistentContext(profile, { channel: 'chromium', headless: true, args: ['--disable-blink-features=AutomationControlled'], ...options });
+  const ctx = await chromium.launchPersistentContext(profile, { channel: 'chromium', headless: true, args: ['--disable-blink-features=AutomationControlled'], userAgent: UA, ...options });
   if (file) await ctx.addInitScript({ content: `if (window === top && /(^|\\.)(x|twitter)\\.com$/.test(location.hostname)) {${shim}${readFileSync(file, 'utf8')}}\n//# sourceURL=x-minimal.user.js` });
   return ctx;
+}
+
+export async function signIn(ctx: BrowserContext) {
+  const file = resolve(import.meta.dir, '../.auth/cookies.json');
+  if (!existsSync(file)) return;
+  const cookies = Object.entries(JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>);
+  await ctx.addCookies(cookies.map(([name, value]) => ({ name, value, domain: '.x.com', path: '/', secure: true, httpOnly: name === 'auth_token', sameSite: name === 'auth_token' ? 'None' : 'Lax' })));
 }

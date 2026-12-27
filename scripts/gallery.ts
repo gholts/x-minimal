@@ -1,10 +1,3 @@
-// Serves the audit's contact sheets (tests/audit) so they can be read in a browser while x–minimal is being worked
-// on. Run: bun scripts/gallery.ts  (port 3470), then open the link it prints.
-//
-// The sheets are screenshots of your signed-in X, chat threads included, so every request needs the gallery's own
-// key (.auth/gallery-token, which no build carries): the printed link sets it in a cookie once. It listens on this
-// machine only and answers only to its own address there, so no other process or web page can read it;
-// HOST=0.0.0.0 opens it to your network, still behind the key.
 import { normalize, resolve, sep } from 'node:path';
 import { devToken, onNetwork, sameToken } from './dev-token.ts';
 
@@ -20,7 +13,7 @@ Bun.serve({
   hostname: host,
   port,
   async fetch(req) {
-    // On this machine, only requests addressed to it (a page that rebinds its own name to 127.0.0.1 is turned away).
+    // A web page can point its own name at 127.0.0.1.
     if (!network && !LOCAL.has(req.headers.get('host') ?? '')) return new Response('wrong host', { status: 421 });
     const url = new URL(req.url);
     const key = url.searchParams.get('key');

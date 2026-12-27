@@ -1,8 +1,3 @@
-// ⌘K → "measure lag": ten seconds of numbers while you use X as usual.
-// Our own time per step, and every slow browser frame (over 50ms) split into
-// script by source (x–minimal vs X), style + layout, and how long it blocked.
-// Nothing leaves the browser except through the receiver, like a capture.
-
 type Stat = { n: number; t: number; max: number };
 const stats = new Map<string, Stat>();
 let on = false;
@@ -24,7 +19,7 @@ export function timed<T>(name: string, fn: () => T): T {
 
 type Frame = { dur: number; block: number; style: number; scripts: { src: string; inv: string; dur: number; forced: number }[] };
 
-export async function measure(seconds = 10): Promise<string> {
+export async function measure(seconds: number): Promise<string> {
   stats.clear();
   const frames: Frame[] = [];
   let po: PerformanceObserver | null = null;

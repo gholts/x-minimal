@@ -1,10 +1,3 @@
-// Receives page outlines from a dev build's "send page structure" (X_MINIMAL_DEV=1) and writes them to
-// captures/. Run: bun scripts/receiver.ts  (port 3471)
-//
-// It listens on this machine only; HOST=0.0.0.0 opens it to your network (for a browser on another computer).
-// Either way every upload must carry the key in .auth/dev-token (scripts/dev-token.ts), which a dev build reads
-// when it is built, so no other page or machine can write here. Uploads stop at 4 MB as they arrive, and the
-// folder stops taking more at 500 files or 200 MB.
 import { mkdirSync, readdirSync, statSync } from 'node:fs';
 import { devToken, onNetwork, sameToken } from './dev-token.ts';
 
@@ -31,7 +24,6 @@ Bun.serve({
     if (!sameToken(req.headers.get('x-rx-token'), token)) return new Response('no key', { status: 401 });
     if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY) return new Response('too large', { status: 413 });
     if (full()) return new Response('captures/ is full: clear it, then send again', { status: 507 });
-    // Read as it arrives, and stop at the limit rather than after holding the whole body.
     const chunks: Uint8Array[] = [];
     let size = 0;
     const reader = req.body?.getReader();

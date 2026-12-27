@@ -1,6 +1,3 @@
-// Random keys for the maintainer's local servers, each in .auth/ (gitignored), made on first use, readable by you
-// alone: .auth/dev-token for scripts/receiver.ts and the dev build that posts to it (X_MINIMAL_DEV_TOKEN
-// overrides), and .auth/gallery-token for scripts/gallery.ts, which no build ever carries.
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { resolve } from 'node:path';
@@ -22,5 +19,4 @@ export function sameToken(given: string | null | undefined, token: string): bool
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** listening beyond this machine (HOST set to something other than loopback) */
 export const onNetwork = (host: string) => !['127.0.0.1', 'localhost', '::1'].includes(host);

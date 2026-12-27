@@ -1,21 +1,9 @@
-// The moving audit: real interactions (rail navigation, tabs, opening a post
-// and coming back, menus, hover cards, the reply dialog, the search box, the
-// palette, scrolling), each recorded frame by frame in the page. What it
-// reports is what a person would call a glitch:
-//   · stock X showing through for some frames (X's blue, X's typeface, the
-//     right sidebar, a page header not yet marked),
-//   · things that move after they were drawn (the browser's own layout-shift
-//     records, and the column itself moving),
-//   · a background that appears and goes within the interaction,
-//   · animations that start again on the column or on many posts at once.
-// It presses menus open and closes them; it never posts, likes, follows or sends.
-//
-//   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/flows.ts            # every flow
-//   bun --install=fallback tests/flows.ts tabs menus                               # some groups
-//   SCHEME=light bun --install=fallback tests/flows.ts
+// Records real interactions frame by frame and reports what flashes, moves or restarts. It never posts, likes, follows or sends.
+//   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/flows.ts [tabs menus …]
+//   SCHEME=light, OFF=1 (stock X: its own restarts, saved and left out of later runs)
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { launch } from './browser';
+import { launch, signIn } from './browser';
 import { PHOTOS, PROFILE, STATUS } from './targets';
 
 const root = resolve(import.meta.dir, '..');
@@ -23,9 +11,6 @@ const scheme = (process.env.SCHEME as 'dark' | 'light') ?? 'dark';
 const out = resolve(root, 'tests/audit', `flows-${scheme}`);
 mkdirSync(out, { recursive: true });
 const only = process.argv.slice(2);
-// OFF=1: the same interactions on stock X (no userscript). What restarts there
-// is X's own doing (its picture and video fades); it is saved and left out of
-// the findings of a normal run.
 const stock = !!process.env.OFF;
 const baseFile = resolve(root, 'tests/audit/flows-stock.json');
 const baseline = new Set<string>(!stock && existsSync(baseFile) ? (JSON.parse(readFileSync(baseFile, 'utf8')) as string[]) : []);
@@ -35,28 +20,19 @@ const ctx = await launch(resolve(root, '.auth/profile'), {
   viewport: { width: 1440, height: 1000 },
   deviceScaleFactor: 2,
   colorScheme: scheme,
-  userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
 }, stock ? null : undefined);
-const cf = resolve(root, '.auth/cookies.json');
-if (existsSync(cf)) {
-  const c = JSON.parse(readFileSync(cf, 'utf8')) as Record<string, string>;
-  await ctx.addCookies(Object.entries(c).map(([name, value]) => ({ name, value, domain: '.x.com', path: '/', secure: true, httpOnly: name === 'auth_token', sameSite: (name === 'auth_token' ? 'None' : 'Lax') as 'None' | 'Lax' })));
-}
+await signIn(ctx);
 const p = ctx.pages()[0] ?? (await ctx.newPage());
-// The theme under test, said outright (the page follows X's own display setting otherwise).
 if (!stock) {
   await p.goto('https://x.com/home', { waitUntil: 'domcontentloaded', timeout: 45000 });
-  await p.evaluate((ground) => {
-    localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 10, enabled: true, ground }));
-  }, scheme === 'light' ? 'paper' : 'ink');
+  await p.evaluate(() => localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 11, enabled: true })));
   await p.reload({ waitUntil: 'domcontentloaded' });
-  await p.waitForTimeout(6000); // the theme switch reloads the page once
+  await p.waitForTimeout(6000);
   const got = await p.evaluate(() => document.documentElement.getAttribute('data-theme'));
   console.log(`theme: ${got}`);
   if (got !== scheme) console.log(`WARNING: asked for ${scheme}, the page is ${got}`);
 }
 
-// ── The recorder, in the page ───────────────────────────────────────────────
 function startRec() {
   type Frame = { t: number; side: number; hdr: boolean; colX: number; colW: number; bodyBg: string; leak: string; anim: string; bgs: string; y: number };
   const w = window as unknown as { __fx: { frames: Frame[]; shifts: { v: number; input: boolean; src: string; t: number }[]; stop: boolean; t0: number; po?: PerformanceObserver } };
@@ -99,7 +75,7 @@ function startRec() {
     return a > 0.2 && r < 70 && g > 120 && g < 180 && b > 200;
   };
   const html = document.documentElement;
-  const wantChirp = html.getAttribute('data-rx-face') === 'x';
+  const wantChirp = html.getAttribute('data-rx-font') === 'x';
   let n = 0;
   const hovered = new WeakMap<Element, number>();
   const tick = () => {
@@ -108,11 +84,8 @@ function startRec() {
     const side = document.querySelector<HTMLElement>('[data-testid="sidebarColumn"]');
     const sr = side?.getBoundingClientRect();
     const sideShown = side && sr && sr.width > 0 && getComputedStyle(side).visibility !== 'hidden' && getComputedStyle(side).display !== 'none' ? Math.round(sr.width) : 0;
-    // A sticky page header that exists but has not been marked yet.
     const bar = col?.querySelector(':scope > div > div:first-child');
-    // (Creator Studio's pages draw their own bar inside the page: there is no sticky header to mark.)
     const hdr = !!bar && !col?.querySelector('.jetfuel-style-root') && !!bar.querySelector('h2, [role="tablist"], [data-testid="app-bar-back"]') && !document.querySelector('[data-rx-header]');
-    // Every third frame: X's blue or X's typeface on text that is on screen.
     let leak = '';
     if (n % 3 === 0 && html.hasAttribute('data-rx')) {
       const seen = new Set<Element>();
@@ -138,14 +111,12 @@ function startRec() {
         if (leak) break;
       }
     }
-    // Animations and transitions under way in the page.
     const now = performance.now();
     for (const a of document.querySelectorAll('main article:hover')) hovered.set(a, now);
     const names = new Map<string, number>();
     for (const a of document.getAnimations()) {
       const t = (a.effect as KeyframeEffect | null)?.target;
       if (!t || t.closest('x-minimal-ui, [role="tab"], [data-rx-pillbtn], [data-testid="videoPlayer"]')) continue;
-      // What the pointer is on, or has just left, is meant to change: only the rest counts.
       const art = t.closest('article');
       if (art && (art.matches(':hover') || now - (hovered.get(art) ?? -1e9) < 500)) continue;
       const nm = (a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? '';
@@ -154,8 +125,7 @@ function startRec() {
       const dur = Math.round(Number((a.effect as KeyframeEffect).getTiming().duration) || 0);
       names.set(`${nm} ${dur}ms on ${where}`, (names.get(`${nm} ${dur}ms on ${where}`) ?? 0) + 1);
     }
-    // Backgrounds in the page's top bar and tab bar.
-    const nav = col?.querySelector('nav:not(article nav), [role="tablist"]:not(article [role="tablist"])'); // the page's own bar, not a photo strip in a post
+    const nav = col?.querySelector('nav:not(article nav), [role="tablist"]:not(article [role="tablist"])');
     const bgs = nav
       ? [nav, ...nav.querySelectorAll('*')]
           .filter((e) => {
@@ -201,12 +171,10 @@ function stopRec(opts: { scrolls?: boolean; wide?: boolean }) {
   const leaks = new Map<string, number>();
   for (const x of f) if (x.leak) leaks.set(x.leak, (leaks.get(x.leak) ?? 0) + 1);
   for (const [k, v] of [...leaks].slice(0, 3)) bad.push(`${k} (${v} sample${v === 1 ? '' : 's'})`);
-  // The column moving sideways or changing width once it is there.
   const xs = [...new Set(f.filter((x) => x.colX >= 0).map((x) => `${x.colX}/${x.colW}`))];
   if (xs.length > 1 && !opts.wide) bad.push(`the column moved or resized: ${xs.slice(0, 4).join(' → ')}`);
   const bg = [...new Set(f.map((x) => x.bodyBg))];
   if (bg.length > 1) bad.push(`the page background changed: ${bg.join(' → ')}`);
-  // A tab-bar background present in some frames but not at the start or end.
   const steady = new Set([...(f[0]?.bgs ?? '').split(', '), ...(f[f.length - 1]?.bgs ?? '').split(', ')]);
   const flash = new Set<string>();
   for (const x of f) for (const b of x.bgs.split(', ')) if (b && !steady.has(b)) flash.add(b);
@@ -218,8 +186,6 @@ function stopRec(opts: { scrolls?: boolean; wide?: boolean }) {
       if (m && (m[1]!.endsWith('the column') || (+m[2]! >= 4 && m[1]!.endsWith('posts')))) anims.add(m[1]!);
     }
   for (const a of anims) bad.push(`restarts: ${a}`);
-  // Layout shifts the browser recorded. Ones in the first 500ms after a press
-  // are flagged by the browser as expected; they are listed only when large.
   let sum = 0;
   const srcs = new Map<string, number>();
   for (const s of fx.shifts) {
@@ -232,7 +198,6 @@ function stopRec(opts: { scrolls?: boolean; wide?: boolean }) {
   return bad;
 }
 
-// ── Helpers ─────────────────────────────────────────────────────────────────
 const results: { group: string; name: string; bad: string[]; shot?: string }[] = [];
 const want = (g: string) => !only.length || only.includes(g);
 async function settle(ms = 2500) {
@@ -270,7 +235,6 @@ async function flow(group: string, name: string, act: () => Promise<boolean | vo
     await p.waitForTimeout(opts.wait ?? 1800);
     let bad = await p.evaluate(stopRec, { scrolls: !!opts.scrolls, wide: !!opts.wide });
     for (const b of bad) if (b.startsWith('restarts: ')) seenRestarts.add(b);
-    // Stock X does these too (see OFF=1): not ours.
     bad = bad.filter((b) => !baseline.has(b));
     if (opts.after) bad.push(...(await opts.after()));
     let shot: string | undefined;
@@ -302,7 +266,7 @@ async function popupCheck(sel: string, same = false): Promise<string[]> {
       const m = v.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);
       return !!m && (m[4] === undefined || +m[4] > 0.2) && +m[1]! < 70 && +m[2]! > 120 && +m[2]! < 180 && +m[3]! > 200;
     };
-    const wantChirp = document.documentElement.getAttribute('data-rx-face') === 'x';
+    const wantChirp = document.documentElement.getAttribute('data-rx-font') === 'x';
     let n = 0;
     for (const e of el.querySelectorAll<HTMLElement>('*')) {
       if (++n > 1500) break;
@@ -327,8 +291,6 @@ const railBox = (label: string) =>
     return r && r.width > 0 ? { x: r.x + Math.min(20, r.width / 2), y: r.y + r.height / 2 } : null;
   }, label);
 
-// ── Flows ───────────────────────────────────────────────────────────────────
-// Rail: every destination, pressed from the one before it.
 if (want('nav')) {
   await go('home');
   for (const dest of ['explore', 'notifications', 'chat', 'bookmarks', 'profile', 'home']) {
@@ -336,10 +298,9 @@ if (want('nav')) {
       const b = await railBox(dest);
       if (!b) return false;
       await press(b.x, b.y);
-    }, { wait: 3200, wide: dest === 'chat' || dest === 'bookmarks' }); // chat is a wider page, by design
+    }, { wait: 3200, wide: dest === 'chat' || dest === 'bookmarks' });
     await p.waitForTimeout(600);
   }
-  // Open a post from the feed, then the browser's back.
   await go('home');
   await flow('nav', 'open a post', async () => {
     const t = p.locator('main article [data-testid="tweetText"]').first();
@@ -362,13 +323,12 @@ if (want('nav')) {
   }, { wait: 3000 });
 }
 
-// Tabs: every tab of each tabbed page, in order, then back to the first.
 if (want('tabs')) {
   for (const [page, path] of [['profile', PROFILE], ['notifications', 'notifications'], ['search', 'search?q=typography&src=typed_query'], ['explore', 'explore'], ['history', 'i/history'], ['following', `${PROFILE}/following`]] as const) {
     await go(path);
     const count = await p.locator('main [role="tab"]').count();
     for (let i = 1; i <= Math.min(count, 6); i++) {
-      const idx = i % count; // 1, 2, … then 0 again
+      const idx = i % count;
       const label = ((await p.locator('main [role="tab"]').nth(idx).textContent().catch(() => '')) ?? '').trim().toLowerCase().slice(0, 18);
       await flow('tabs', `${page}: ${label || `tab ${idx}`}`, async () => {
         await p.evaluate(() => scrollTo(0, 0));
@@ -381,7 +341,6 @@ if (want('tabs')) {
   }
 }
 
-// Things that open over the page.
 if (want('menus')) {
   await go('home');
   const firstPost = 'main article';
@@ -392,7 +351,6 @@ if (want('menus')) {
   }, { wait: 1500, shot: true, after: () => popupCheck('#layers [role="menu"]') });
   await p.keyboard.press('Escape');
   await p.waitForTimeout(600);
-  // The verbs live on the line under a post: that line is brought on screen and the post hovered.
   const verb = async (sel: string) => {
     const art = p.locator(firstPost).first();
     await art.locator('[role="group"]').first().evaluate((g) => g.scrollIntoView({ block: 'center' }));
@@ -464,7 +422,6 @@ if (want('menus')) {
   await p.keyboard.press('Escape');
 }
 
-// The photo and video viewer: open, next, close.
 if (want('viewer') && PHOTOS) {
   await go(PHOTOS);
   await flow('viewer', 'open a photo', async () => {
@@ -484,11 +441,9 @@ if (want('viewer') && PHOTOS) {
   }, { wait: 2500 });
 }
 
-// Settings: from section to section.
 if (want('settings')) {
   await go('settings/account');
   const links = await p.evaluate(() => [...new Set([...document.querySelectorAll<HTMLAnchorElement>('main a[href^="/settings/"]')].map((a) => a.getAttribute('href')!))].slice(0, 6));
-  // (Monetization leaves for another app of X's, Creator Studio, which x–minimal does not style.)
   for (const href of links.filter((h) => !/monetization/.test(h)).slice(1, 6)) {
     if (!(await p.locator(`main a[href="${href}"]`).count())) await go('settings/account');
     await flow('settings', href.replace('/settings/', ''), async () => {
@@ -501,7 +456,6 @@ if (want('settings')) {
   }
 }
 
-// Chat: open a conversation, then back to the list, then the requests page.
 if (want('chat')) {
   await go('i/chat');
   await p.waitForTimeout(3000);
@@ -530,14 +484,13 @@ if (want('chat')) {
   }, { wait: 2500, wide: true, shot: true });
 }
 
-// The composer's own pages: the sheet, drafts and back, the scheduler, the GIF picker.
 if (want('compose')) {
   await go('home');
   await flow('compose', 'open the sheet', async () => {
     await p.keyboard.press('n');
   }, { wait: 2000, after: () => popupCheck('#layers [aria-modal="true"][role="dialog"]') });
   for (const [name, sel, check] of [
-    ['drafts', '#layers [data-testid="unsentButton"]', '#layers [aria-modal="true"][role="dialog"]'], // the same dialog, redrawn
+    ['drafts', '#layers [data-testid="unsentButton"]', '#layers [aria-modal="true"][role="dialog"]'],
     ['back from drafts', '#layers [data-testid="app-bar-back"]', '#layers [aria-modal="true"][role="dialog"]'],
     ['who can reply', '#layers button[aria-label$="can reply"]', '#layers [data-testid="HoverCard"]'],
   ] as const) {
@@ -563,7 +516,6 @@ if (want('compose')) {
   await p.waitForTimeout(800);
 }
 
-// Creator Studio: into a tool and back, then its tabs and filter chips.
 if (want('studio')) {
   await go('i/jf/creators/studio');
   const byText = async (t: string) => {
@@ -589,7 +541,6 @@ if (want('studio')) {
   }, { wait: 3500, shot: true });
 }
 
-// Scrolling: down through the feed and straight back up.
 if (want('scroll')) {
   for (const [page, path] of [['home', 'home'], ['profile', PROFILE], ['post', STATUS]] as const) {
     await go(path);
@@ -611,7 +562,6 @@ if (want('scroll')) {
 
 await ctx.close();
 if (stock) {
-  // (Added to what earlier stock runs found: a run of some groups must not forget the others.)
   if (existsSync(baseFile)) for (const b of JSON.parse(readFileSync(baseFile, 'utf8')) as string[]) seenRestarts.add(b);
   writeFileSync(baseFile, JSON.stringify([...seenRestarts].sort(), null, 2));
   console.log(`\nstock X restarts on its own (saved as the baseline):\n  ${[...seenRestarts].sort().join('\n  ') || '(none)'}`);

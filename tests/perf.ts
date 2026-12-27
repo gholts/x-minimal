@@ -1,15 +1,10 @@
-// What x–minimal costs: the same scripted scroll on the same pages with the
-// x–minimal off and on, and the renderer's own accounting for each (style recalc,
-// layout, script, total main-thread time), plus dropped frames and long tasks.
-// The number that matters is the last column: on ÷ off. Read-only.
-//
-//   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/perf.ts            # home, status, profile, search
-//   bun --install=fallback tests/perf.ts home                                      # one page
-//   ROUNDS=3 bun --install=fallback tests/perf.ts
+// The renderer's cost of the same scripted scroll with x–minimal off and on; the last column is on ÷ off.
+//   X_MINIMAL_E2E=1 bun run build && bun --install=fallback tests/perf.ts [home status …]
+//   ROUNDS=3, STEPS=80
 import type { CDPSession, Page } from 'playwright@1.64.1';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { launch } from './browser';
+import { launch, signIn } from './browser';
 import { PROFILE, STATUS } from './targets';
 
 const root = resolve(import.meta.dir, '..');
@@ -30,13 +25,8 @@ mkdirSync(resolve(root, '.auth/profile'), { recursive: true });
 const ctx = await launch(resolve(root, '.auth/profile'), {
   viewport: { width: 1440, height: 1000 },
   colorScheme: 'dark',
-  userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36',
 });
-const cookieFile = resolve(root, '.auth/cookies.json');
-if (existsSync(cookieFile)) {
-  const c = JSON.parse(readFileSync(cookieFile, 'utf8')) as Record<string, string>;
-  await ctx.addCookies(Object.entries(c).map(([name, value]) => ({ name, value, domain: '.x.com', path: '/', secure: true, httpOnly: name === 'auth_token', sameSite: (name === 'auth_token' ? 'None' : 'Lax') as 'None' | 'Lax' })));
-}
+await signIn(ctx);
 const p = ctx.pages()[0] ?? (await ctx.newPage());
 const cdp: CDPSession = await ctx.newCDPSession(p);
 await cdp.send('Performance.enable');
@@ -48,10 +38,9 @@ async function metrics(): Promise<M> {
 }
 
 async function setEnabled(page: Page, on: boolean) {
-  await page.evaluate((exp) => (exp ? localStorage.setItem('rx:exp', exp) : localStorage.removeItem('rx:exp')), process.env.EXP ?? '');
   await page.evaluate((on) => {
     const s = JSON.parse(localStorage.getItem('gm:rx:settings') ?? '{}');
-    localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 10, ...s, ground: 'auto', enabled: on }));
+    localStorage.setItem('gm:rx:settings', JSON.stringify({ v: 11, ...s, enabled: on }));
   }, on);
 }
 
@@ -65,7 +54,6 @@ async function run(path: string, on: boolean): Promise<Run> {
   await p.waitForTimeout(3500);
   const isOn = await p.evaluate(() => document.documentElement.hasAttribute('data-rx'));
   if (isOn !== on) console.log(`  (warning: wanted x–minimal ${on ? 'on' : 'off'}, page says ${isOn ? 'on' : 'off'})`);
-  // Frame and long-task bookkeeping, in the page.
   await p.evaluate(() => {
     const w = window as unknown as { __f: number[]; __l: number; __stop: boolean };
     w.__f = [];
@@ -78,8 +66,6 @@ async function run(path: string, on: boolean): Promise<Run> {
       if (!w.__stop) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-    // How many posts the scroll passes: x–minimal makes posts shorter, so the
-    // same distance holds more of them, and the cost per post is the fair figure.
     const ids = new Set<string>();
     (window as unknown as { __ids: Set<string> }).__ids = ids;
     const grab = () => {
@@ -138,7 +124,6 @@ for (const name of names) {
     console.log(`${name.padEnd(13)} ${mode.padEnd(4)} ${r.style.toFixed(0).padStart(6)} ${r.layout.toFixed(0).padStart(7)} ${r.script.toFixed(0).padStart(7)} ${r.task.toFixed(0).padStart(6)} ${String(r.styles).padStart(8)} ${String(r.slow).padStart(12)} ${r.worst.toFixed(0).padStart(6)} ${r.long.toFixed(0).padStart(9)} ${String(r.posts).padStart(6)}`);
   console.log(`${''.padEnd(13)} on÷off  style ×${(on.style / off.style).toFixed(2)}  layout ×${(on.layout / off.layout).toFixed(2)}  script ×${(on.script / off.script).toFixed(2)}  task ×${(on.task / off.task).toFixed(2)}   per post: task ×${(on.task / on.posts / (off.task / off.posts)).toFixed(2)}  style ×${(on.style / on.posts / (off.style / off.posts)).toFixed(2)}\n`);
 }
-// Leave the profile with x–minimal on.
 await setEnabled(p, true);
 await ctx.close();
 mkdirSync(resolve(root, 'tests/audit'), { recursive: true });
