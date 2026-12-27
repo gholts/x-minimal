@@ -2,7 +2,7 @@
   "name": "x-minimal",
   "description": "A quiet theme for x.com: one column, one gutter, and words instead of icons.",
   "private": true,
-  "version": "1.0.4",
+  "version": "1.1.0",
   "author": "Cody Collier (https://x.com/codycollier)",
   "homepage": "https://github.com/gholts/x-minimal",
   "repository": {
